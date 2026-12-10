@@ -20,7 +20,13 @@ describe('SQLite session store', () => {
       expect(await call('get', 'session-one')).toBeNull();
       await call('set', 'expired', { userId: 7, cookie: { expires: new Date(Date.now() - 1000) } });
       expect(await call('get', 'expired')).toBeNull();
+
+      for (let index = 0; index < 98; index += 1) {
+        await call('set', `active-${index}`, { userId: index, cookie: { maxAge: 60_000 } });
+      }
+      expect(await call('get', 'active-97')).toMatchObject({ userId: 97 });
     } finally {
+      store.close();
       db.close();
     }
   });

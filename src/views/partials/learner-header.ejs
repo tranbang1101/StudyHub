@@ -8,6 +8,8 @@
       <a href="/portal/library" class="<%= currentPath === '/portal/library' ? 'is-active' : '' %>">Thư viện</a>
       <a href="/portal/groups" class="<%= currentPath === '/portal/groups' ? 'is-active' : '' %>">Nhóm học</a>
       <a href="/portal/notifications" class="<%= currentPath === '/portal/notifications' ? 'is-active' : '' %>">Thông báo</a>
+      <a href="/ai/workspace" class="<%= currentPath.startsWith('/ai/workspace') ? 'is-active' : '' %>">AI Workspace</a>
+      <a href="/about">Về StudyHub</a>
     </nav>
     <div class="sh-portal-account"><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Đăng xuất"><%- icon('log-out', { size: 17 }) %></button></form></div>
   </div>

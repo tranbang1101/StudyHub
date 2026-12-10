@@ -28,6 +28,7 @@ function createApp(options = {}) {
   app.locals.config = config;
   app.locals.db = dbInit.db;
   app.locals.icon = renderIcon;
+  app.locals.sessionStore = new SqliteSessionStore({ db: app.locals.db });
 
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -55,7 +56,7 @@ function createApp(options = {}) {
     session({
       name: 'studyhub.sid',
       secret: config.sessionSecret,
-      store: new SqliteSessionStore({ db: app.locals.db }),
+      store: app.locals.sessionStore,
       resave: false,
       saveUninitialized: false,
       cookie: {
@@ -99,6 +100,8 @@ function startServer(options = {}) {
       server.closeAllConnections();
     }
     server.close(() => {
+      if (typeof global.gc === 'function') global.gc();
+      if (app.locals.sessionStore) app.locals.sessionStore.close();
       if (typeof global.gc === 'function') global.gc();
       if (app.locals.db && app.locals.db.open) app.locals.db.close();
       if (typeof global.gc === 'function') global.gc();

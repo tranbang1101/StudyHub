@@ -87,6 +87,7 @@ async function main() {
     DB_PATH: 'data/studyhub.e2e.db',
     SESSION_SECRET: 'studyhub-e2e-test-secret'
   };
+  const playwrightArgs = process.argv.slice(3);
   serverProcess = spawn(process.execPath, ['--expose-gc', 'src/app.js'], {
     cwd: rootDir,
     env: testEnv,
@@ -95,7 +96,7 @@ async function main() {
 
   try {
     await waitForServer();
-    return runNode('node_modules/@playwright/test/cli.js', ['test']);
+    return runNode('node_modules/@playwright/test/cli.js', ['test', ...playwrightArgs]);
   } finally {
     await terminateServer();
   }

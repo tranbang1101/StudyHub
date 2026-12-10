@@ -1,6 +1,49 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('Phase 3 Authentication', () => {
+  test('navigates between About, AI, learner portal and AI workspace after registration', async ({ page }, testInfo) => {
+    const email = `navigation-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
+    const mobile = testInfo.project.name !== 'desktop-chromium';
+    const mobileLink = (href) => page.locator(`#sh-mobile-nav-drawer a[href="${href}"]`);
+    const openMobileMenu = async () => page.locator('button[data-sh-drawer-open="sh-mobile-nav-drawer"]').click();
+    await page.goto('/register');
+    await page.locator('#register-full-name').fill('Navigation Learner');
+    await page.locator('#register-email').fill(email);
+    await page.locator('#register-password').fill('studyhub-navigation-secure-pass');
+    await page.locator('#register-confirm-password').fill('studyhub-navigation-secure-pass');
+    await page.locator('form[action="/register"] button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/profile$/);
+
+    if (mobile) {
+      await openMobileMenu();
+      await mobileLink('/about').click();
+    } else {
+      await page.locator('.sh-nav-desktop a[href="/about"]').click();
+    }
+    await expect(page).toHaveURL(/\/about$/);
+
+    if (mobile) {
+      await openMobileMenu();
+      await mobileLink('/ai').click();
+    } else {
+      await page.locator('[data-sh-dropdown-trigger]').click();
+      await page.locator('.sh-dropdown-menu a[href="/ai"]').click();
+    }
+    await expect(page).toHaveURL(/\/ai$/);
+
+    if (mobile) {
+      await openMobileMenu();
+      await mobileLink('/portal').click();
+    } else {
+      await page.locator('.sh-header-actions a[href="/portal"]').click();
+    }
+    await expect(page).toHaveURL(/\/portal$/);
+
+    await page.locator('.sh-portal-nav a[href="/ai/workspace"]').click();
+    await expect(page).toHaveURL(/\/ai\/workspace$/);
+    await expect(page.locator('.sh-ai-empty')).toBeVisible();
+  });
+
   test('registers a Learner, updates the profile, and logs out', async ({ page }) => {
     await page.goto('/register');
     await page.getByLabel('Họ và tên').fill('Learner E2E');

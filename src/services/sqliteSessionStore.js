@@ -34,7 +34,7 @@ class SqliteSessionStore extends session.Store {
     try {
       const expiresAt = getExpiry(value, this.ttlMs);
       this.upsert.run(sid, JSON.stringify(value), expiresAt);
-      this.pruneOccasionally(expiresAt);
+      this.pruneOccasionally(Date.now());
       return callback(null);
     } catch (error) {
       return callback(error);
@@ -57,6 +57,15 @@ class SqliteSessionStore extends session.Store {
     } catch (error) {
       return callback(error);
     }
+  }
+
+  close() {
+    this.select = null;
+    this.upsert = null;
+    this.remove = null;
+    this.updateExpiry = null;
+    this.pruneExpired = null;
+    this.db = null;
   }
 
   pruneOccasionally(now) {
