@@ -17,4 +17,12 @@ describe('Environment Configuration', () => {
     expect(config.isTest).toBe(true);
     expect(config.isProduction).toBe(false);
   });
+
+  it('loads optional OpenAI-compatible settings without inventing a provider model', () => {
+    const config = loadConfig({ AI_PROVIDER: ' OpenAI-Compatible ', AI_BASE_URL: 'http://localhost:8080/v1', AI_MODEL: 'local-model' });
+    expect(config.aiProvider).toBe('openai-compatible');
+    expect(config.aiBaseUrl).toBe('http://localhost:8080/v1');
+    expect(config.aiModel).toBe('local-model');
+    expect(config.aiApiKey).toBe('');
+  });
 });

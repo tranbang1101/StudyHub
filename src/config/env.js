@@ -39,8 +39,11 @@ function loadConfig(overrides = {}) {
     sessionSecret: env.SESSION_SECRET || 'studyhub-dev-fallback-secret',
     sessionMaxAgeMs,
     dbPath,
-    aiProvider: env.AI_PROVIDER || '',
-    aiApiKey: env.AI_API_KEY || ''
+    aiProvider: (env.AI_PROVIDER || '').trim().toLowerCase(),
+    aiBaseUrl: (env.AI_BASE_URL || '').trim(),
+    aiModel: (env.AI_MODEL || '').trim(),
+    aiApiKey: (env.AI_API_KEY || '').trim(),
+    aiTimeoutMs: Math.min(120000, Math.max(1000, Number.parseInt(env.AI_TIMEOUT_MS || '30000', 10) || 30000))
   };
 }
 

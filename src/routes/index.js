@@ -7,6 +7,7 @@ const designSystemController = require('../controllers/designSystemController');
 const learnerRoutes = require('./learner');
 const lecturerRoutes = require('./lecturer');
 const adminRoutes = require('./admin');
+const aiWorkspaceRoutes = require('./aiWorkspace');
 
 const router = express.Router();
 
@@ -26,5 +27,6 @@ router.get('/api/health', healthController.getHealth);
 router.use('/portal', learnerRoutes);
 router.use('/lecturer', lecturerRoutes);
 router.use('/admin', adminRoutes);
+router.use('/ai/workspace', aiWorkspaceRoutes);
 
 module.exports = router;

@@ -1,5 +1,11 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## [0.8.0] - 2026-12-10 (Giai đoạn 7 — AI Workspace)
+- Private AI workspace stores conversations and messages with owner-scoped access.
+- Added an optional OpenAI-compatible Chat Completions adapter configured through `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, and optional `AI_API_KEY` in local `.env`.
+- Self-hosted provider setup remains pending; the composer stays disabled until endpoint and model are configured. No API key, model, quota, or price is included in the repository.
+
+
 ## [0.7.0] - 2026-12-11 (Phase 6 -- Admin Portal)
 
 ### Added
