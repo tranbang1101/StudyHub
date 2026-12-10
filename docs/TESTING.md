@@ -87,3 +87,10 @@ npm run test:all
 - **Vitest:** 8 files, 20/20 tests passed, including lecturer course ownership, URL validation, course authoring and roster scoping.
 - **Playwright:** 48/48 tests passed across desktop (1440x900), tablet (768x1024) and mobile (390x844), including lecturer course creation/publication and the learner-facing video/resource links.
 - The E2E server runs as `node --expose-gc src/app.js`; shutdown collects unreachable SQLite statements before closing the native database handle.
+
+
+## Phase 6 regression results (2026-12-11)
+
+- **Vitest:** 9 files, 21/21 tests passed, including role/status changes, self-access protection, course publication, settings allow-listing and audit events.
+- **Playwright:** 54/54 tests passed across desktop (1440x900), tablet (768x1024) and mobile (390x844), including admin workflows and role denial.
+- The test runner starts one isolated E2E server for all viewport projects and forcibly stops that server after completion to avoid Node 24/better-sqlite3 teardown assertions between projects.

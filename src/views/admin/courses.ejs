@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/admin-header') %>
+  <main id="main-content" class="sh-portal-main sh-container">
+    <section class="sh-portal-page-heading"><span class="sh-eyebrow">ADMINISTRATION</span><h1 class="sh-h1">Course visibility</h1><p class="sh-body">Review course ownership, sample labels, enrollments and publication status.</p></section>
+    <% if (notice) { %><div class="sh-alert sh-alert--success" role="status"><%= notice %></div><% } %>
+    <div class="sh-admin-table-wrap"><table class="sh-admin-table"><thead><tr><th>Course</th><th>Lecturer</th><th>Learners</th><th>Status</th><th>Action</th></tr></thead><tbody>
+      <% courses.forEach(function(course) { %><tr><td><strong><%= course.title %></strong><small><code><%= course.slug %></code> <% if (course.is_demo) { %>· illustrative sample<% } %></small></td><td><%= course.lecturer_name || 'Unassigned' %></td><td><%= course.learner_count %></td><td><span class="sh-badge <%= course.is_published ? 'sh-badge--success' : 'sh-badge--neutral' %>"><%= course.is_published ? 'Published' : 'Draft' %></span></td><td><form action="/admin/courses/<%= course.id %>/publication" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="action" value="<%= course.is_published ? 'unpublish' : 'publish' %>" /><button class="sh-btn sh-btn--outline sh-btn--sm" type="submit"><%= course.is_published ? 'Unpublish' : 'Publish' %></button></form></td></tr><% }); %>
+    </tbody></table></div>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>

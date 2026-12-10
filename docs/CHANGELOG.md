@@ -1,5 +1,16 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## [0.7.0] - 2026-12-11 (Phase 6 -- Admin Portal)
+
+### Added
+- Admin-only access controls for user roles and statuses, global course publication, existing system settings and read-only audit views.
+- Migration `004_admin_audit` stores actor, action, target and structured change details.
+- Guardrails prevent administrators from changing their own access; the last active admin is protected.
+- AI settings explain that quotas are not configured instead of inserting unapproved limits.
+
+### Changed
+- `npm run test:e2e` and `npm run test:all` use a shared test server across viewport projects and stop it after the runner completes.
+
 ## [0.6.0] - 2026-12-11 (Phase 5 -- Lecturer Portal)
 
 ### Added

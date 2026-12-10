@@ -42,3 +42,9 @@ erDiagram
 - `lessons.video_url` stores an optional http/https lesson video URL.
 - `course_materials.resource_url` stores an optional http/https resource URL; `file_label` is descriptive metadata and does not imply an uploaded file.
 - Learner rosters derive from `course_enrollments`; completed lesson counts derive from `lesson_progress` joined through course modules.
+
+
+## 5. Phase 6 audit schema (Migration `004_admin_audit`)
+
+- `audit_logs` stores optional actor reference, action key, target type/id, summary, structured JSON details and timestamp. Deleting an account preserves its audit rows by setting the actor reference to null.
+- Application routes expose no edit/delete operation for audit rows. Indexes support recent-event and actor lookups.

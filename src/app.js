@@ -90,6 +90,7 @@ function startServer(options = {}) {
     server.close(() => {
       if (typeof global.gc === 'function') global.gc();
       if (app.locals.db && app.locals.db.open) app.locals.db.close();
+      if (typeof global.gc === 'function') global.gc();
       process.exitCode = 0;
     });
   };

@@ -8,7 +8,7 @@
 | **Giai đoạn 3** | Authentication & RBAC | **Hoàn thành trên `feature/phase-3-auth-rbac`** | Đăng ký, đăng nhập/đăng xuất, hồ sơ, session, CSRF và kiểm tra vai trò phía server |
 | **Phase 4** | Learner Portal | **Complete on `feature/phase-4-learner-portal`** | Dashboard, course enrollment and lessons, progress, sample materials and library, study groups, notifications; 19 unit tests and 42 E2E tests pass |
 | **Phase 5** | Lecturer Portal | **Complete on `feature/phase-5-lecturer-portal`** | Course ownership, drafts/publication, modules, lessons, video/resource URLs and enrolled learner roster; 20 unit tests and 48 E2E tests pass |
-| Giai đoạn 6 | Admin Portal | Chưa bắt đầu | - |
+| **Phase 6** | Admin Portal | **Complete on `feature/phase-6-admin-portal`** | Account access, course publication, existing settings and append-only audit views; 21 unit tests and 54 E2E tests pass |
 | Giai đoạn 7 | AI Workspace & tích hợp nâng cao | Chưa bắt đầu | - |
 | Giai đoạn 8 | Hoàn thiện, bảo mật & báo cáo | Chưa bắt đầu | - |
 
@@ -53,3 +53,13 @@
 - [x] Added role guards and CSRF validation to every lecturer write route.
 - [x] Full regression: Vitest 20/20 and Playwright 48/48 across desktop, tablet and mobile.
 - [x] Applied migration `003_lecturer_portal`; seeded public demo courses remain unowned and unchanged.
+
+## Phase 6 -- Admin Portal
+
+- [x] Added admin-only account role and status management; public registration still assigns Learner only.
+- [x] Prevented self-access changes and protected at least one active administrator.
+- [x] Added global course publication controls and updates to existing system settings.
+- [x] Added append-only audit entries for user access, course publication and setting changes.
+- [x] Left AI quotas unconfigured until limits are approved.
+- [x] Full regression: Vitest 21/21 and Playwright 54/54 across desktop, tablet and mobile.
+- [x] Applied migration `004_admin_audit`.

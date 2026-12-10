@@ -56,3 +56,11 @@ SQLite via better-sqlite3 (src/database/connection.js)
 - `src/services/lecturerPortalService.js` scopes course, module, lesson, material and roster queries to `courses.lecturer_id`.
 - Migration `003_lecturer_portal` adds lecturer ownership, `lessons.video_url` and `course_materials.resource_url`.
 - Video and material URLs are optional and limited to http/https. No file upload or storage service is configured; the UI treats missing resources as unavailable.
+
+
+## Phase 6 -- Admin Portal
+
+- `src/routes/admin.js` protects `/admin` with the `admin` role and CSRF validation on writes.
+- `src/services/adminPortalService.js` owns account access changes, global course publication, updates to existing settings and audit writes. Admins cannot alter their own role/status.
+- Migration `004_admin_audit` stores an append-only application log; the UI exposes it as read-only.
+- The settings view does not create AI quota defaults or accept new setting keys.

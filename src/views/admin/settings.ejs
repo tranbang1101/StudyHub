@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/admin-header') %>
+  <main id="main-content" class="sh-portal-main sh-container">
+    <section class="sh-portal-page-heading"><span class="sh-eyebrow">ADMINISTRATION</span><h1 class="sh-h1">System settings</h1><p class="sh-body">Edit settings that already exist in the database. Secret credentials are managed through environment variables.</p></section>
+    <% if (notice) { %><div class="sh-alert sh-alert--success" role="status"><%= notice %></div><% } %>
+    <% if (error) { %><div class="sh-alert sh-alert--error" role="alert"><%= error %></div><% } %>
+    <div class="sh-admin-setting-list"><% settings.forEach(function(setting) { %><form class="sh-admin-setting" action="/admin/settings/<%= encodeURIComponent(setting.key) %>" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><div><h2><%= setting.key %></h2><p><%= setting.description || 'No description supplied.' %></p></div><label class="sh-field"><span class="sh-sr-only">Value for <%= setting.key %></span><input class="sh-input" name="value" maxlength="2000" required value="<%= setting.value %>" /></label><button class="sh-btn sh-btn--outline sh-btn--sm" type="submit">Save</button></form><% }); %></div>
+    <section class="sh-admin-note"><h2 class="sh-h3">AI quotas</h2><p class="sh-body-sm">No AI usage limits are configured yet. This portal does not invent quota values.</p></section>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>

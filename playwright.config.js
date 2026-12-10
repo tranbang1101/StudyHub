@@ -37,7 +37,7 @@ module.exports = defineConfig({
   webServer: {
     command: 'node --expose-gc src/app.js',
     port: 3100,
-    reuseExistingServer: false,
+    reuseExistingServer: true,
     timeout: 30000,
     env: {
       NODE_ENV: 'test',

@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/admin-header') %>
+  <main id="main-content" class="sh-portal-main sh-container">
+    <section class="sh-portal-page-heading"><span class="sh-eyebrow">ADMINISTRATION</span><h1 class="sh-h1">Audit log</h1><p class="sh-body">The latest 100 administrative changes. This screen is read-only.</p></section>
+    <% if (events.length) { %><div class="sh-admin-table-wrap"><table class="sh-admin-table"><thead><tr><th>Action</th><th>Actor</th><th>Target</th><th>Summary</th><th>Details</th><th>Time</th></tr></thead><tbody><% events.forEach(function(event) { %><tr><td><code><%= event.action_key %></code></td><td><%= event.actor_name || 'Deleted account' %></td><td><%= event.target_type %> <%= event.target_id %></td><td><%= event.summary %></td><td><code><%= event.details_json %></code></td><td><%= event.created_at %></td></tr><% }); %></tbody></table></div><% } else { %><div class="sh-portal-empty"><p class="sh-body-sm">No administrative events recorded yet.</p></div><% } %>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>

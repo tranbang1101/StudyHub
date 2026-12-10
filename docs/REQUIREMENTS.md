@@ -29,3 +29,11 @@
 - Lessons may reference an http/https video URL; materials may reference an http/https resource URL. The application does not provide file upload/storage yet.
 - Lecturers can publish or unpublish owned courses and view enrolled learners with their completed lesson counts.
 - Lecturer accounts are assigned by the future Admin Portal; public registration continues to create Learner accounts only.
+
+
+## Phase 6 Admin Portal scope
+
+- Administrators manage user roles/statuses and course publication; public registration remains Learner-only.
+- Access changes are audited; administrators cannot modify their own access and the final active administrator is protected.
+- Administrators may update existing non-secret system settings and inspect a read-only audit log.
+- AI quotas remain unset until approved values are supplied.

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/admin-header') %>
+  <main id="main-content" class="sh-portal-main sh-container">
+    <section class="sh-portal-page-heading"><span class="sh-eyebrow">ADMINISTRATION</span><h1 class="sh-h1">User access</h1><p class="sh-body">Assign roles and manage account status. Public registration remains limited to Learner accounts.</p></section>
+    <% if (notice) { %><div class="sh-alert sh-alert--success" role="status"><%= notice %></div><% } %>
+    <% if (error) { %><div class="sh-alert sh-alert--error" role="alert"><%= error === 'self_change' ? 'You cannot change your own access.' : (error === 'last_admin' ? 'At least one active administrator must remain.' : 'The requested access change is invalid.') %></div><% } %>
+    <div class="sh-admin-table-wrap"><table class="sh-admin-table"><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Access</th></tr></thead><tbody>
+      <% users.forEach(function(user) { %><tr><td><strong><%= user.full_name %></strong><small><%= user.email %></small></td><td><%= user.role_name %></td><td><span class="sh-badge <%= user.status === 'active' ? 'sh-badge--success' : 'sh-badge--warning' %>"><%= user.status %></span></td><td>
+        <% if (user.id === currentUser.id) { %><span class="sh-caption">Current administrator</span><% } else { %><form class="sh-admin-access-form" action="/admin/users/<%= user.id %>/access" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><label class="sh-sr-only" for="role-<%= user.id %>">Role for <%= user.full_name %></label><select class="sh-select" id="role-<%= user.id %>" name="roleCode"><option value="learner" <%= user.role_code === 'learner' ? 'selected' : '' %>>Learner</option><option value="lecturer" <%= user.role_code === 'lecturer' ? 'selected' : '' %>>Lecturer</option><option value="admin" <%= user.role_code === 'admin' ? 'selected' : '' %>>Admin</option></select><label class="sh-sr-only" for="status-<%= user.id %>">Status for <%= user.full_name %></label><select class="sh-select" id="status-<%= user.id %>" name="status"><option value="active" <%= user.status === 'active' ? 'selected' : '' %>>Active</option><option value="inactive" <%= user.status === 'inactive' ? 'selected' : '' %>>Inactive</option><option value="suspended" <%= user.status === 'suspended' ? 'selected' : '' %>>Suspended</option></select><button class="sh-btn sh-btn--outline sh-btn--sm" type="submit">Save</button></form><% } %>
+      </td></tr><% }); %>
+    </tbody></table></div>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>
