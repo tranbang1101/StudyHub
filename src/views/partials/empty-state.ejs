@@ -1,0 +1,8 @@
+<div class="sh-state-box" role="<%= typeof role !== 'undefined' ? role : 'status' %>">
+  <span class="sh-stat-icon"><%- icon(iconName || 'info', { size: 20 }) %></span>
+  <h3 class="sh-h4"><%= stateTitle %></h3>
+  <p class="sh-body-sm" style="margin: 0; max-width: 440px;"><%= stateDescription %></p>
+  <% if (typeof actionLabel !== 'undefined' && actionLabel) { %>
+    <a href="<%= actionHref || '#' %>" class="sh-btn sh-btn--primary sh-btn--sm"><%= actionLabel %></a>
+  <% } %>
+</div>

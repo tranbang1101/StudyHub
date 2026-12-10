@@ -1,28 +1,30 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= title %></title>
-  <link rel="stylesheet" href="/assets/css/base.css" />
+  <%- include('partials/head', { title }) %>
 </head>
 <body>
-  <header class="sh-header">
-    <div class="sh-container sh-header-inner">
-      <a href="/" class="sh-brand" aria-label="StudyHub Trang chủ">
-        <span class="sh-brand-mark" aria-hidden="true">S</span>
-        <span class="sh-brand-text">StudyHub</span>
-      </a>
-    </div>
-  </header>
+  <%- include('partials/header-public') %>
 
-  <main class="sh-main">
-    <section class="sh-container sh-error-box">
-      <span class="sh-badge sh-badge-danger">HTTP <%= statusCode %></span>
-      <h1 class="sh-title"><%= heading %></h1>
-      <p class="sh-lead"><%= message %></p>
-      <a href="/" class="sh-btn">Quay về trang chủ</a>
-    </section>
+  <main id="main-content" class="sh-section">
+    <div class="sh-container">
+      <section class="sh-card sh-card--xl sh-stack" style="max-width: 640px;">
+        <div>
+          <span class="sh-badge sh-badge--danger">
+            <%- icon('alert-circle', { size: 14 }) %>
+            HTTP <%= statusCode %>
+          </span>
+        </div>
+        <h1 class="sh-h1"><%= heading %></h1>
+        <p class="sh-body" style="margin: 0;"><%= message %></p>
+        <div>
+          <a href="/" class="sh-btn sh-btn--primary">Quay về trang chủ</a>
+        </div>
+      </section>
+    </div>
   </main>
+
+  <%- include('partials/footer-public') %>
+  <%- include('partials/toast-region') %>
 </body>
 </html>

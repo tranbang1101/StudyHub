@@ -7,6 +7,7 @@ const { initializeDatabase } = require('./database/migrator');
 const { closeConnection } = require('./database/connection');
 const indexRoutes = require('./routes/index');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
+const { renderIcon } = require('./utils/icons');
 
 /**
  * Create and configure the Express application without binding to a network port.
@@ -25,10 +26,16 @@ function createApp(options = {}) {
   const app = express();
   app.locals.config = config;
   app.locals.db = dbInit.db;
+  app.locals.icon = renderIcon;
 
   app.disable('x-powered-by');
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
+
+  app.use((req, res, next) => {
+    res.locals.currentPath = req.path;
+    next();
+  });
 
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());

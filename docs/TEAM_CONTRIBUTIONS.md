@@ -14,4 +14,5 @@
 
 | Giai đoạn | Công việc đã thực hiện | Phụ trách | Trạng thái |
 |---|---|---|---|
-| Giai đoạn 0 | Khởi tạo cấu trúc dự án, Express, EJS, SQLite, Vitest, Playwright, Git config & bộ tài liệu nền | Cả nhóm / Khởi tạo hệ thống | Hoàn thành (chờ xác nhận) |
+| Giai đoạn 0 | Khởi tạo cấu trúc dự án, Express, EJS, SQLite, Vitest, Playwright, Git (`develop`) & tài liệu nền | Cả nhóm / Khởi tạo hệ thống | Hoàn thành (đã push `develop`) |
+| Giai đoạn 1 | Design Tokens, Typography cục bộ, Lucide SVG helper, Component Library CSS/JS, EJS partials, trang `/design-system` & kiểm thử | Cả nhóm / Design Foundation | Hoàn thành (chờ xác nhận) |

@@ -13,7 +13,7 @@ test.describe('Phase 0 Application Verification', () => {
 
     await expect(page).toHaveTitle(/StudyHub/);
     await expect(page.getByRole('heading', { level: 1, name: 'StudyHub' })).toBeVisible();
-    await expect(page.getByText('Kết nối tri thức, kiến tạo hành trình học tập.', { exact: true })).toBeVisible();
+    await expect(page.locator('#main-content').getByText('Kết nối tri thức, kiến tạo hành trình học tập.', { exact: true })).toBeVisible();
     await expect(page.getByText('Đang hoạt động')).toBeVisible();
 
     const hasHorizontalOverflow = await page.evaluate(() => {
