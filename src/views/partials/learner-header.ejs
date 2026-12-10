@@ -1,0 +1,14 @@
+<a href="#main-content" class="sh-skip-link">Bỏ qua điều hướng</a>
+<header class="sh-portal-header">
+  <div class="sh-container sh-portal-header-inner">
+    <a href="/portal" class="sh-brand"><span class="sh-brand-mark" aria-hidden="true">S</span><span>StudyHub</span></a>
+    <nav aria-label="Điều hướng không gian học tập" class="sh-portal-nav">
+      <a href="/portal" class="<%= currentPath === '/portal' ? 'is-active' : '' %>">Tổng quan</a>
+      <a href="/portal/courses" class="<%= currentPath.startsWith('/portal/courses') ? 'is-active' : '' %>">Khóa học</a>
+      <a href="/portal/library" class="<%= currentPath === '/portal/library' ? 'is-active' : '' %>">Thư viện</a>
+      <a href="/portal/groups" class="<%= currentPath === '/portal/groups' ? 'is-active' : '' %>">Nhóm học</a>
+      <a href="/portal/notifications" class="<%= currentPath === '/portal/notifications' ? 'is-active' : '' %>">Thông báo</a>
+    </nav>
+    <div class="sh-portal-account"><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Đăng xuất"><%- icon('log-out', { size: 17 }) %></button></form></div>
+  </div>
+</header>

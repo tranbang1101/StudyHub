@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="vi"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/learner-header') %>
+  <main id="main-content" class="sh-portal-main sh-container">
+    <section class="sh-portal-page-heading"><span class="sh-eyebrow">STUDY GROUPS</span><h1 class="sh-h1">Nhóm học tập</h1><p class="sh-body">Tham gia không gian cộng tác xoay quanh mục tiêu học tập chung.</p></section>
+    <% if (notice) { %><div class="sh-alert sh-alert--success" role="status"><%- icon('check-circle', { size: 18 }) %><%= notice %></div><% } %>
+    <p class="sh-portal-data-note">Các nhóm hiện có là dữ liệu minh họa. Bảng tin và nhắn tin nhóm chưa được triển khai.</p>
+    <% if (groups.length) { %><div class="sh-group-grid"><% groups.forEach(function(group) { %><article class="sh-group-card"><span class="sh-feature-icon"><%- icon('users', { size: 22 }) %></span><% if (group.is_demo) { %><span class="sh-badge sh-badge--warning">Nhóm minh họa</span><% } %><h2 class="sh-h3"><%= group.title %></h2><p class="sh-body-sm"><%= group.description %></p><% if (group.is_member) { %><span class="sh-badge sh-badge--success"><%- icon('check', { size: 14 }) %> Đã tham gia</span><% } else { %><form action="/portal/groups/<%= encodeURIComponent(group.slug) %>/join" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button class="sh-btn sh-btn--primary" type="submit">Tham gia nhóm</button></form><% } %></article><% }); %></div><% } else { %><div class="sh-portal-empty"><h2 class="sh-h3">Chưa có nhóm học nào</h2><p class="sh-body-sm">Nhóm học đang được xây dựng.</p></div><% } %>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>

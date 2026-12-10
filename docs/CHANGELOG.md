@@ -1,5 +1,16 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## [0.5.0] - 2026-12-10 (Phase 4 -- Learner Portal)
+
+### Added
+- Learner dashboard, course catalog and detail pages, enrollment, lesson completion and progress tracking.
+- Personal resource library, study groups and notifications backed by SQLite and scoped to the current learner.
+- Clearly labeled illustrative courses and groups; sample materials do not advertise unavailable downloads.
+- Learner role guards and CSRF validation for portal write actions.
+
+### Changed
+- Server shutdown closes the HTTP listener and lets Node release the SQLite connection during process teardown, avoiding the native SQLite cleanup assertion seen under Playwright on Node 24.
+
 ## [0.4.0] - 2026-12-10 (Giai đoạn 3 — Authentication & RBAC)
 
 ### Added

@@ -1,0 +1,67 @@
+const { test, expect } = require('@playwright/test');
+
+async function createLearner(page) {
+  await page.goto('/register');
+  await page.getByLabel('Họ và tên').fill('Portal Learner');
+  await page.getByLabel('Email').fill(`portal-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`);
+  await page.getByLabel('Mật khẩu', { exact: true }).fill('studyhub-portal-secure-pass');
+  await page.getByLabel('Nhập lại mật khẩu').fill('studyhub-portal-secure-pass');
+  await page.getByRole('button', { name: 'Tạo tài khoản' }).last().click();
+  await expect(page).toHaveURL(/\/profile$/);
+}
+
+test.describe('Phase 4 Learner Portal', () => {
+  test('enrolls, completes a lesson, saves a resource, joins a group and reads notifications', async ({ page }) => {
+    await createLearner(page);
+    await page.goto('/portal');
+    await expect(page.getByRole('heading', { name: /Chào Portal/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Hành trình của bạn bắt đầu từ đây' })).toBeVisible();
+
+    await page.goto('/portal/courses');
+    await expect(page.getByRole('heading', { name: 'Khóa học đang mở' })).toBeVisible();
+    await expect(page.getByText('Nội dung minh họa').first()).toBeVisible();
+    await page.getByRole('link', { name: 'Xem khóa học' }).first().click();
+    await page.getByRole('button', { name: /Tham gia khóa học miễn phí/ }).click();
+    await expect(page.getByText('Đã tham gia khóa học', { exact: true })).toBeVisible();
+
+    await page.getByRole('link', { name: /Đặt mục tiêu học tập/ }).click();
+    await expect(page.getByRole('heading', { name: 'Đặt mục tiêu học tập' })).toBeVisible();
+    await page.getByRole('button', { name: /Đánh dấu hoàn thành/ }).click();
+    await expect(page.getByRole('status')).toContainText('Đã ghi nhận bài học hoàn thành');
+
+    await page.goto('/portal/courses/hoc-tap-chu-dong');
+    const goalSheet = page.locator('.sh-material-row').filter({ hasText: 'Phi\u1ebfu \u0111\u1eb7t m\u1ee5c ti\u00eau' });
+    await goalSheet.getByRole('button', { name: 'L\u01b0u th\u01b0 vi\u1ec7n' }).click();
+    await expect(page).toHaveURL(/\/portal\/library\?saved=1$/);
+    await expect(page.getByText('Phiếu đặt mục tiêu')).toBeVisible();
+    await expect(page.getByText('chưa có tệp tải xuống')).toBeVisible();
+
+    await page.goto('/portal/groups');
+    await page.getByRole('button', { name: 'Tham gia nhóm' }).first().click();
+    await expect(page.getByRole('status')).toContainText('Bạn đã tham gia nhóm học');
+    await expect(page.getByText('Nhóm minh họa').first()).toBeVisible();
+
+    await page.goto('/portal/notifications');
+    await expect(page.getByRole('heading', { name: 'Thông báo' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '\u0110\u00e3 tham gia kh\u00f3a h\u1ecdc' })).toBeVisible();
+    await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).first().click();
+    await expect(page.getByRole('button', { name: 'Đánh dấu đã đọc' })).toHaveCount(2);
+
+    await page.goto('/portal');
+    await expect(page.getByText('1', { exact: true }).first()).toBeVisible();
+  });
+
+  test('requires an authenticated learner for portal pages', async ({ page }) => {
+    const response = await page.goto('/portal');
+    expect(response.status()).toBe(200);
+    await expect(page).toHaveURL(/\/login\?next=/);
+  });
+
+  test('shows only explicit sample content in the catalog', async ({ page }) => {
+    await createLearner(page);
+    await page.goto('/portal/courses');
+    await expect(page.getByText('Nội dung minh họa').first()).toBeVisible();
+    await expect(page.getByText('Khóa học đang mở')).toBeVisible();
+    await expect(page.getByText(/bài học trong dữ liệu mẫu/).first()).toBeVisible();
+  });
+});

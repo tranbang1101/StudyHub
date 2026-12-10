@@ -40,3 +40,11 @@ SQLite via better-sqlite3 (src/database/connection.js)
 - Đăng ký công khai luôn gán role `learner` và tier `free`; role không được nhận từ form.
 - Các thao tác ghi trên auth/profile dùng token đồng bộ CSRF so sánh hằng thời gian; đăng xuất chỉ nhận POST.
 - Khôi phục mật khẩu chưa có vì dự án chưa cấu hình nhà cung cấp email.
+
+
+## Phase 4 -- Learner Portal
+
+- `src/routes/learner.js` mounts the authenticated learner area at `/portal`; `requireRole('learner')` protects every route and `verifyCsrfToken` protects state changes.
+- `src/controllers/learnerPortalController.js` delegates portal operations to `src/services/learnerPortalService.js`. Reads and writes are scoped to the current user.
+- Migration `002_learner_portal.js` adds courses, modules, lessons, materials, enrollments, lesson progress, saved library items, study groups, memberships and notifications.
+- Seed `002_learner_demo_seed.js` supplies visibly illustrative courses and groups. Materials are metadata only and are not presented as downloadable files.

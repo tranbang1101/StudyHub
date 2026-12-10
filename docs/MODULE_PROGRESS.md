@@ -6,7 +6,7 @@
 | **Giai đoạn 1** | Design Foundation | **Hoàn thành (đã push `develop`)** | Tokens, font cục bộ, component library, UI interactions, `/design-system` |
 | **Giai đoạn 2** | Public Website (WEB-01, WEB-02, WEB-07) | **Hoàn thành trên `feature/phase-2-public-website`** | Home có 13 section; About Us, StudyHub AI; 14 unit/integration và 24 E2E pass |
 | **Giai đoạn 3** | Authentication & RBAC | **Hoàn thành trên `feature/phase-3-auth-rbac`** | Đăng ký, đăng nhập/đăng xuất, hồ sơ, session, CSRF và kiểm tra vai trò phía server |
-| Giai đoạn 4 | Learner Portal | Chưa bắt đầu | - |
+| **Phase 4** | Learner Portal | **Complete on `feature/phase-4-learner-portal`** | Dashboard, course enrollment and lessons, progress, sample materials and library, study groups, notifications; 19 unit tests and 42 E2E tests pass |
 | Giai đoạn 5 | Lecturer Portal | Chưa bắt đầu | - |
 | Giai đoạn 6 | Admin Portal | Chưa bắt đầu | - |
 | Giai đoạn 7 | AI Workspace & tích hợp nâng cao | Chưa bắt đầu | - |
@@ -36,3 +36,11 @@
 - [x] Sửa shutdown để đóng server/SQLite trước khi tiến trình thoát tự nhiên.
 - [x] Hồi quy toàn bộ Giai đoạn 1–3 thành công.
 - [ ] Khôi phục mật khẩu: chưa triển khai vì chưa có cấu hình dịch vụ gửi email.
+
+## Phase 4 -- Learner Portal
+
+- [x] Added database-backed learner dashboard, published course catalog, enrollment, lesson completion and progress.
+- [x] Added a personal resource library, study groups and learner notifications with user-scoped writes.
+- [x] Marked seeded course and group content as illustrative; resource records do not claim to provide downloadable files.
+- [x] Protected portal routes by the learner role and CSRF tokens on state-changing requests.
+- [x] Full regression: Vitest 19/19 and Playwright 42/42 across desktop, tablet and mobile.

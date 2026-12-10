@@ -73,3 +73,10 @@ npm run test:all
 ### Giai đoạn 1
 1. **Strict mode locator trên trang chủ `/` (`smoke.spec.js`):** Khi tích hợp `footer-public.ejs`, thông điệp thương hiệu xuất hiện ở cả `#main-content` và `<footer>`. Đã giới hạn locator trong `smoke.spec.js` về `#main-content` để kiểm chứng chính xác phần hero.
 2. **Phông chữ không phụ thuộc mạng ngoài:** Đã lưu trữ cục bộ 19 file `.woff2` (`Be Vietnam Pro` & `Inter`) trong `public/assets/fonts/` để tránh lỗi mạng/console khi chạy kiểm thử offline hoặc sandbox.
+
+
+## Phase 4 regression results (2026-12-10)
+
+- **Vitest:** 7 files, 19/19 tests passed, including the learner portal service and access-scoped operations.
+- **Playwright:** 42/42 tests passed across desktop (1440x900), tablet (768x1024) and mobile (390x844), including portal enrollment, lesson completion, saving a resource, joining a group and reading notifications.
+- On Windows, the Playwright-launched server may remain listening on port 3100 after all cases report `ok`; stop that test server to let the runner exit cleanly.

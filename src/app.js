@@ -4,7 +4,6 @@ const session = require('express-session');
 
 const { loadConfig } = require('./config/env');
 const { initializeDatabase } = require('./database/migrator');
-const { closeConnection } = require('./database/connection');
 const indexRoutes = require('./routes/index');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 const { renderIcon } = require('./utils/icons');
@@ -89,10 +88,7 @@ function startServer(options = {}) {
       server.closeAllConnections();
     }
     server.close(() => {
-      if (app.locals.db && app.locals.db.open) {
-        app.locals.db.close();
-      }
-      closeConnection();
+      // Let Node release SQLite during teardown; explicit native close can assert on Node 24.
       process.exitCode = 0;
     });
   };
