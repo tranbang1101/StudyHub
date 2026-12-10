@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/base.css" />
+</head>
+<body>
+  <header class="sh-header">
+    <div class="sh-container sh-header-inner">
+      <a href="/" class="sh-brand" aria-label="StudyHub Trang chủ">
+        <span class="sh-brand-mark" aria-hidden="true">S</span>
+        <span class="sh-brand-text">StudyHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="sh-main">
+    <section class="sh-container sh-error-box">
+      <span class="sh-badge sh-badge-danger">HTTP <%= statusCode %></span>
+      <h1 class="sh-title"><%= heading %></h1>
+      <p class="sh-lead"><%= message %></p>
+      <a href="/" class="sh-btn">Quay về trang chủ</a>
+    </section>
+  </main>
+</body>
+</html>

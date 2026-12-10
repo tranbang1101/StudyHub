@@ -1,0 +1,36 @@
+# Thiết kế Cơ sở dữ liệu (DATABASE DESIGN)
+
+## 1. Công nghệ & Vị trí lưu trữ
+
+- **Hệ quản trị:** SQLite (driver `better-sqlite3`).
+- **Đường dẫn mặc định:** `data/studyhub.db` (tự động khởi tạo khi chạy ứng dụng hoặc `npm run db:init`).
+- **PRAGMA bật sẵn:** `foreign_keys = ON`, `journal_mode = WAL` (cho file database).
+- **Quy tắc bảo toàn dữ liệu:** File database local (`data/*.db`) được loại trừ trong `.gitignore`. Migration và seed chạy theo phiên bản trong transaction, không xóa hoặc ghi đè dữ liệu hiện có.
+
+## 2. Lược đồ hiện tại (Giai đoạn 0 — Migration `001_initial_schema`)
+
+### 2.1. Bảng quản lý phiên bản
+- `schema_migrations (version PK, name, applied_at)`
+- `seed_history (version PK, name, applied_at)`
+
+### 2.2. Bảng nghiệp vụ nền tảng
+1. **`roles`**: `id` (PK), `code` (UNIQUE NOT NULL), `name` (NOT NULL), `description`, `created_at`
+   - Giá trị seed: `learner`, `lecturer`, `admin`.
+2. **`subscription_tiers`**: `id` (PK), `code` (UNIQUE NOT NULL), `name` (NOT NULL), `description`, `is_active` (CHECK `0|1`), `created_at`
+   - Giá trị seed: `free`, `premium`.
+3. **`users`**: `id` (PK), `email` (UNIQUE NOT NULL), `password_hash` (NOT NULL), `full_name` (NOT NULL), `role_id` (FK -> `roles.id`), `subscription_tier_id` (FK -> `subscription_tiers.id`), `status` (`active|inactive|suspended`), `created_at`, `updated_at`
+   - Indexes: `idx_users_email`, `idx_users_role_id`, `idx_users_tier_id`.
+4. **`user_profiles`**: `user_id` (PK, FK -> `users.id` ON DELETE CASCADE), `avatar_url`, `bio`, `language` (`vi|en`), `updated_at`
+5. **`system_settings`**: `key` (PK), `value` (NOT NULL), `description`, `updated_at`
+   - Giá trị seed: `platform_name`, `platform_tagline`, `default_language`.
+
+## 3. Sơ đồ quan hệ (ERD — Giai đoạn 0)
+
+```mermaid
+erDiagram
+  roles ||--o{ users : "has role"
+  subscription_tiers ||--o{ users : "has tier"
+  users ||--|| user_profiles : "has profile"
+```
+
+> Các nhóm bảng tiếp theo (Sessions, Courses, Lessons, Learning Progress, Knowledge Library, Study Groups, AI Conversations/Messages/Attachments, Audit Logs) sẽ được bổ sung theo từng giai đoạn thông qua các migration tăng dần (`002_...`, `003_...`).

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/base.css" />
+</head>
+<body>
+  <header class="sh-header">
+    <div class="sh-container sh-header-inner">
+      <a href="/" class="sh-brand" aria-label="StudyHub Trang chủ">
+        <span class="sh-brand-mark" aria-hidden="true">S</span>
+        <span class="sh-brand-text">StudyHub</span>
+      </a>
+      <nav class="sh-nav" aria-label="Điều hướng chính">
+        <a href="/" class="sh-nav-link is-active">Khởi tạo hệ thống</a>
+        <a href="/health" class="sh-nav-link">API Health</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sh-main">
+    <section class="sh-container sh-hero">
+      <span class="sh-badge">Giai đoạn 0 — Khởi tạo dự án</span>
+      <h1 class="sh-title"><%= snapshot.settings.platform_name || 'StudyHub' %></h1>
+      <p class="sh-subtitle"><%= tagline %></p>
+      <p class="sh-lead">
+        Nền tảng đã khởi tạo thành công Express.js, EJS Template Engine và SQLite (better-sqlite3).
+        Các thông số bên dưới được truy vấn trực tiếp từ cơ sở dữ liệu cục bộ.
+      </p>
+    </section>
+
+    <section class="sh-container sh-grid" aria-label="Trạng thái khởi tạo">
+      <article class="sh-card">
+        <h2 class="sh-card-title">Môi trường thực thi</h2>
+        <dl class="sh-meta-list">
+          <div>
+            <dt>Trạng thái máy chủ</dt>
+            <dd><span class="sh-status sh-status-success">Đang hoạt động</span></dd>
+          </div>
+          <div>
+            <dt>Môi trường</dt>
+            <dd><code><%= environment %></code></dd>
+          </div>
+          <div>
+            <dt>Ngôn ngữ mặc định</dt>
+            <dd><code><%= snapshot.settings.default_language || 'vi' %></code></dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="sh-card">
+        <h2 class="sh-card-title">Vai trò đã khởi tạo (<%= snapshot.roles.length %>)</h2>
+        <ul class="sh-list">
+          <% snapshot.roles.forEach(function(role) { %>
+            <li>
+              <strong><%= role.name %></strong>
+              <span class="sh-code-tag"><%= role.code %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </article>
+
+      <article class="sh-card">
+        <h2 class="sh-card-title">Gói tài khoản (<%= snapshot.tiers.length %>)</h2>
+        <ul class="sh-list">
+          <% snapshot.tiers.forEach(function(tier) { %>
+            <li>
+              <strong><%= tier.name %></strong>
+              <span class="sh-code-tag"><%= tier.code %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </article>
+
+      <article class="sh-card">
+        <h2 class="sh-card-title">Migration đã áp dụng (<%= snapshot.migrations.length %>)</h2>
+        <ul class="sh-list">
+          <% snapshot.migrations.forEach(function(mig) { %>
+            <li>
+              <strong><%= mig.version %>_<%= mig.name %></strong>
+              <span class="sh-caption"><%= mig.applied_at %></span>
+            </li>
+          <% }); %>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="sh-footer">
+    <div class="sh-container sh-footer-inner">
+      <p>StudyHub — <%= tagline %></p>
+      <p class="sh-caption">Dữ liệu hiển thị từ SQLite local. Public Website sẽ được xây dựng tại Giai đoạn 2.</p>
+    </div>
+  </footer>
+</body>
+</html>

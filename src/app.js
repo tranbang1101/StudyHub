@@ -1,0 +1,100 @@
+const path = require('path');
+const express = require('express');
+const session = require('express-session');
+
+const { loadConfig } = require('./config/env');
+const { initializeDatabase } = require('./database/migrator');
+const { closeConnection } = require('./database/connection');
+const indexRoutes = require('./routes/index');
+const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
+
+/**
+ * Create and configure the Express application without binding to a network port.
+ *
+ * @param {object} [options]
+ * @param {object} [options.config]
+ * @param {import('better-sqlite3').Database} [options.db]
+ * @returns {import('express').Express}
+ */
+function createApp(options = {}) {
+  const config = options.config || loadConfig();
+  const dbInit = options.db
+    ? { db: options.db }
+    : initializeDatabase(config.dbPath);
+
+  const app = express();
+  app.locals.config = config;
+  app.locals.db = dbInit.db;
+
+  app.disable('x-powered-by');
+  app.set('view engine', 'ejs');
+  app.set('views', path.join(__dirname, 'views'));
+
+  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json());
+  app.use(express.static(path.join(config.rootDir, 'public')));
+
+  app.use(
+    session({
+      name: 'studyhub.sid',
+      secret: config.sessionSecret,
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: config.isProduction,
+        maxAge: config.sessionMaxAgeMs
+      }
+    })
+  );
+
+  app.use('/', indexRoutes);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
+
+/**
+ * Initialize database and start the HTTP server.
+ *
+ * @param {object} [options]
+ * @returns {{ app: import('express').Express, server: import('http').Server, config: object }}
+ */
+function startServer(options = {}) {
+  const config = options.config || loadConfig();
+  const app = createApp({ config, db: options.db });
+
+  const server = app.listen(config.port, () => {
+    console.log(`[StudyHub] Server running at http://localhost:${config.port} (${config.nodeEnv})`);
+  });
+
+  const shutdown = () => {
+    if (typeof server.closeAllConnections === 'function') {
+      server.closeAllConnections();
+    }
+    server.close(() => {
+      if (app.locals.db && app.locals.db.open) {
+        app.locals.db.close();
+      }
+      closeConnection();
+      process.exit(0);
+    });
+  };
+
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+
+  return { app, server, config };
+}
+
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = {
+  createApp,
+  startServer
+};

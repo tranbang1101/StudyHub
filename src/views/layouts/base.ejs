@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/base.css" />
+</head>
+<body>
+  <header class="sh-header">
+    <div class="sh-container sh-header-inner">
+      <a href="/" class="sh-brand" aria-label="StudyHub Trang chủ">
+        <span class="sh-brand-mark" aria-hidden="true">S</span>
+        <span class="sh-brand-text">StudyHub</span>
+      </a>
+      <nav class="sh-nav" aria-label="Điều hướng chính">
+        <a href="/" class="sh-nav-link">Trạng thái hệ thống</a>
+        <a href="/health" class="sh-nav-link">Health Check</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sh-main">
+    <%- body %>
+  </main>
+
+  <footer class="sh-footer">
+    <div class="sh-container sh-footer-inner">
+      <p>StudyHub — Kết nối tri thức, kiến tạo hành trình học tập.</p>
+      <p class="sh-caption">Giai đoạn 0: Khởi tạo dự án &amp; Kiểm chứng hạ tầng kỹ thuật</p>
+    </div>
+  </footer>
+</body>
+</html>
