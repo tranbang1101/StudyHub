@@ -35,3 +35,8 @@ SQLite via better-sqlite3 (src/database/connection.js)
 - `createApp({ config, db })`: Tạo Express app mà chưa bind cổng mạng, giúp Vitest có thể kiểm thử độc lập với database `:memory:` hoặc file tạm.
 - `startServer()`: Khởi tạo SQLite qua `initializeDatabase(config.dbPath)`, gắn middleware, nạp route và lắng nghe cổng `PORT` khi chạy trực tiếp `node src/app.js`.
 - Tắt header `x-powered-by`, thiết lập cookie session `httpOnly: true`, `sameSite: 'lax'`, `secure: config.isProduction`.
+- Auth hiện tại: `src/controllers/authController.js` xử lý form và session rotation; `src/services/authService.js` chuẩn hóa email, validate, hash/verify mật khẩu và truy vấn người dùng; `src/middlewares/auth.js` nạp người dùng theo từng request, kiểm tra CSRF, đăng nhập và vai trò.
+- Session chỉ giữ `userId` và token CSRF; trạng thái, role và tier được đọc lại từ SQLite ở mỗi request để phản ánh thay đổi quyền hoặc trạng thái tài khoản.
+- Đăng ký công khai luôn gán role `learner` và tier `free`; role không được nhận từ form.
+- Các thao tác ghi trên auth/profile dùng token đồng bộ CSRF so sánh hằng thời gian; đăng xuất chỉ nhận POST.
+- Khôi phục mật khẩu chưa có vì dự án chưa cấu hình nhà cung cấp email.

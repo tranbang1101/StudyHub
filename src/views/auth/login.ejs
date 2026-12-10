@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><%- include('../partials/head', { title }) %></head>
+<body class="sh-public-page sh-auth-page">
+  <%- include('../partials/header-public') %>
+  <main id="main-content" class="sh-auth-main">
+    <section class="sh-auth-card" aria-labelledby="login-title">
+      <a href="/" class="sh-auth-back">← Về trang chủ</a>
+      <span class="sh-badge sh-badge--primary">Chào mừng trở lại</span>
+      <h1 id="login-title" class="sh-h1">Đăng nhập</h1>
+      <p class="sh-body-sm">Tiếp tục hành trình học tập của bạn.</p>
+      <% if (error) { %><div class="sh-alert sh-alert--danger" role="alert"><%- icon('alert-circle', { size: 18 }) %><span><%= error %></span></div><% } %>
+      <form action="/login" method="post" class="sh-auth-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="next" value="<%= next %>" />
+        <div class="sh-field"><label class="sh-label" for="login-email">Email</label><input class="sh-input" id="login-email" name="email" type="email" autocomplete="email" maxlength="254" required value="<%= email %>" /></div>
+        <div class="sh-field"><label class="sh-label" for="login-password">Mật khẩu</label><input class="sh-input" id="login-password" name="password" type="password" autocomplete="current-password" maxlength="72" required /></div>
+        <p class="sh-auth-note">Chức năng khôi phục mật khẩu sẽ có sau khi StudyHub cấu hình dịch vụ email.</p>
+        <button type="submit" class="sh-btn sh-btn--primary sh-btn--lg">Đăng nhập</button>
+      </form>
+      <p class="sh-auth-switch">Chưa có tài khoản? <a href="/register">Tạo tài khoản miễn phí</a></p>
+    </section>
+  </main>
+  <%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body>
+</html>

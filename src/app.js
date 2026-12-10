@@ -8,6 +8,7 @@ const { closeConnection } = require('./database/connection');
 const indexRoutes = require('./routes/index');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 const { renderIcon } = require('./utils/icons');
+const { loadCurrentUser } = require('./middlewares/auth');
 
 /**
  * Create and configure the Express application without binding to a network port.
@@ -56,6 +57,8 @@ function createApp(options = {}) {
     })
   );
 
+  app.use(loadCurrentUser(app.locals.db));
+
   app.use('/', indexRoutes);
 
   app.use(notFoundHandler);
@@ -78,7 +81,10 @@ function startServer(options = {}) {
     console.log(`[StudyHub] Server running at http://localhost:${config.port} (${config.nodeEnv})`);
   });
 
+  let isShuttingDown = false;
   const shutdown = () => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
     if (typeof server.closeAllConnections === 'function') {
       server.closeAllConnections();
     }
@@ -87,7 +93,7 @@ function startServer(options = {}) {
         app.locals.db.close();
       }
       closeConnection();
-      process.exit(0);
+      process.exitCode = 0;
     });
   };
 

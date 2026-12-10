@@ -53,7 +53,13 @@ npm run test:all
 
 ## 4. Kết quả kiểm thử thực tế — Giai đoạn 2 (2026-12-10)
 
-## 5. Lỗi phát hiện và cách khắc phục
+## 6. Lỗi phát hiện và cách khắc phục
+
+## 5. Kết quả kiểm thử thực tế — Giai đoạn 3 (2026-12-10)
+
+- **Vitest:** 6 files, **18/18 tests passed**, gồm kiểm tra auth service, phân quyền, CSRF, đăng ký, cập nhật hồ sơ và logout.
+- **Playwright:** 3 files, **33/33 tests passed** trên Desktop, Tablet và Mobile; gồm auth, Design System và Public Website.
+- `npm run test:all` thoát mã `0`. Trên Windows, tiến trình web server do Playwright khởi chạy có thể còn sống sau khi các test xong; dừng tiến trình test ở cổng `3100` để dọn dẹp.
 
 - **Vitest:** 5 files, **14/14 tests passed**.
 - **Playwright:** **24/24 tests passed** trên Desktop (`1440×900`), Tablet (`768×1024`) và Mobile (`390×844`). Bao gồm 9 kiểm tra Design System và 15 kiểm tra Public Website.

@@ -1,5 +1,17 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## [0.4.0] - 2026-12-10 (Giai đoạn 3 — Authentication & RBAC)
+
+### Added
+- Đăng ký Learner, đăng nhập, đăng xuất và cập nhật hồ sơ cơ bản.
+- Xác thực bcrypt, session ID rotation, CSRF token và middleware yêu cầu đăng nhập/vai trò.
+- Trang EJS đăng ký, đăng nhập, hồ sơ và điều hướng trạng thái tài khoản.
+
+### Security
+- Gán role `learner` và tier `free` phía máy chủ; role không thể chọn từ form công khai.
+- Không nhận diện email qua thông báo đăng nhập; từ chối tài khoản không active.
+- Chưa bật khôi phục mật khẩu do chưa có nhà cung cấp email.
+
 ## [0.3.0] - 2026-12-10 (Giai đoạn 2 — Public Website)
 
 ### Added

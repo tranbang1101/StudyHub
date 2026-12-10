@@ -1,0 +1,21 @@
+.sh-header-actions form { margin: 0; }
+.sh-auth-main { display: grid; place-items: start center; min-height: 68vh; padding: clamp(40px,7vw,76px) 20px; background: linear-gradient(180deg,#f5f7fc,#fff); }
+.sh-auth-card { display: flex; flex-direction: column; gap: 16px; width: min(100%, 500px); padding: clamp(24px,5vw,40px); border: 1px solid var(--sh-gray-200); border-radius: 18px; background: #fff; box-shadow: 0 16px 48px rgba(30,54,98,.07); }
+.sh-auth-card > .sh-badge { align-self: flex-start; }
+.sh-auth-card h1 { font-size: clamp(25px,4vw,32px); }
+.sh-auth-card > .sh-body-sm { margin: -7px 0 3px; }
+.sh-auth-back { align-self: flex-start; color: var(--sh-gray-600); font-size: 12px; text-decoration: none; }
+.sh-auth-back:hover { color: var(--sh-primary); }
+.sh-auth-form { display: grid; gap: 17px; margin-top: 4px; }
+.sh-auth-form > .sh-btn { width: 100%; }
+.sh-auth-note { margin: -2px 0 0; padding: 11px 12px; border: 1px solid #e3eaf7; border-radius: 9px; color: var(--sh-gray-600); background: #f7f9fd; font-size: 11px; line-height: 1.6; }
+.sh-auth-switch { margin: 1px 0 0; color: var(--sh-gray-600); font-size: 12px; text-align: center; }
+.sh-auth-switch a { font-weight: 600; text-decoration: none; }
+.sh-auth-switch a:hover { text-decoration: underline; }
+.sh-auth-card .sh-alert { padding: 12px; font-size: 12px; }
+.sh-auth-card .sh-alert svg { flex: 0 0 auto; }
+.sh-profile-card { width: min(100%, 620px); }
+.sh-profile-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.sh-profile-summary .sh-caption { margin: 0; }
+.sh-auth-mobile-button { width: 100%; }
+@media (max-width: 767px) { .sh-auth-main { min-height: 65vh; padding-inline: 16px; }.sh-auth-card { border-radius: 14px; } }

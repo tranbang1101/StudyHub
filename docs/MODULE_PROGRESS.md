@@ -5,7 +5,7 @@
 | **Giai đoạn 0** | Khởi tạo dự án & hạ tầng | **Hoàn thành (đã push `develop`)** | Express, EJS, SQLite, môi trường và tài liệu nền |
 | **Giai đoạn 1** | Design Foundation | **Hoàn thành (đã push `develop`)** | Tokens, font cục bộ, component library, UI interactions, `/design-system` |
 | **Giai đoạn 2** | Public Website (WEB-01, WEB-02, WEB-07) | **Hoàn thành trên `feature/phase-2-public-website`** | Home có 13 section; About Us, StudyHub AI; 14 unit/integration và 24 E2E pass |
-| Giai đoạn 3 | Authentication & RBAC | Chưa bắt đầu | - |
+| **Giai đoạn 3** | Authentication & RBAC | **Hoàn thành trên `feature/phase-3-auth-rbac`** | Đăng ký, đăng nhập/đăng xuất, hồ sơ, session, CSRF và kiểm tra vai trò phía server |
 | Giai đoạn 4 | Learner Portal | Chưa bắt đầu | - |
 | Giai đoạn 5 | Lecturer Portal | Chưa bắt đầu | - |
 | Giai đoạn 6 | Admin Portal | Chưa bắt đầu | - |
@@ -24,3 +24,15 @@
 - [x] E2E: 24 test cases đã báo `ok` trên Desktop, Tablet, Mobile (bao gồm public website và design system).
 - [x] Toàn bộ suite thoát với mã 0 sau khi dừng web server test bị sót ở cổng `3100`.
 - [ ] Rà soát hiển thị và điều hướng trên Desktop, Tablet, Mobile.
+
+## Giai đoạn 3 — Authentication & RBAC (đang triển khai)
+
+- [x] Đăng ký Learner với email chuẩn hóa, mật khẩu bcrypt, vai trò Learner và gói Free mặc định.
+- [x] Đăng nhập bằng thông báo lỗi chung, từ chối tài khoản inactive/suspended và xoay session ID khi xác thực.
+- [x] Đăng xuất qua POST có CSRF; cookie session giữ `httpOnly`, `sameSite=lax` và `secure` trong production.
+- [x] Xem/cập nhật họ tên và giới thiệu; email và vai trò chỉ đọc.
+- [x] Middleware tải trạng thái tài khoản từ DB, yêu cầu đăng nhập và kiểm tra vai trò phía máy chủ.
+- [x] Vitest: 6 files, 18/18 pass; Playwright: 33/33 pass trên ba viewport.
+- [x] Sửa shutdown để đóng server/SQLite trước khi tiến trình thoát tự nhiên.
+- [x] Hồi quy toàn bộ Giai đoạn 1–3 thành công.
+- [ ] Khôi phục mật khẩu: chưa triển khai vì chưa có cấu hình dịch vụ gửi email.

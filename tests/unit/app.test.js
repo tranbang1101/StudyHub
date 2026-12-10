@@ -59,6 +59,86 @@ describe('Express Application Public Website', () => {
     expect(body.database.migrationsApplied).toBeGreaterThanOrEqual(1);
   });
 
+  it('registers a Learner, edits a profile, signs out, and prevents CSRF-free changes', async () => {
+    const email = `learner-${Date.now()}@example.test`;
+    const registerPage = await fetch(`${baseUrl}/register`);
+    const registerHtml = await registerPage.text();
+    const csrfToken = registerHtml.match(/name="_csrf" value="([^"]+)"/)[1];
+    let cookie = registerPage.headers.get('set-cookie').split(';')[0];
+
+    const noCsrf = await fetch(`${baseUrl}/register`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email, fullName: 'Learner Test', password: 'a-secure-passphrase', confirmPassword: 'a-secure-passphrase' }),
+      redirect: 'manual'
+    });
+    expect(noCsrf.status).toBe(403);
+
+    const registration = await fetch(`${baseUrl}/register`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        _csrf: csrfToken,
+        email,
+        fullName: 'Learner Test',
+        password: 'a-secure-passphrase',
+        confirmPassword: 'a-secure-passphrase'
+      }),
+      redirect: 'manual'
+    });
+    expect(registration.status).toBe(302);
+    expect(registration.headers.get('location')).toBe('/profile');
+    cookie = registration.headers.get('set-cookie').split(';')[0];
+
+    const profilePage = await fetch(`${baseUrl}/profile`, { headers: { cookie } });
+    const profileHtml = await profilePage.text();
+    expect(profilePage.status).toBe(200);
+    expect(profileHtml).toContain('Learner Test');
+    expect(profileHtml).toContain('Gói Free');
+    const profileCsrf = profileHtml.match(/name="_csrf" value="([^"]+)"/)[1];
+
+    const update = await fetch(`${baseUrl}/profile`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ _csrf: profileCsrf, fullName: 'Updated Learner', bio: 'A short profile.' }),
+      redirect: 'manual'
+    });
+    expect(update.status).toBe(302);
+    const updatedProfile = await fetch(`${baseUrl}/profile?saved=1`, { headers: { cookie } });
+    const updatedProfileHtml = await updatedProfile.text();
+    expect(updatedProfileHtml).toContain('Updated Learner');
+
+    const logoutCsrf = updatedProfileHtml.match(/name="_csrf" value="([^"]+)"/);
+    const logout = await fetch(`${baseUrl}/logout`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ _csrf: logoutCsrf[1] }),
+      redirect: 'manual'
+    });
+    expect(logout.status).toBe(302);
+    expect(logout.headers.get('location')).toBe('/login?loggedOut=1');
+    const afterLogout = await fetch(`${baseUrl}/profile`, { headers: { cookie }, redirect: 'manual' });
+    expect(afterLogout.status).toBe(302);
+    expect(afterLogout.headers.get('location')).toMatch(/^\/login\?/);
+  });
+
+  it('does not allow a user-controlled role during public registration', async () => {
+    const email = `role-test-${Date.now()}@example.test`;
+    const registerPage = await fetch(`${baseUrl}/register`);
+    const html = await registerPage.text();
+    const token = html.match(/name="_csrf" value="([^"]+)"/)[1];
+    const cookie = registerPage.headers.get('set-cookie').split(';')[0];
+    const result = await fetch(`${baseUrl}/register`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ _csrf: token, email, fullName: 'No Admin', password: 'a-secure-passphrase', confirmPassword: 'a-secure-passphrase', role: 'admin' }),
+      redirect: 'manual'
+    });
+    expect(result.status).toBe(302);
+    const user = db.prepare(`SELECT r.code AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = ?`).get(email);
+    expect(user.role).toBe('learner');
+  });
+
   it('returns 404 JSON for unknown /api routes and 404 HTML for unknown pages', async () => {
     const apiRes = await fetch(`${baseUrl}/api/does-not-exist`);
     expect(apiRes.status).toBe(404);
