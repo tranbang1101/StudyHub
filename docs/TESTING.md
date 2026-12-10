@@ -26,6 +26,13 @@ npm run test:all
 
 *(Lưu ý trên Windows PowerShell: nếu Execution Policy chặn `npm.ps1`, dùng `npm.cmd test`, `npm.cmd run test:e2e`, `npm.cmd run test:all`).*
 
+## Regression cuối cùng — Giai đoạn 8 (2026-12-10)
+
+- `npm.cmd run test:all` hoàn tất với mã thoát 0.
+- **Vitest:** 11 files, 28/28 tests passed; gồm cấu hình production secret, SQLite session lifecycle, security headers và quyền sở hữu AI workspace.
+- **Playwright:** 60/60 tests passed trên Desktop (`1440×900`), Tablet (`768×1024`) và Mobile (`390×844`).
+- Provider AI thật không được gọi trong test; adapter được kiểm tra bằng fetch mock. Chưa xác minh endpoint/model thực tế vì người dùng sẽ cấu hình sau trong `.env`.
+
 ## 3. Kết quả kiểm thử thực tế — Giai đoạn 1 (bao gồm hồi quy Giai đoạn 0)
 
 ### 3.1. Lần chạy `npm run test:all` (sau chỉnh sửa cuối cùng)

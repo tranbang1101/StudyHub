@@ -33,7 +33,7 @@ erDiagram
   users ||--|| user_profiles : "has profile"
 ```
 
-> Các nhóm bảng tiếp theo (Sessions, Courses, Lessons, Learning Progress, Knowledge Library, Study Groups, AI Conversations/Messages/Attachments, Audit Logs) sẽ được bổ sung theo từng giai đoạn thông qua các migration tăng dần (`002_...`, `003_...`).
+> Schema hiện đã mở rộng qua các migration 002–006. Nội dung demo được gắn cờ minh họa; các bảng dữ liệu người dùng dùng khóa ngoại và ràng buộc phù hợp.
 
 
 ## 4. Phase 5 lecturer schema extension (Migration `003_lecturer_portal`)
@@ -48,3 +48,14 @@ erDiagram
 
 - `audit_logs` stores optional actor reference, action key, target type/id, summary, structured JSON details and timestamp. Deleting an account preserves its audit rows by setting the actor reference to null.
 - Application routes expose no edit/delete operation for audit rows. Indexes support recent-event and actor lookups.
+
+## 6. AI workspace schema (Migration `005_ai_workspace`)
+
+- `ai_conversations` belongs to one `users.id` and cascades on account deletion. Index `idx_ai_conversations_user_updated` supports the private conversation list.
+- `ai_messages` belongs to one conversation, cascades on deletion, and only permits the `user` and `assistant` roles. `idx_ai_messages_conversation` orders history by message id.
+- Attachments are not implemented; the workspace currently accepts text prompts only.
+
+## 7. Session schema (Migration `006_sqlite_sessions`)
+
+- `sessions` stores Express session id, serialized session data and an absolute `expires_at` timestamp. Expired sessions are ignored when read and periodically removed during writes.
+- Session records use a separate SQLite table from user-facing product data and are deleted during logout/session regeneration.

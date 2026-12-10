@@ -59,6 +59,13 @@ describe('Express Application Public Website', () => {
     expect(body.database.migrationsApplied).toBeGreaterThanOrEqual(1);
   });
 
+  it('sets baseline browser security headers on application responses', async () => {
+    const res = await fetch(`${baseUrl}/`);
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+    expect(res.headers.get('x-frame-options')).toBe('DENY');
+    expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+  });
+
   it('registers a Learner, edits a profile, signs out, and prevents CSRF-free changes', async () => {
     const email = `learner-${Date.now()}@example.test`;
     const registerPage = await fetch(`${baseUrl}/register`);

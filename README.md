@@ -20,7 +20,7 @@ StudyHub là hệ sinh thái học tập trực tuyến tích hợp nền tảng
 - **Lecturer Portal:** Quản lý khóa học, nội dung bài giảng, video, tài liệu và học viên.
 - **Admin Portal:** Quản lý người dùng, vai trò, khóa học, cấu hình hệ thống, hạn mức AI và nhật ký kiểm toán.
 
-> **Trạng thái hiện tại:** Đang ở **Giai đoạn 0 – Khởi tạo dự án** (hạ tầng Express.js, EJS, SQLite tự động khởi tạo, Vitest, Playwright và bộ tài liệu ban đầu). Xem chi tiết tại [docs/MODULE_PROGRESS.md](docs/MODULE_PROGRESS.md).
+> **Trạng thái hiện tại:** Đã hoàn thành triển khai Giai đoạn 0–8 trên các nhánh feature riêng. Regression cuối đạt Vitest 28/28 và Playwright 60/60. Workspace AI cần endpoint/model trong `.env` để gọi provider thật. Xem [tiến độ module](docs/MODULE_PROGRESS.md).
 
 ## 3. Công nghệ sử dụng
 
@@ -82,7 +82,13 @@ Các biến môi trường chính:
 - `PORT`: Cổng chạy server (mặc định `3000`)
 - `DB_PATH`: Đường dẫn file SQLite (mặc định `data/studyhub.db`)
 - `SESSION_SECRET`: Chuỗi bí mật ký cookie session (thay bằng chuỗi ngẫu nhiên bảo mật ở môi trường cục bộ)
-- `AI_PROVIDER`, `AI_API_KEY`: Để trống cho đến Giai đoạn 7 (tích hợp AI thực tế)
+- `AI_PROVIDER`: Dùng `openai-compatible` khi cấu hình provider.
+- `AI_BASE_URL`: URL gốc API, ví dụ kết thúc bằng `/v1`.
+- `AI_MODEL`: Tên model do endpoint bạn chọn cung cấp.
+- `AI_API_KEY`: Tùy chọn cho endpoint self-hosted; giữ khóa trong `.env`, không commit.
+- `AI_TIMEOUT_MS`: Thời gian chờ request (mặc định 30 giây; tối đa 120 giây).
+
+> Chưa cấu hình đủ provider thì composer AI vẫn bị khóa. StudyHub không tự đặt model, giá hoặc hạn mức sử dụng.
 
 > Tuyệt đối không commit file `.env` hoặc database `data/*.db` lên GitHub.
 

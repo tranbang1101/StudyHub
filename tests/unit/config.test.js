@@ -25,4 +25,9 @@ describe('Environment Configuration', () => {
     expect(config.aiModel).toBe('local-model');
     expect(config.aiApiKey).toBe('');
   });
+
+  it('requires a production session secret with at least 32 characters', () => {
+    expect(() => loadConfig({ NODE_ENV: 'production', SESSION_SECRET: '' })).toThrow('SESSION_SECRET must be at least 32 characters');
+    expect(loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(32) }).sessionSecret).toBe('x'.repeat(32));
+  });
 });

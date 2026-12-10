@@ -27,6 +27,10 @@ function loadConfig(overrides = {}) {
 
   const parsedMaxAge = Number.parseInt(env.SESSION_MAX_AGE_MS || '86400000', 10);
   const sessionMaxAgeMs = Number.isNaN(parsedMaxAge) ? 86400000 : parsedMaxAge;
+  const sessionSecret = env.SESSION_SECRET || (env.NODE_ENV === 'production' ? '' : 'studyhub-dev-fallback-secret');
+  if (env.NODE_ENV === 'production' && sessionSecret.length < 32) {
+    throw new Error('SESSION_SECRET must be at least 32 characters in production.');
+  }
 
   return {
     rootDir: ROOT_DIR,
@@ -36,7 +40,7 @@ function loadConfig(overrides = {}) {
     port,
     appName: env.APP_NAME || 'StudyHub',
     appUrl: env.APP_URL || `http://localhost:${port}`,
-    sessionSecret: env.SESSION_SECRET || 'studyhub-dev-fallback-secret',
+    sessionSecret,
     sessionMaxAgeMs,
     dbPath,
     aiProvider: (env.AI_PROVIDER || '').trim().toLowerCase(),

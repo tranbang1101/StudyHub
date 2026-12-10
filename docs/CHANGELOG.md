@@ -1,5 +1,11 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## [0.9.0] - 2026-12-10 (Giai đoạn 8 — Hardening & Regression)
+- Thay Express MemoryStore bằng SQLite session store; session hết hạn được bỏ qua và dọn định kỳ.
+- Bắt buộc `SESSION_SECRET` ít nhất 32 ký tự trong production; giới hạn request body và thêm các security header cơ bản.
+- Regression: Vitest 28/28 và Playwright 60/60 trên ba viewport.
+- Cập nhật tiến độ module, README, kết quả kiểm thử và báo cáo thực tập.
+
 ## [0.8.0] - 2026-12-10 (Giai đoạn 7 — AI Workspace)
 - Private AI workspace stores conversations and messages with owner-scoped access.
 - Added an optional OpenAI-compatible Chat Completions adapter configured through `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, and optional `AI_API_KEY` in local `.env`.

@@ -9,8 +9,8 @@
 | **Phase 4** | Learner Portal | **Complete on `feature/phase-4-learner-portal`** | Dashboard, course enrollment and lessons, progress, sample materials and library, study groups, notifications; 19 unit tests and 42 E2E tests pass |
 | **Phase 5** | Lecturer Portal | **Complete on `feature/phase-5-lecturer-portal`** | Course ownership, drafts/publication, modules, lessons, video/resource URLs and enrolled learner roster; 20 unit tests and 48 E2E tests pass |
 | **Phase 6** | Admin Portal | **Complete on `feature/phase-6-admin-portal`** | Account access, course publication, existing settings and append-only audit views; 21 unit tests and 54 E2E tests pass |
-| Giai đoạn 7 | AI Workspace & tích hợp nâng cao | Chưa bắt đầu | - |
-| Giai đoạn 8 | Hoàn thiện, bảo mật & báo cáo | Chưa bắt đầu | - |
+| Giai đoạn 7 | AI Workspace & tích hợp nâng cao | Hoàn thành trên `feature/phase-7-ai-workspace` (`1553c52`) | Hội thoại riêng theo chủ sở hữu; adapter OpenAI-compatible; chưa cấu hình endpoint/model/key; 25 unit và 60 E2E pass trước Phase 8 |
+| Giai đoạn 8 | Hoàn thiện, bảo mật & báo cáo | Hoàn thành trên `feature/phase-8-hardening` | SQLite session store, production secret validation, request limits, browser security headers; 28 unit/integration và 60 E2E pass |
 
 ## Giai đoạn 2 — Public Website
 
@@ -63,3 +63,18 @@
 - [x] Left AI quotas unconfigured until limits are approved.
 - [x] Full regression: Vitest 21/21 and Playwright 54/54 across desktop, tablet and mobile.
 - [x] Applied migration `004_admin_audit`.
+
+## Giai đoạn 7 — AI Workspace
+
+- [x] Tạo hội thoại và lưu tin nhắn riêng theo tài khoản; kiểm tra quyền sở hữu ở truy vấn đọc/ghi.
+- [x] Bổ sung adapter Chat Completions tương thích OpenAI; dùng `AI_PROVIDER`, `AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY` tùy chọn và `AI_TIMEOUT_MS`.
+- [x] Giữ chức năng gửi bị khóa nếu thiếu cấu hình; không khai báo hạn mức, giá hay model mặc định.
+- [x] Kiểm thử quyền riêng tư, cấu trúc request, lỗi provider đã được làm sạch; E2E xác nhận đăng nhập và trạng thái chưa cấu hình.
+- [x] Vitest 25/25 và Playwright 60/60 qua ba viewport trước khi bắt đầu Phase 8.
+
+## Giai đoạn 8 — Hoàn thiện, bảo mật & báo cáo
+
+- [x] Thay Express MemoryStore bằng SQLite session store có hạn dùng và dọn session hết hạn định kỳ theo lượt ghi.
+- [x] Bắt buộc `SESSION_SECRET` dài ít nhất 32 ký tự ở production; giới hạn body parser và thêm header bảo mật cơ bản.
+- [x] Regression cuối cùng: Vitest 28/28 và Playwright 60/60 qua Desktop, Tablet, Mobile.
+- [x] Cập nhật README, testing notes, changelog và báo cáo tiến độ dựa trên mã nguồn hiện có.

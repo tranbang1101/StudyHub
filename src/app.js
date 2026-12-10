@@ -1,6 +1,7 @@
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
+const SqliteSessionStore = require('./services/sqliteSessionStore');
 
 const { loadConfig } = require('./config/env');
 const { initializeDatabase } = require('./database/migrator');
@@ -29,6 +30,15 @@ function createApp(options = {}) {
   app.locals.icon = renderIcon;
 
   app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.set({
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+    });
+    next();
+  });
   app.set('view engine', 'ejs');
   app.set('views', path.join(__dirname, 'views'));
 
@@ -37,14 +47,15 @@ function createApp(options = {}) {
     next();
   });
 
-  app.use(express.urlencoded({ extended: true }));
-  app.use(express.json());
+  app.use(express.urlencoded({ extended: true, limit: '32kb', parameterLimit: 100 }));
+  app.use(express.json({ limit: '32kb' }));
   app.use(express.static(path.join(config.rootDir, 'public')));
 
   app.use(
     session({
       name: 'studyhub.sid',
       secret: config.sessionSecret,
+      store: new SqliteSessionStore({ db: app.locals.db }),
       resave: false,
       saveUninitialized: false,
       cookie: {
