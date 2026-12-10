@@ -21,3 +21,11 @@
 - **Bảo mật:** Hash mật khẩu bằng `bcryptjs`, session an toàn (`httpOnly`, `sameSite`), kiểm tra phân quyền phía server, validate dữ liệu đầu vào, bảo vệ bí mật qua biến môi trường `.env`.
 - **Giao diện & Trải nghiệm:** Phong cách Hybrid Modern Interactive EdTech, responsive trên Mobile (`<768px`), Tablet (`768–1023px`), Laptop (`1024–1279px`), Desktop (`>=1280px`), hướng tới chuẩn WCAG 2.2 AA.
 - **Kiểm thử & Độ tin cậy:** Unit test với Vitest trên DB độc lập, E2E test với Playwright trên cả 3 kích thước màn hình (Desktop `1440×900`, Tablet `768×1024`, Mobile `390×844`).
+
+
+## Phase 5 Lecturer Portal scope
+
+- Lecturers create and manage only their own course drafts, modules, lessons and course materials.
+- Lessons may reference an http/https video URL; materials may reference an http/https resource URL. The application does not provide file upload/storage yet.
+- Lecturers can publish or unpublish owned courses and view enrolled learners with their completed lesson counts.
+- Lecturer accounts are assigned by the future Admin Portal; public registration continues to create Learner accounts only.

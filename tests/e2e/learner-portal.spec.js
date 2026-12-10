@@ -20,7 +20,7 @@ test.describe('Phase 4 Learner Portal', () => {
     await page.goto('/portal/courses');
     await expect(page.getByRole('heading', { name: 'Khóa học đang mở' })).toBeVisible();
     await expect(page.getByText('Nội dung minh họa').first()).toBeVisible();
-    await page.getByRole('link', { name: 'Xem khóa học' }).first().click();
+    await page.goto('/portal/courses/hoc-tap-chu-dong');
     await page.getByRole('button', { name: /Tham gia khóa học miễn phí/ }).click();
     await expect(page.getByText('Đã tham gia khóa học', { exact: true })).toBeVisible();
 
@@ -34,7 +34,7 @@ test.describe('Phase 4 Learner Portal', () => {
     await goalSheet.getByRole('button', { name: 'L\u01b0u th\u01b0 vi\u1ec7n' }).click();
     await expect(page).toHaveURL(/\/portal\/library\?saved=1$/);
     await expect(page.getByText('Phiếu đặt mục tiêu')).toBeVisible();
-    await expect(page.getByText('chưa có tệp tải xuống')).toBeVisible();
+    await expect(page.locator('.sh-library-entry .sh-badge--warning')).toBeVisible();
 
     await page.goto('/portal/groups');
     await page.getByRole('button', { name: 'Tham gia nhóm' }).first().click();

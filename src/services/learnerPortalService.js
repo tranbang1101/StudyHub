@@ -54,7 +54,7 @@ function getCourse(db, slug, userId) {
   }
 
   const materials = db.prepare(`
-    SELECT m.id, m.title, m.file_label, m.content_type, m.description, m.is_demo,
+    SELECT m.id, m.title, m.file_label, m.content_type, m.description, m.resource_url, m.is_demo,
       EXISTS (SELECT 1 FROM knowledge_library_items ki WHERE ki.material_id = m.id AND ki.user_id = ?) AS is_saved
     FROM course_materials m
     WHERE m.course_id = ?
@@ -66,7 +66,7 @@ function getCourse(db, slug, userId) {
 
 function getLesson(db, slug, lessonId, userId) {
   const lesson = db.prepare(`
-    SELECT l.id, l.title, l.summary, l.content, l.is_demo,
+      SELECT l.id, l.title, l.summary, l.content, l.video_url, l.is_demo,
       cm.title AS module_title, c.id AS course_id, c.slug AS course_slug, c.title AS course_title, c.is_demo AS course_is_demo,
       EXISTS (SELECT 1 FROM lesson_progress lp WHERE lp.lesson_id = l.id AND lp.user_id = ?) AS is_completed
     FROM lessons l
@@ -78,7 +78,7 @@ function getLesson(db, slug, lessonId, userId) {
   if (!lesson) return null;
 
   lesson.materials = db.prepare(`
-    SELECT m.id, m.title, m.file_label, m.content_type, m.description, m.is_demo,
+    SELECT m.id, m.title, m.file_label, m.content_type, m.description, m.resource_url, m.is_demo,
       EXISTS (SELECT 1 FROM knowledge_library_items ki WHERE ki.material_id = m.id AND ki.user_id = ?) AS is_saved
     FROM course_materials m
     WHERE m.lesson_id = ?
@@ -129,7 +129,7 @@ function completeLesson(db, userId, slug, lessonId) {
 function getLibrary(db, userId) {
   return db.prepare(`
     SELECT ki.id AS library_item_id, ki.added_at, m.id AS material_id, m.title, m.file_label,
-      m.content_type, m.description, m.is_demo, c.slug AS course_slug, c.title AS course_title
+      m.content_type, m.description, m.resource_url, m.is_demo, c.slug AS course_slug, c.title AS course_title
     FROM knowledge_library_items ki
     JOIN course_materials m ON m.id = ki.material_id
     JOIN courses c ON c.id = m.course_id

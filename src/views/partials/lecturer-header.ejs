@@ -1,0 +1,11 @@
+<a href="#main-content" class="sh-skip-link">Skip navigation</a>
+<header class="sh-portal-header">
+  <div class="sh-container sh-portal-header-inner">
+    <a href="/lecturer" class="sh-brand"><span class="sh-brand-mark" aria-hidden="true">S</span><span>StudyHub</span></a>
+    <nav aria-label="Lecturer navigation" class="sh-portal-nav">
+      <a href="/lecturer" class="<%= currentPath === '/lecturer' ? 'is-active' : '' %>">Overview</a>
+      <a href="/lecturer/courses" class="<%= currentPath.startsWith('/lecturer/courses') ? 'is-active' : '' %>">My courses</a>
+    </nav>
+    <div class="sh-portal-account"><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Sign out"><%- icon('log-out', { size: 17 }) %></button></form></div>
+  </div>
+</header>

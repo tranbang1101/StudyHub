@@ -7,7 +7,7 @@
 | **Giai đoạn 2** | Public Website (WEB-01, WEB-02, WEB-07) | **Hoàn thành trên `feature/phase-2-public-website`** | Home có 13 section; About Us, StudyHub AI; 14 unit/integration và 24 E2E pass |
 | **Giai đoạn 3** | Authentication & RBAC | **Hoàn thành trên `feature/phase-3-auth-rbac`** | Đăng ký, đăng nhập/đăng xuất, hồ sơ, session, CSRF và kiểm tra vai trò phía server |
 | **Phase 4** | Learner Portal | **Complete on `feature/phase-4-learner-portal`** | Dashboard, course enrollment and lessons, progress, sample materials and library, study groups, notifications; 19 unit tests and 42 E2E tests pass |
-| Giai đoạn 5 | Lecturer Portal | Chưa bắt đầu | - |
+| **Phase 5** | Lecturer Portal | **Complete on `feature/phase-5-lecturer-portal`** | Course ownership, drafts/publication, modules, lessons, video/resource URLs and enrolled learner roster; 20 unit tests and 48 E2E tests pass |
 | Giai đoạn 6 | Admin Portal | Chưa bắt đầu | - |
 | Giai đoạn 7 | AI Workspace & tích hợp nâng cao | Chưa bắt đầu | - |
 | Giai đoạn 8 | Hoàn thiện, bảo mật & báo cáo | Chưa bắt đầu | - |
@@ -44,3 +44,12 @@
 - [x] Marked seeded course and group content as illustrative; resource records do not claim to provide downloadable files.
 - [x] Protected portal routes by the learner role and CSRF tokens on state-changing requests.
 - [x] Full regression: Vitest 19/19 and Playwright 42/42 across desktop, tablet and mobile.
+
+## Phase 5 -- Lecturer Portal
+
+- [x] Added lecturer-only course ownership and dashboard counts.
+- [x] Added draft creation, course publication, module and lesson authoring, and secure http/https video and resource links.
+- [x] Added course learner rosters with lesson progress and surfaced lecturer-provided links in learner pages.
+- [x] Added role guards and CSRF validation to every lecturer write route.
+- [x] Full regression: Vitest 20/20 and Playwright 48/48 across desktop, tablet and mobile.
+- [x] Applied migration `003_lecturer_portal`; seeded public demo courses remain unowned and unchanged.

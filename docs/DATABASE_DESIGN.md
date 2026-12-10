@@ -34,3 +34,11 @@ erDiagram
 ```
 
 > Các nhóm bảng tiếp theo (Sessions, Courses, Lessons, Learning Progress, Knowledge Library, Study Groups, AI Conversations/Messages/Attachments, Audit Logs) sẽ được bổ sung theo từng giai đoạn thông qua các migration tăng dần (`002_...`, `003_...`).
+
+
+## 4. Phase 5 lecturer schema extension (Migration `003_lecturer_portal`)
+
+- `courses.lecturer_id` references `users.id` with `ON DELETE SET NULL`; a lecturer can manage only courses assigned to that account. Existing demo courses stay unowned.
+- `lessons.video_url` stores an optional http/https lesson video URL.
+- `course_materials.resource_url` stores an optional http/https resource URL; `file_label` is descriptive metadata and does not imply an uploaded file.
+- Learner rosters derive from `course_enrollments`; completed lesson counts derive from `lesson_progress` joined through course modules.

@@ -48,3 +48,11 @@ SQLite via better-sqlite3 (src/database/connection.js)
 - `src/controllers/learnerPortalController.js` delegates portal operations to `src/services/learnerPortalService.js`. Reads and writes are scoped to the current user.
 - Migration `002_learner_portal.js` adds courses, modules, lessons, materials, enrollments, lesson progress, saved library items, study groups, memberships and notifications.
 - Seed `002_learner_demo_seed.js` supplies visibly illustrative courses and groups. Materials are metadata only and are not presented as downloadable files.
+
+
+## Phase 5 -- Lecturer Portal
+
+- `src/routes/lecturer.js` mounts `/lecturer` and applies the `lecturer` role guard to all workspace routes. Every write route also validates CSRF.
+- `src/services/lecturerPortalService.js` scopes course, module, lesson, material and roster queries to `courses.lecturer_id`.
+- Migration `003_lecturer_portal` adds lecturer ownership, `lessons.video_url` and `course_materials.resource_url`.
+- Video and material URLs are optional and limited to http/https. No file upload or storage service is configured; the UI treats missing resources as unavailable.

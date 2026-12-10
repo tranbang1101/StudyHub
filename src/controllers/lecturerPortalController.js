@@ -1,0 +1,133 @@
+const portal = require('../services/lecturerPortalService');
+
+function parseId(value) {
+  const id = Number.parseInt(value, 10);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function renderDashboard(req, res, next) {
+  try {
+    res.render('lecturer/dashboard', {
+      title: 'Lecturer workspace - StudyHub',
+      ...portal.getDashboard(req.app.locals.db, req.currentUser.id)
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+function renderNewCourse(req, res) {
+  res.render('lecturer/course-new', {
+    title: 'Create a course - StudyHub',
+    error: req.query.error === 'invalid' ? 'Please provide a course title and description.' : ''
+  });
+}
+
+function createCourse(req, res, next) {
+  try {
+    const courseId = portal.createCourse(req.app.locals.db, req.currentUser.id, req.body);
+    return res.redirect(`/lecturer/courses/${courseId}?created=1`);
+  } catch (error) {
+    if (error.message.includes('required')) return res.redirect('/lecturer/courses/new?error=invalid');
+    return next(error);
+  }
+}
+
+function renderCourse(req, res, next) {
+  const courseId = parseId(req.params.courseId);
+  if (!courseId) return res.sendStatus(404);
+  try {
+    const course = portal.getCourse(req.app.locals.db, req.currentUser.id, courseId);
+    if (!course) return res.status(404).render('error', {
+      title: '404 - Course not found', statusCode: 404,
+      heading: 'Course not found', message: 'This course is not available in your lecturer workspace.'
+    });
+    return res.render('lecturer/course', {
+      title: `${course.title} - Lecturer workspace`,
+      course,
+      notice: req.query.created === '1' ? 'Course created as a draft.' : '',
+      error: req.query.error === 'invalid' ? 'Please review the fields and use valid http or https links.' : ''
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+function addModule(req, res, next) {
+  const courseId = parseId(req.params.courseId);
+  if (!courseId) return res.sendStatus(404);
+  try {
+    const moduleId = portal.createModule(req.app.locals.db, req.currentUser.id, courseId, req.body.title);
+    if (!moduleId) return res.sendStatus(404);
+    return res.redirect(`/lecturer/courses/${courseId}`);
+  } catch (error) {
+    if (error.message.includes('required')) return res.redirect(`/lecturer/courses/${courseId}?error=invalid`);
+    return next(error);
+  }
+}
+
+function addLesson(req, res, next) {
+  const courseId = parseId(req.params.courseId);
+  const moduleId = parseId(req.params.moduleId);
+  if (!courseId || !moduleId) return res.sendStatus(404);
+  try {
+    const lessonId = portal.createLesson(req.app.locals.db, req.currentUser.id, moduleId, req.body);
+    if (!lessonId) return res.sendStatus(404);
+    return res.redirect(`/lecturer/courses/${courseId}`);
+  } catch (error) {
+    if (error.message.includes('required') || error.message.includes('URL')) return res.redirect(`/lecturer/courses/${courseId}?error=invalid`);
+    return next(error);
+  }
+}
+
+function editLesson(req, res, next) {
+  const courseId = parseId(req.params.courseId);
+  const lessonId = parseId(req.params.lessonId);
+  if (!courseId || !lessonId) return res.sendStatus(404);
+  try {
+    const updated = portal.updateLesson(req.app.locals.db, req.currentUser.id, lessonId, req.body);
+    if (!updated) return res.sendStatus(404);
+    return res.redirect(`/lecturer/courses/${courseId}`);
+  } catch (error) {
+    if (error.message.includes('required') || error.message.includes('URL')) return res.redirect(`/lecturer/courses/${courseId}?error=invalid`);
+    return next(error);
+  }
+}
+
+function addMaterial(req, res, next) {
+  const courseId = parseId(req.params.courseId);
+  if (!courseId) return res.sendStatus(404);
+  try {
+    const materialId = portal.addMaterial(req.app.locals.db, req.currentUser.id, courseId, req.body);
+    if (!materialId) return res.sendStatus(404);
+    return res.redirect(`/lecturer/courses/${courseId}`);
+  } catch (error) {
+    if (error.message.includes('required') || error.message.includes('URL')) return res.redirect(`/lecturer/courses/${courseId}?error=invalid`);
+    return next(error);
+  }
+}
+
+function togglePublished(req, res, next) {
+  const courseId = parseId(req.params.courseId);
+  if (!courseId) return res.sendStatus(404);
+  try {
+    const published = req.body.action === 'publish';
+    const updated = portal.setPublished(req.app.locals.db, req.currentUser.id, courseId, published);
+    if (!updated) return res.sendStatus(404);
+    return res.redirect(`/lecturer/courses/${courseId}`);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  renderDashboard,
+  renderNewCourse,
+  createCourse,
+  renderCourse,
+  addModule,
+  addLesson,
+  editLesson,
+  addMaterial,
+  togglePublished
+};

@@ -1,5 +1,16 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## [0.6.0] - 2026-12-11 (Phase 5 -- Lecturer Portal)
+
+### Added
+- Lecturer-only workspace with owned course drafts, publication controls, modules, lessons and enrolled learner rosters.
+- Optional https/http video and material links; learner pages expose those links without claiming an upload exists.
+- Migration `003_lecturer_portal` adds course ownership, lesson video URL and material resource URL fields.
+
+### Changed
+- Playwright starts its test server with exposed garbage collection so unreachable SQLite statement handles are finalized before database shutdown on Node 24.
+- Course catalog regression now targets the explicit demo course even when persistent E2E data includes lecturer-created courses.
+
 ## [0.5.0] - 2026-12-10 (Phase 4 -- Learner Portal)
 
 ### Added

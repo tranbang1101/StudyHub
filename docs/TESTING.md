@@ -80,3 +80,10 @@ npm run test:all
 - **Vitest:** 7 files, 19/19 tests passed, including the learner portal service and access-scoped operations.
 - **Playwright:** 42/42 tests passed across desktop (1440x900), tablet (768x1024) and mobile (390x844), including portal enrollment, lesson completion, saving a resource, joining a group and reading notifications.
 - On Windows, the Playwright-launched server may remain listening on port 3100 after all cases report `ok`; stop that test server to let the runner exit cleanly.
+
+
+## Phase 5 regression results (2026-12-11)
+
+- **Vitest:** 8 files, 20/20 tests passed, including lecturer course ownership, URL validation, course authoring and roster scoping.
+- **Playwright:** 48/48 tests passed across desktop (1440x900), tablet (768x1024) and mobile (390x844), including lecturer course creation/publication and the learner-facing video/resource links.
+- The E2E server runs as `node --expose-gc src/app.js`; shutdown collects unreachable SQLite statements before closing the native database handle.

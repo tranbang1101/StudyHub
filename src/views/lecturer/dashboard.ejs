@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/lecturer-header') %>
+  <main id="main-content" class="sh-portal-main sh-container">
+    <section class="sh-portal-welcome"><div><span class="sh-eyebrow">LECTURER WORKSPACE</span><h1 class="sh-h1">Welcome, <%= currentUser.full_name %></h1><p class="sh-body">Create and organize your courses, lessons and learning materials.</p></div><a class="sh-btn sh-btn--primary" href="/lecturer/courses/new">Create a course <%- icon('plus', { size: 17 }) %></a></section>
+    <section class="sh-portal-stats" aria-label="Course summary"><article class="sh-stat-card"><span>Courses</span><strong><%= summary.total %></strong></article><article class="sh-stat-card"><span>Published</span><strong><%= summary.published %></strong></article><article class="sh-stat-card"><span>Enrollments</span><strong><%= summary.learners %></strong></article></section>
+    <section class="sh-portal-section"><div class="sh-portal-section-head"><div><span class="sh-eyebrow">COURSE MANAGEMENT</span><h2 class="sh-h2">My courses</h2></div></div>
+      <% if (courses.length) { %><div class="sh-course-grid"><% courses.forEach(function(course) { %><article class="sh-portal-card"><div class="sh-row-between"><span class="sh-badge <%= course.is_published ? 'sh-badge--success' : 'sh-badge--neutral' %>"><%= course.is_published ? 'Published' : 'Draft' %></span><span class="sh-caption"><%= course.lesson_count %> lessons</span></div><h3 class="sh-h3"><%= course.title %></h3><p class="sh-body-sm"><%= course.description %></p><div class="sh-row-between"><span class="sh-caption"><%= course.learner_count %> learners</span><a class="sh-text-link" href="/lecturer/courses/<%= course.id %>">Manage course <%- icon('arrow-right', { size: 15 }) %></a></div></article><% }); %></div><% } else { %><div class="sh-portal-empty"><%- icon('book-open', { size: 24 }) %><h3 class="sh-h3">No courses yet</h3><p class="sh-body-sm">Create a course draft, then add its modules and lessons.</p><a class="sh-btn sh-btn--primary" href="/lecturer/courses/new">Create a course</a></div><% } %>
+    </section>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>

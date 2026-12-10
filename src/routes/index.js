@@ -5,6 +5,7 @@ const authController = require('../controllers/authController');
 const { requireAuth, verifyCsrfToken } = require('../middlewares/auth');
 const designSystemController = require('../controllers/designSystemController');
 const learnerRoutes = require('./learner');
+const lecturerRoutes = require('./lecturer');
 
 const router = express.Router();
 
@@ -22,5 +23,6 @@ router.get('/design-system', designSystemController.renderDesignSystem);
 router.get('/health', healthController.getHealth);
 router.get('/api/health', healthController.getHealth);
 router.use('/portal', learnerRoutes);
+router.use('/lecturer', lecturerRoutes);
 
 module.exports = router;

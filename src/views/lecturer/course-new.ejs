@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/lecturer-header') %>
+  <main id="main-content" class="sh-portal-main sh-container">
+    <nav class="sh-breadcrumbs" aria-label="Breadcrumb"><a href="/lecturer">Lecturer workspace</a><span>/</span><a href="/lecturer/courses">My courses</a><span>/</span><span aria-current="page">New course</span></nav>
+    <section class="sh-portal-section sh-editor-narrow"><span class="sh-eyebrow">COURSE SETUP</span><h1 class="sh-h1">Create a course</h1><p class="sh-body">New courses start as drafts. Add modules and lessons before publishing.</p>
+      <% if (error) { %><div class="sh-alert sh-alert--error" role="alert"><%= error %></div><% } %>
+      <form class="sh-portal-form" action="/lecturer/courses" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <label class="sh-field"><span>Course title</span><input class="sh-input" name="title" required maxlength="120" /></label>
+        <label class="sh-field"><span>Description</span><textarea class="sh-textarea" name="description" required maxlength="2000" rows="5"></textarea></label>
+        <label class="sh-field"><span>Level</span><select class="sh-select" name="level"><option value="all">All levels</option><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option></select></label>
+        <div class="sh-row-between"><a class="sh-btn sh-btn--ghost" href="/lecturer/courses">Cancel</a><button class="sh-btn sh-btn--primary" type="submit">Create draft</button></div>
+      </form>
+    </section>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>

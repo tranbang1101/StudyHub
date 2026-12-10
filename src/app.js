@@ -88,7 +88,8 @@ function startServer(options = {}) {
       server.closeAllConnections();
     }
     server.close(() => {
-      // Let Node release SQLite during teardown; explicit native close can assert on Node 24.
+      if (typeof global.gc === 'function') global.gc();
+      if (app.locals.db && app.locals.db.open) app.locals.db.close();
       process.exitCode = 0;
     });
   };
