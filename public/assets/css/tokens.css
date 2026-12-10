@@ -1,0 +1,109 @@
+/* ==========================================================================
+   StudyHub Design Tokens — Hybrid Modern Interactive EdTech
+   ========================================================================== */
+
+:root {
+  /* Brand Colors */
+  --sh-primary: #336bcc;
+  --sh-primary-hover: #2959b0;
+  --sh-primary-active: #204892;
+  --sh-primary-soft: #ebf2fc;
+
+  --sh-accent: #6558d3;
+  --sh-accent-hover: #5346bc;
+  --sh-accent-soft: #efebfd;
+
+  --sh-bg: #f5f7fb;
+  --sh-navy: #172b4d;
+  --sh-white: #ffffff;
+
+  /* Neutral Palette */
+  --sh-gray-50: #f8fafc;
+  --sh-gray-100: #f1f5f9;
+  --sh-gray-200: #e2e8f0;
+  --sh-gray-400: #94a3b8;
+  --sh-gray-500: #64748b;
+  --sh-gray-700: #334155;
+  --sh-gray-900: #0f172a;
+
+  /* Semantic Status Colors */
+  --sh-success: #16a34a;
+  --sh-success-text: #15803d;
+  --sh-success-soft: #dcfce7;
+
+  --sh-warning: #d97706;
+  --sh-warning-text: #b45309;
+  --sh-warning-soft: #fef3c7;
+
+  --sh-danger: #dc2626;
+  --sh-danger-text: #b91c1c;
+  --sh-danger-soft: #fee2e2;
+
+  --sh-info: #2563eb;
+  --sh-info-text: #1d4ed8;
+  --sh-info-soft: #dbeafe;
+
+  /* Selective Accent Gradient */
+  --sh-gradient-brand: linear-gradient(135deg, #336bcc 0%, #6558d3 100%);
+
+  /* Typography */
+  --sh-font-sans: "Be Vietnam Pro", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sh-font-en: "Inter", "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --sh-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --sh-text-display: clamp(2rem, 2.2vw + 1.35rem, 2.5rem); /* 32px -> 40px */
+  --sh-text-h1: 1.75rem;      /* 28px */
+  --sh-text-h2: 1.375rem;     /* 22px */
+  --sh-text-h3: 1.125rem;     /* 18px */
+  --sh-text-h4: 1rem;         /* 16px */
+  --sh-text-body-lg: 1rem;    /* 16px */
+  --sh-text-body: 0.9375rem;  /* 15px */
+  --sh-text-body-sm: 0.875rem;/* 14px */
+  --sh-text-caption: 0.75rem; /* 12px */
+
+  /* 4px Spacing Scale */
+  --sh-space-1: 4px;
+  --sh-space-2: 8px;
+  --sh-space-3: 12px;
+  --sh-space-4: 16px;
+  --sh-space-5: 20px;
+  --sh-space-6: 24px;
+  --sh-space-8: 32px;
+  --sh-space-10: 40px;
+  --sh-space-12: 48px;
+  --sh-space-16: 64px;
+
+  /* Radii */
+  --sh-radius-sm: 4px;
+  --sh-radius-md: 8px;
+  --sh-radius-lg: 12px;
+  --sh-radius-xl: 16px;
+  --sh-radius-full: 9999px;
+
+  /* Borders & Subtle Shadows */
+  --sh-border-color: var(--sh-gray-200);
+  --sh-shadow-xs: 0 1px 2px rgba(23, 43, 77, 0.04);
+  --sh-shadow-sm: 0 2px 6px rgba(23, 43, 77, 0.06), 0 1px 2px rgba(23, 43, 77, 0.04);
+  --sh-shadow-md: 0 8px 20px rgba(23, 43, 77, 0.08), 0 2px 6px rgba(23, 43, 77, 0.04);
+  --sh-shadow-lg: 0 16px 36px rgba(23, 43, 77, 0.12);
+
+  /* Layout Dimensions */
+  --sh-container-max: 1200px;
+  --sh-header-mobile: 64px;
+  --sh-header-desktop: 76px;
+  --sh-sidebar-width: 248px;
+  --sh-sidebar-collapsed: 72px;
+  --sh-topbar-height: 64px;
+  --sh-right-panel-width: 320px;
+
+  /* Z-index Scale */
+  --sh-z-sticky: 20;
+  --sh-z-dropdown: 40;
+  --sh-z-drawer: 60;
+  --sh-z-modal: 80;
+  --sh-z-toast: 100;
+
+  /* Motion */
+  --sh-transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sh-transition-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}

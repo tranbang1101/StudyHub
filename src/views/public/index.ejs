@@ -1,98 +1,95 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= title %></title>
-  <link rel="stylesheet" href="/assets/css/base.css" />
+  <%- include('../partials/head', { title }) %>
 </head>
 <body>
-  <header class="sh-header">
-    <div class="sh-container sh-header-inner">
-      <a href="/" class="sh-brand" aria-label="StudyHub Trang chủ">
-        <span class="sh-brand-mark" aria-hidden="true">S</span>
-        <span class="sh-brand-text">StudyHub</span>
-      </a>
-      <nav class="sh-nav" aria-label="Điều hướng chính">
-        <a href="/" class="sh-nav-link is-active">Khởi tạo hệ thống</a>
-        <a href="/health" class="sh-nav-link">API Health</a>
-      </nav>
+  <%- include('../partials/header-public') %>
+
+  <main id="main-content" class="sh-section">
+    <div class="sh-container sh-stack-lg">
+      <section class="sh-stack">
+        <div>
+          <span class="sh-badge sh-badge--primary">Giai đoạn 1 — Design Foundation</span>
+        </div>
+        <h1 class="sh-display"><%= snapshot.settings.platform_name || 'StudyHub' %></h1>
+        <p class="sh-h3" style="color: var(--sh-primary);"><%= tagline %></p>
+        <p class="sh-body" style="max-width: 720px; margin: 0;">
+          Hệ thống đang vận hành trên Express.js, EJS và SQLite (better-sqlite3) cùng thư viện Design System dùng chung.
+          Các thông số bên dưới được truy vấn trực tiếp từ cơ sở dữ liệu cục bộ.
+        </p>
+        <div class="sh-row">
+          <a href="/design-system" class="sh-btn sh-btn--primary">
+            <%- icon('layers', { size: 16 }) %>
+            <span>Xem thư viện Component (Design System)</span>
+          </a>
+          <a href="/health" class="sh-btn sh-btn--outline">Kiểm tra API Health</a>
+        </div>
+      </section>
+
+      <section class="sh-grid" aria-label="Trạng thái khởi tạo">
+        <article class="sh-card sh-stack">
+          <h2 class="sh-h3">Môi trường thực thi</h2>
+          <div class="sh-table-wrap">
+            <table class="sh-table">
+              <tbody>
+                <tr>
+                  <td>Trạng thái máy chủ</td>
+                  <td><span class="sh-badge sh-badge--success"><%- icon('check', { size: 14 }) %> Đang hoạt động</span></td>
+                </tr>
+                <tr>
+                  <td>Môi trường</td>
+                  <td><code class="sh-code"><%= environment %></code></td>
+                </tr>
+                <tr>
+                  <td>Ngôn ngữ mặc định</td>
+                  <td><code class="sh-code"><%= snapshot.settings.default_language || 'vi' %></code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="sh-card sh-stack">
+          <h2 class="sh-h3">Vai trò đã khởi tạo (<%= snapshot.roles.length %>)</h2>
+          <div class="sh-stack-sm">
+            <% snapshot.roles.forEach(function(role) { %>
+              <div class="sh-row-between" style="padding: 10px 12px; background: var(--sh-gray-50); border: 1px solid var(--sh-gray-200); border-radius: var(--sh-radius-md);">
+                <strong><%= role.name %></strong>
+                <code class="sh-code"><%= role.code %></code>
+              </div>
+            <% }); %>
+          </div>
+        </article>
+
+        <article class="sh-card sh-stack">
+          <h2 class="sh-h3">Gói tài khoản (<%= snapshot.tiers.length %>)</h2>
+          <div class="sh-stack-sm">
+            <% snapshot.tiers.forEach(function(tier) { %>
+              <div class="sh-row-between" style="padding: 10px 12px; background: var(--sh-gray-50); border: 1px solid var(--sh-gray-200); border-radius: var(--sh-radius-md);">
+                <strong><%= tier.name %></strong>
+                <code class="sh-code"><%= tier.code %></code>
+              </div>
+            <% }); %>
+          </div>
+        </article>
+
+        <article class="sh-card sh-stack">
+          <h2 class="sh-h3">Migration đã áp dụng (<%= snapshot.migrations.length %>)</h2>
+          <div class="sh-stack-sm">
+            <% snapshot.migrations.forEach(function(mig) { %>
+              <div class="sh-row-between" style="padding: 10px 12px; background: var(--sh-gray-50); border: 1px solid var(--sh-gray-200); border-radius: var(--sh-radius-md);">
+                <strong><%= mig.version %>_<%= mig.name %></strong>
+                <span class="sh-caption"><%= mig.applied_at %></span>
+              </div>
+            <% }); %>
+          </div>
+        </article>
+      </section>
     </div>
-  </header>
-
-  <main class="sh-main">
-    <section class="sh-container sh-hero">
-      <span class="sh-badge">Giai đoạn 0 — Khởi tạo dự án</span>
-      <h1 class="sh-title"><%= snapshot.settings.platform_name || 'StudyHub' %></h1>
-      <p class="sh-subtitle"><%= tagline %></p>
-      <p class="sh-lead">
-        Nền tảng đã khởi tạo thành công Express.js, EJS Template Engine và SQLite (better-sqlite3).
-        Các thông số bên dưới được truy vấn trực tiếp từ cơ sở dữ liệu cục bộ.
-      </p>
-    </section>
-
-    <section class="sh-container sh-grid" aria-label="Trạng thái khởi tạo">
-      <article class="sh-card">
-        <h2 class="sh-card-title">Môi trường thực thi</h2>
-        <dl class="sh-meta-list">
-          <div>
-            <dt>Trạng thái máy chủ</dt>
-            <dd><span class="sh-status sh-status-success">Đang hoạt động</span></dd>
-          </div>
-          <div>
-            <dt>Môi trường</dt>
-            <dd><code><%= environment %></code></dd>
-          </div>
-          <div>
-            <dt>Ngôn ngữ mặc định</dt>
-            <dd><code><%= snapshot.settings.default_language || 'vi' %></code></dd>
-          </div>
-        </dl>
-      </article>
-
-      <article class="sh-card">
-        <h2 class="sh-card-title">Vai trò đã khởi tạo (<%= snapshot.roles.length %>)</h2>
-        <ul class="sh-list">
-          <% snapshot.roles.forEach(function(role) { %>
-            <li>
-              <strong><%= role.name %></strong>
-              <span class="sh-code-tag"><%= role.code %></span>
-            </li>
-          <% }); %>
-        </ul>
-      </article>
-
-      <article class="sh-card">
-        <h2 class="sh-card-title">Gói tài khoản (<%= snapshot.tiers.length %>)</h2>
-        <ul class="sh-list">
-          <% snapshot.tiers.forEach(function(tier) { %>
-            <li>
-              <strong><%= tier.name %></strong>
-              <span class="sh-code-tag"><%= tier.code %></span>
-            </li>
-          <% }); %>
-        </ul>
-      </article>
-
-      <article class="sh-card">
-        <h2 class="sh-card-title">Migration đã áp dụng (<%= snapshot.migrations.length %>)</h2>
-        <ul class="sh-list">
-          <% snapshot.migrations.forEach(function(mig) { %>
-            <li>
-              <strong><%= mig.version %>_<%= mig.name %></strong>
-              <span class="sh-caption"><%= mig.applied_at %></span>
-            </li>
-          <% }); %>
-        </ul>
-      </article>
-    </section>
   </main>
 
-  <footer class="sh-footer">
-    <div class="sh-container sh-footer-inner">
-      <p>StudyHub — <%= tagline %></p>
-      <p class="sh-caption">Dữ liệu hiển thị từ SQLite local. Public Website sẽ được xây dựng tại Giai đoạn 2.</p>
-    </div>
-  </footer>
+  <%- include('../partials/footer-public') %>
+  <%- include('../partials/toast-region') %>
 </body>
 </html>

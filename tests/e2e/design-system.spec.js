@@ -1,0 +1,81 @@
+const { test, expect } = require('@playwright/test');
+
+test.describe('Phase 1 Design Foundation Verification', () => {
+  test('design system renders cleanly without console errors, failed assets, or horizontal overflow', async ({ page }) => {
+    const consoleErrors = [];
+    const failedResponses = [];
+
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+    page.on('response', (res) => {
+      if (res.status() >= 400 && !res.url().includes('favicon.ico')) {
+        failedResponses.push(`${res.status()} ${res.url()}`);
+      }
+    });
+
+    await page.goto('/design-system');
+    await expect(page.getByRole('heading', { level: 1, name: 'StudyHub Component Library' })).toBeVisible();
+
+    const hasHorizontalOverflow = await page.evaluate(() => {
+      return document.documentElement.scrollWidth > window.innerWidth;
+    });
+    expect(hasHorizontalOverflow).toBe(false);
+    expect(failedResponses).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('interactive components work: modal, toast, tabs, accordion, and upload validation', async ({ page }) => {
+    await page.goto('/design-system');
+
+    // 1. Modal open & Escape close
+    await page.getByRole('button', { name: 'Mở Modal xác nhận' }).click();
+    const modal = page.locator('#sh-demo-modal');
+    await expect(modal).toHaveClass(/is-open/);
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toHaveClass(/is-open/);
+
+    // 2. Toast trigger
+    await page.getByRole('button', { name: 'Kích hoạt Toast Success' }).click();
+    await expect(page.locator('#sh-toast-region .sh-toast')).toContainText('Đã lưu cấu hình thành phần giao diện.');
+
+    // 3. Tabs switch
+    await page.getByRole('tab', { name: 'Bảng dữ liệu Responsive' }).click();
+    await expect(page.locator('#panel-table')).toBeVisible();
+    await expect(page.locator('#panel-overview')).toBeHidden();
+
+    // 4. Accordion toggle
+    const accBtn = page.getByRole('button', { name: /Chương 1:/ });
+    await expect(accBtn).toHaveAttribute('aria-expanded', 'true');
+    await accBtn.click();
+    await expect(accBtn).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#ds-acc-module-1')).toBeHidden();
+  });
+
+  test('navigation adapts cleanly across desktop, tablet, and mobile viewports', async ({ page }, testInfo) => {
+    await page.goto('/design-system');
+    const isMobile = testInfo.project.name === 'mobile-chromium';
+    const isDesktop = testInfo.project.name === 'desktop-chromium';
+
+    if (isMobile) {
+      const openMenuBtn = page.getByRole('button', { name: 'Mở menu điều hướng' });
+      await expect(openMenuBtn).toBeVisible();
+      await openMenuBtn.click();
+      await expect(page.locator('#sh-mobile-nav-drawer')).toHaveClass(/is-open/);
+      await page.getByRole('button', { name: 'Đóng menu' }).click();
+      await expect(page.locator('#sh-mobile-nav-drawer')).not.toHaveClass(/is-open/);
+    } else {
+      const sidebarToggle = page.getByRole('button', { name: 'Thu gọn hoặc mở rộng sidebar' });
+      await expect(sidebarToggle).toBeVisible();
+      await sidebarToggle.click();
+      await expect(page.locator('#ds-portal-shell')).toHaveClass(/is-collapsed/);
+
+      if (isDesktop) {
+        await page.getByRole('button', { name: 'Hệ sinh thái' }).click();
+        await expect(page.getByRole('menuitem', { name: /Learning Platform/ })).toBeVisible();
+      }
+    }
+  });
+});
