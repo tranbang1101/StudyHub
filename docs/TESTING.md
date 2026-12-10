@@ -51,7 +51,13 @@ npm run test:all
 
 - **Tổng Playwright:** **18 passed** (`10.9s`).
 
-## 4. Lỗi phát hiện và cách khắc phục
+## 4. Kết quả kiểm thử thực tế — Giai đoạn 2 (2026-12-10)
+
+## 5. Lỗi phát hiện và cách khắc phục
+
+- **Vitest:** 5 files, **14/14 tests passed**.
+- **Playwright:** **24/24 tests passed** trên Desktop (`1440×900`), Tablet (`768×1024`) và Mobile (`390×844`). Bao gồm 9 kiểm tra Design System và 15 kiểm tra Public Website.
+- `npm run test:all` hoàn tất với mã thoát `0`. Trên Windows, tiến trình web server test ở cổng `3100` còn mở sau khi toàn bộ kiểm tra đã báo `ok`; dừng tiến trình này giúp runner thoát sạch.
 
 ### Giai đoạn 0
 1. **PowerShell Execution Policy chặn `npm.ps1`:** Sử dụng `npm.cmd` / `npx.cmd` trong PowerShell.

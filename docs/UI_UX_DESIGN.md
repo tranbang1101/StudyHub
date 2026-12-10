@@ -35,3 +35,13 @@
 
 - **Breakpoints:** Mobile (`<768px`), Tablet (`768–1023px`), Laptop (`1024–1279px`), Desktop (`>=1280px`).
 - **Accessibility:** Skip link, focus-visible rõ ràng, `aria-expanded` / `aria-selected` / `aria-invalid` / `role="progressbar"` / `role="dialog"`, không dùng màu làm tín hiệu duy nhất, hỗ trợ `prefers-reduced-motion`.
+
+## 6. Public Website (Giai đoạn 2)
+
+- Trang chủ `/` có 13 section: hero, định hướng, hệ sinh thái, khóa học, StudyHub AI, thư viện tri thức, Study Groups, các bước bắt đầu, đối tượng sử dụng, gói tài khoản, cam kết minh bạch, FAQ và CTA cuối trang.
+- Trang `/about` giới thiệu định hướng, nguyên tắc, hệ sinh thái và lộ trình dự án. Các mốc lộ trình được ghi là thông tin dự án, không phải thống kê vận hành.
+- Trang `/ai` giải thích vai trò trợ lý, các hình thức hỗ trợ, nguyên tắc kiểm chứng và thông tin hạn mức chưa được công bố.
+- Mega menu và mobile drawer liên kết đến các trang và section hiện có; footer dùng chung trên các trang công khai.
+- Các mockup không tải ảnh hoặc thư viện ngoài. Tên tài liệu và hội thoại trong mockup được ghi rõ là dữ liệu minh họa.
+- Giá Premium, số lượt AI, thời gian đặt lại và quyền lợi định lượng được để ở trạng thái chưa công bố cho đến khi có xác nhận.
+- Stylesheet của nhóm trang: `public/assets/css/public.css`.

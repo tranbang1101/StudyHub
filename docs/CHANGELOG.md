@@ -1,5 +1,17 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## [0.3.0] - 2026-12-10 (Giai đoạn 2 — Public Website)
+
+### Added
+- Trang chủ công khai gồm 13 section, giới thiệu các thành phần của hệ sinh thái StudyHub.
+- Hai trang công khai `/about` và `/ai`.
+- Controller cho nội dung website công khai và stylesheet responsive `public.css`.
+- Dữ liệu gói Free/Premium không nêu giá hoặc hạn mức định lượng chưa được xác nhận.
+
+### Changed
+- Điều hướng public, mega menu, mobile drawer và footer được cập nhật để liên kết tới nội dung hiện có.
+- Trang `/` chuyển từ trang xác minh hạ tầng sang trang giới thiệu sản phẩm; API health tiếp tục ở `/health` và `/api/health`.
+
 ## [0.2.0] - 2026-12-10 (Giai đoạn 1 – Design Foundation)
 
 ### Added
