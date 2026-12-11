@@ -37,3 +37,13 @@
 - Access changes are audited; administrators cannot modify their own access and the final active administrator is protected.
 - Administrators may update existing non-secret system settings and inspect a read-only audit log.
 - AI quotas remain unset until approved values are supplied.
+
+## Public Website WEB-04–06
+
+- WEB-04 exposes published course details and public curriculum metadata. Lesson content is delivered publicly only for explicit preview lessons; enrollment reuses the learner portal transaction and constraints.
+- WEB-05 searches, filters, sorts and paginates only opt-in public Lecturer profiles.
+- WEB-06 renders public lecturer data, follows, share links and the lecturer's published courses. Private account fields are excluded.
+- Ratings/reviews and profile fields without real source data are omitted or shown as empty states.
+
+- WEB-05 allows active Learners to submit a pending Lecturer upgrade request; it does not grant the role automatically.
+- The Admin Portal can search, filter and paginate these requests. Admin-only approval promotes an active Learner; rejection requires a reason and retains the Learner role. Both decisions record the reviewer/time and use the existing audit and notification tables.

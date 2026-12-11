@@ -62,7 +62,7 @@ function createWhere(state) {
       c.title LIKE ? ESCAPE '\\'
       OR c.description LIKE ? ESCAPE '\\'
       OR category.name LIKE ? ESCAPE '\\'
-      OR instructor.full_name LIKE ? ESCAPE '\\'
+      OR instructor_profile.display_name LIKE ? ESCAPE '\\'
     )`);
     params.push(term, term, term, term);
   }
@@ -92,7 +92,8 @@ function getCourses(db, rawQuery = {}) {
     SELECT COUNT(*) AS count
     FROM courses c
     LEFT JOIN course_categories category ON category.id = c.category_id
-    LEFT JOIN users instructor ON instructor.id = c.lecturer_id
+    LEFT JOIN lecturer_public_profiles instructor_profile ON instructor_profile.user_id = c.lecturer_id AND instructor_profile.is_public = 1
+      AND EXISTS(SELECT 1 FROM users iu JOIN roles ir ON ir.id=iu.role_id WHERE iu.id=instructor_profile.user_id AND iu.status='active' AND ir.code='lecturer')
     WHERE ${where.sql}
   `).get(...where.params).count;
   const catalogTotal = db.prepare('SELECT COUNT(*) AS count FROM courses WHERE is_published = 1').get().count;
@@ -103,11 +104,12 @@ function getCourses(db, rawQuery = {}) {
   const courses = db.prepare(`
     SELECT c.id, c.slug, c.title, c.description, c.is_demo, c.created_at,
       category.slug AS category_slug, category.name AS category_name,
-      instructor.full_name AS instructor_name,
+      instructor_profile.display_name AS instructor_name,
       COALESCE(lesson_counts.lesson_count, 0) AS lesson_count
     FROM courses c
     LEFT JOIN course_categories category ON category.id = c.category_id
-    LEFT JOIN users instructor ON instructor.id = c.lecturer_id
+    LEFT JOIN lecturer_public_profiles instructor_profile ON instructor_profile.user_id = c.lecturer_id AND instructor_profile.is_public = 1
+      AND EXISTS(SELECT 1 FROM users iu JOIN roles ir ON ir.id=iu.role_id WHERE iu.id=instructor_profile.user_id AND iu.status='active' AND ir.code='lecturer')
     LEFT JOIN (
       SELECT modules.course_id, COUNT(lesson.id) AS lesson_count
       FROM course_modules modules

@@ -6,6 +6,7 @@
       <a href="/admin" class="<%= currentPath === '/admin' ? 'is-active' : '' %>">Overview</a>
       <a href="/admin/users" class="<%= currentPath.startsWith('/admin/users') ? 'is-active' : '' %>">Users</a>
       <a href="/admin/courses" class="<%= currentPath === '/admin/courses' ? 'is-active' : '' %>">Courses</a>
+      <a href="/admin/lecturer-requests" class="<%= currentPath.startsWith('/admin/lecturer-requests') ? 'is-active' : '' %>">Lecturer requests</a>
       <a href="/admin/settings" class="<%= currentPath === '/admin/settings' ? 'is-active' : '' %>">Settings</a>
       <a href="/admin/audit" class="<%= currentPath === '/admin/audit' ? 'is-active' : '' %>">Audit log</a>
     </nav>

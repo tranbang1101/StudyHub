@@ -1,0 +1,99 @@
+const path = require('path');
+const Database = require('better-sqlite3');
+const { test, expect } = require('@playwright/test');
+
+const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
+let fixture;
+
+function withDb(callback) {
+  const db = new Database(dbPath);
+  try { callback(db); } finally { db.close(); }
+}
+
+function cleanup() {
+  if (!fixture) return;
+  withDb((db) => {
+    db.prepare('DELETE FROM courses WHERE slug IN (?, ?)').run(fixture.courseSlug, fixture.draftSlug);
+    db.prepare('DELETE FROM lecturer_public_profiles WHERE user_id IN (?, ?)').run(fixture.teacherId, fixture.privateTeacherId);
+    db.prepare('DELETE FROM users WHERE id IN (?, ?)').run(fixture.teacherId, fixture.privateTeacherId);
+  });
+  fixture = null;
+}
+
+function seed() {
+  cleanup();
+  fixture = { suffix: `${Date.now()}-${Math.floor(Math.random() * 10000)}` };
+  fixture.courseSlug = `web04-course-${fixture.suffix}`;
+  fixture.draftSlug = `web04-draft-${fixture.suffix}`;
+  withDb((db) => {
+    const roleId = db.prepare("SELECT id FROM roles WHERE code='lecturer'").get().id;
+    const tierId = db.prepare("SELECT id FROM subscription_tiers WHERE code='free'").get().id;
+    const insertUser = db.prepare('INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id) VALUES(?,?,?,?,?)');
+    fixture.teacherId = Number(insertUser.run(`web04-${fixture.suffix}@example.test`, 'test', 'Private account name', roleId, tierId).lastInsertRowid);
+    fixture.privateTeacherId = Number(insertUser.run(`web04-private-${fixture.suffix}@example.test`, 'test', 'Private lecturer', roleId, tierId).lastInsertRowid);
+    const insertProfile = db.prepare(`INSERT INTO lecturer_public_profiles(user_id,slug,display_name,headline,short_bio,biography,is_public)
+      VALUES(?,?,?,?,?,?,?)`);
+    insertProfile.run(fixture.teacherId, `profile-${fixture.suffix}`, 'Public Instructor', 'Software educator', 'A public summary.', 'A longer public biography.', 1);
+    insertProfile.run(fixture.privateTeacherId, `hidden-${fixture.suffix}`, 'Private Profile', 'Hidden headline', 'Do not expose this.', '', 0);
+    const profileId = db.prepare('SELECT id FROM lecturer_public_profiles WHERE user_id=?').get(fixture.teacherId).id;
+    db.prepare('INSERT INTO lecturer_expertise(profile_id,name) VALUES(?,?)').run(profileId, 'JavaScript');
+    db.prepare('INSERT INTO lecturer_skills(profile_id,name) VALUES(?,?)').run(profileId, 'Node.js');
+    const courseId = Number(db.prepare(`INSERT INTO courses(slug,title,description,lecturer_id,is_published) VALUES(?,?,?,?,1)`)
+      .run(fixture.courseSlug, 'Public course fixture', 'Public course overview fixture.', fixture.teacherId).lastInsertRowid);
+    const draftId = Number(db.prepare(`INSERT INTO courses(slug,title,description,lecturer_id,is_published) VALUES(?,?,?,?,0)`)
+      .run(fixture.draftSlug, 'Draft course fixture', 'Private course description.', fixture.teacherId).lastInsertRowid);
+    const moduleId = Number(db.prepare('INSERT INTO course_modules(course_id,title,position) VALUES(?,?,1)').run(courseId, 'Getting started').lastInsertRowid);
+    db.prepare('INSERT INTO lessons(module_id,title,summary,content,position,is_preview) VALUES(?,?,?,?,1,1)')
+      .run(moduleId, 'Preview lesson fixture', 'Preview summary.', 'Public preview content.');
+    db.prepare('INSERT INTO lessons(module_id,title,summary,content,position,is_preview) VALUES(?,?,?,?,2,0)')
+      .run(moduleId, 'Locked lesson fixture', 'Locked public metadata.', 'Secret locked content.');
+    fixture.draftId = draftId;
+  });
+}
+
+test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
+  test.beforeEach(() => seed());
+  test.afterEach(() => cleanup());
+
+  test('renders public course details and allows only explicitly enabled preview content', async ({ page }) => {
+    await page.goto(`/courses/${fixture.courseSlug}`);
+    await expect(page.locator('h1').getByText('Public course fixture')).toBeVisible();
+    await expect(page.getByText('Public course overview fixture.').first()).toBeVisible();
+    await expect(page.getByText('Locked lesson fixture')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Xem trước' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Public Instructor/ }).first()).toHaveAttribute('href', new RegExp(`/lecturers/profile-${fixture.suffix}`));
+    await page.getByRole('link', { name: 'Xem trước' }).click();
+    await expect(page.getByText('Public preview content.')).toBeVisible();
+    await expect(page.getByText('Secret locked content.')).toHaveCount(0);
+    const denied = await page.request.get(`/courses/${fixture.courseSlug}/lessons/999999/preview`);
+    expect(denied.status()).toBe(403);
+    const draft = await page.request.get(`/courses/${fixture.draftSlug}`);
+    expect(draft.status()).toBe(404);
+  });
+
+  test('searches the lecturer directory and links only to public profiles', async ({ page }) => {
+    await page.goto('/lecturers');
+    await expect(page.getByRole('heading', { name: 'Khám phá giảng viên' })).toBeVisible();
+    await expect(page.getByText('Public Instructor')).toBeVisible();
+    await expect(page.getByText('Private Profile')).toHaveCount(0);
+    await page.locator('#lecturer-q').fill('Node.js');
+    await expect(page).toHaveURL(/q=Node/);
+    await expect(page.getByText('Public Instructor')).toBeVisible();
+    await page.getByRole('link', { name: 'Xem hồ sơ' }).first().click();
+    await expect(page.getByRole('heading', { name: 'Public Instructor' })).toBeVisible();
+    await expect(page.getByText('A longer public biography.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Khóa học công khai' })).toBeVisible();
+    await expect(page.getByText('Draft course fixture')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Public course fixture', exact: true })).toHaveAttribute('href', `/courses/${fixture.courseSlug}`);
+    const hidden = await page.request.get(`/lecturers/hidden-${fixture.suffix}`);
+    expect(hidden.status()).toBe(404);
+  });
+
+  test('keeps course, directory and profile layouts within desktop, tablet and mobile widths', async ({ page }) => {
+    for (const target of [`/courses/${fixture.courseSlug}`, '/lecturers', `/lecturers/profile-${fixture.suffix}`]) {
+      await page.goto(target);
+      await expect(page.locator('main')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    }
+  });
+});

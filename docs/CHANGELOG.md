@@ -88,3 +88,18 @@
 - Hệ thống kết nối và migration SQLite tự động (`001_initial_schema.js`, `001_initial_seed.js`).
 - Express server (`src/app.js`), route khởi tạo (`/`, `/health`, `/api/health`) và trang EJS kiểm chứng.
 - Bộ kiểm thử Vitest & Playwright và bộ tài liệu dự án trong `docs/` + `README.md`.
+
+## 2026-12-11
+
+- Added WEB-04 Course Detail, WEB-05 Lecturer Directory and WEB-06 Lecturer Profile public pages.
+- Added opt-in public lecturer profiles, expertise/skills/experience, learner follows and explicit lesson preview permissions (migration 008).
+- Updated WEB-03 lecturer display/search to use only public opt-in names.
+- Added unit and Playwright coverage for public course and lecturer flows.
+
+- Added learner submission records for Lecturer upgrade requests; Admin approval is documented in the entry below.
+
+## Admin lecturer upgrade approval
+
+- Added Admin request list, detail, search, status filtering, sorting, pagination, approval confirmation and reason-required rejection.
+- Added migration 010 for rejection reason and request list index. Decisions update request status, account role when approved, audit log and notification atomically.
+- Added Admin approval unit and E2E coverage.

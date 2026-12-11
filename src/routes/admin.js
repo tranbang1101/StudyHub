@@ -13,5 +13,8 @@ router.post('/courses/:courseId/publication', verifyCsrfToken, controller.setCou
 router.get('/settings', controller.renderSettings);
 router.post('/settings/:key', verifyCsrfToken, controller.updateSetting);
 router.get('/audit', controller.renderAuditLogs);
+router.get('/lecturer-requests', controller.renderLecturerUpgradeRequests);
+router.get('/lecturer-requests/:requestId', controller.renderLecturerUpgradeRequest);
+router.post('/lecturer-requests/:requestId/:decision(approve|reject)', verifyCsrfToken, controller.decideLecturerUpgradeRequest);
 
 module.exports = router;

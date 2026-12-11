@@ -25,6 +25,8 @@ describe('Public course discovery', () => {
         INSERT INTO users (email, password_hash, full_name, role_id, subscription_tier_id)
         VALUES (?, 'test-hash', ?, ?, ?)
       `).run(`${slug}@example.test`, lecturerName, roleId, tierId).lastInsertRowid);
+      db.prepare(`INSERT INTO lecturer_public_profiles(user_id,slug,display_name,is_public) VALUES(?,?,?,1)`)
+        .run(lecturerId, `${slug}-public-profile`, lecturerName);
     }
     const courseId = Number(db.prepare(`
       INSERT INTO courses (slug, title, description, category_id, lecturer_id, is_published, created_at)

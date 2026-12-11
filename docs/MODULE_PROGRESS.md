@@ -86,3 +86,22 @@
 - [x] Bắt buộc `SESSION_SECRET` dài ít nhất 32 ký tự ở production; giới hạn body parser và thêm header bảo mật cơ bản.
 - [x] Regression cuối cùng: Vitest 28/28 và Playwright 60/60 qua Desktop, Tablet, Mobile.
 - [x] Cập nhật README, testing notes, changelog và báo cáo tiến độ dựa trên mã nguồn hiện có.
+
+## WEB-04–06 — Public course and lecturer pages
+
+- [x] WEB-04 public course details, curriculum, explicitly permitted previews, learner enrollment and continuation, locked resources, related courses, and empty reviews state.
+- [x] WEB-05 lecturer directory with backend search/filter/sort/pagination, Grid/List, and responsive filters.
+- [x] WEB-06 public opt-in profiles with biography, expertise/skills, public experience, published courses, related lecturer links, Follow/Unfollow, and Share/Copy.
+- [x] Public lecturer names are sourced only from opted-in profiles; account email and private names are not returned.
+- [x] Added safe migrations 008_public_lecturers_and_previews and 009_lecturer_upgrade_requests; existing profiles and lessons remain private/locked by default.
+- [x] Learners can create one pending lecturer-upgrade request; role remains Learner until Admin approval. Lecturer profile editing remains unavailable.
+- [ ] Reviews, ratings, outcomes, requirements, audience, course durations, and achievements are not represented because no source data/schema exists; pages show empty states or omit them.
+- Verification: Vitest 39/39; Playwright 87/87 including WEB-04–06 at desktop, tablet and mobile.
+
+## Admin Portal — Lecturer upgrade approval
+
+- [x] Reused lecturer_upgrade_requests and added Migration 010 only for rejection_reason and status/date indexing.
+- [x] Added Admin-only request search, status filters, newest/oldest sorting, SQL pagination and details.
+- [x] Approve/Reject uses a transaction for request status, user role, audit log and notification; rejected accounts remain Learners and may submit again.
+- [x] Rejection requires a bounded reason; processed requests cannot be processed again.
+- [x] Verification: Vitest 44/44; full Playwright 96/96 across Desktop, Tablet and Mobile.

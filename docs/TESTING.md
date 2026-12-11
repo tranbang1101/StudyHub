@@ -108,5 +108,17 @@ npm run test:all
 - Vitest coverage in `tests/unit/courseDiscovery.test.js` verifies published-course visibility, database-backed instructors/categories/lesson counts, safe text matching, category filters, four supported sorts, SQL pagination, page clamping, input validation and URL-state construction.
 - Controller state tests verify invalid query and database-error rendering with a retry path.
 - Playwright coverage in `tests/e2e/course-discovery.spec.js` checks search, category filtering, sorting, grid/list state, refresh and browser history, pagination, clear-all, empty/error/loading states, mobile bottom sheet and viewport overflow at desktop, tablet and mobile.
-- `npm.cmd run test:all` completed successfully: **Vitest 13 files, 35/35 tests passed; Playwright 78/78 passed** across desktop (1440×900), tablet (768×1024) and mobile (390×844).
+- `npm.cmd run test:all` completed successfully: **Vitest 14 files, 39/39 tests passed; Playwright 87/87 passed** across desktop (1440×900), tablet (768×1024) and mobile (390×844).
 - WEB-03 checks passed for database search and categories, backend sort and pagination, Grid/List, URL refresh and browser history, clear-all, empty/error/loading states, mobile filter sheet and horizontal overflow.
+
+## WEB-04–06 public pages
+
+- Vitest coverage: published course visibility, preview authorization, public lecturer opt-in, private account data exclusion, query validation, and unique follow state.
+- Playwright coverage: course detail and preview/locked lesson behavior, public directory search, profile visibility, course links, and viewport overflow at 1440x900, 768x1024 and 390x844.
+- Latest targeted WEB-04–06 E2E run: 9/9 passed. Full regression: Vitest 39/39 and Playwright 87/87, all passed.
+
+## Admin lecturer upgrade approval
+
+- Vitest checks filtered request listings, SQL pagination/order, pending-only decisions, approval role changes, required rejection reasons, repeat submissions, notifications/audit writes, and transaction rollback on notification failure.
+- Playwright checks Admin request search, detail view, approval confirmation, rejection reason, updated account role/status, and Guest/Learner/Lecturer access restrictions across desktop, tablet and mobile.
+- Latest targeted Admin approval run: Playwright 9/9 passed. Full regression: Vitest 44/44 and Playwright 96/96 passed.

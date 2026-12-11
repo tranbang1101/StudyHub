@@ -1,5 +1,4 @@
-<% const courseDetailPath = `/portal/courses/${encodeURIComponent(course.slug)}`; %>
-<% const courseHref = currentUser && currentUser.role_code === 'learner' ? courseDetailPath : `/login?next=${encodeURIComponent(courseDetailPath)}`; %>
+<% const courseHref = `/courses/${encodeURIComponent(course.slug)}`; %>
 <article class="sh-discovery-card <%= state.view === 'list' ? 'sh-discovery-card--list' : '' %>">
   <a class="sh-discovery-card-cover" href="<%= courseHref %>" aria-label="Xem khóa học <%= course.title %>">
     <span class="sh-discovery-cover-mark" aria-hidden="true"><%- icon('book-open', { size: 30 }) %></span>

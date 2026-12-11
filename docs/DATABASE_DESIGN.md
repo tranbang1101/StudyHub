@@ -66,3 +66,20 @@ erDiagram
 - Migration `007` assigns the existing `hoc-tap-chu-dong` and `ky-nang-doc-hieu` sample courses to content-matching categories. It does not change publication status or other course data.
 - Indexes `idx_courses_category_public_date` and `idx_courses_public_date` support category filtering and public catalog ordering. Discovery only returns `courses.is_published = 1`; instructor, lesson count and category are read via joins/one aggregate subquery.
 - Ratings, student counts, duration and cover-image URLs are not present in the schema and are not represented as real course data.
+
+## 9. Public lecturer pages and previews (Migration 008_public_lecturers_and_previews)
+
+- lecturer_public_profiles contains explicit public display fields and requires is_public = 1; its default is private. It does not copy email or account profile data into public queries.
+- lecturer_expertise, lecturer_skills, and lecturer_experiences store lecturer-supplied public profile attributes; each experience also requires explicit is_public = 1.
+- lecturer_follows stores learner-to-lecturer relationships with a unique (learner_id, lecturer_id) constraint. Application authorization permits only Learners to change follows.
+- lessons.is_preview defaults to 0; the public preview route selects lesson content only when the lesson belongs to a published course and has preview explicitly enabled.
+- The current schema has no course review/rating, achievements/education, learning outcomes, requirements, audience, course duration, or separate resource-publication flag. Unsupported data is not invented. Public profile authoring is not yet available. Learner requests remain pending and never change roles automatically.
+
+## 10. Lecturer upgrade requests (Migration 009)
+
+- Migration 009 created lecturer_upgrade_requests with status and reviewer/timestamp fields. A partial unique index permits only one pending request per user. The public endpoint accepts only active Learner accounts and does not assign the Lecturer role. Migration 010 adds rejection_reason. Admin decisions are recorded through the existing audit_logs and notifications tables.
+
+## 11. Upgrade request decisions (Migration 010)
+
+- Adds nullable rejection_reason and an index on request status/submission time without deleting or rewriting existing requests.
+- Approval and rejection update this table together with the account role where applicable, audit log, and user notification in one transaction.

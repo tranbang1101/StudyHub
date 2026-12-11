@@ -1,0 +1,72 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { initializeDatabase } from '../../src/database/migrator';
+import * as pages from '../../src/services/publicPagesService';
+
+describe('WEB-04–06 public pages', () => {
+  let db;
+  afterEach(() => { if (db?.open) db.close(); db = null; });
+  function init() { db = initializeDatabase(':memory:').db; }
+  function addUser(name, role) {
+    const roleId = db.prepare('SELECT id FROM roles WHERE code=?').get(role).id;
+    const tierId = db.prepare("SELECT id FROM subscription_tiers WHERE code='free'").get().id;
+    return Number(db.prepare('INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id) VALUES(?,?,?,?,?)')
+      .run(`${name.toLowerCase()}@example.test`, 'hash', name, roleId, tierId).lastInsertRowid);
+  }
+  function addCourse(lecturerId, slug = 'visible-course', published = 1, isPreview = 0) {
+    const courseId = Number(db.prepare('INSERT INTO courses(slug,title,description,lecturer_id,is_published) VALUES(?,?,?,?,?)')
+      .run(slug, 'Visible Course', 'Real course overview', lecturerId, published).lastInsertRowid);
+    const moduleId = Number(db.prepare('INSERT INTO course_modules(course_id,title,position) VALUES(?,?,1)').run(courseId, 'Chapter 1').lastInsertRowid);
+    const lessonId = Number(db.prepare('INSERT INTO lessons(module_id,title,summary,content,position,is_preview) VALUES(?,?,?,?,1,?)')
+      .run(moduleId, 'Lesson 1', 'Public summary', 'Sensitive lesson text', isPreview).lastInsertRowid);
+    return { courseId, lessonId };
+  }
+
+  it('exposes only published courses and releases lesson content only when preview is explicitly enabled', () => {
+    init();
+    const lecturer = addUser('Teacher', 'lecturer');
+    const { lessonId } = addCourse(lecturer);
+    addCourse(lecturer, 'draft-course', 0);
+    expect(pages.getPublicCourse(db, 'draft-course')).toBeNull();
+    expect(pages.getPreviewLesson(db, 'visible-course', lessonId)).toBeNull();
+    db.prepare('UPDATE lessons SET is_preview=1 WHERE id=?').run(lessonId);
+    expect(pages.getPreviewLesson(db, 'visible-course', lessonId).content).toBe('Sensitive lesson text');
+  });
+
+  it('keeps lecturer profiles opt-in and public listings free of account contact fields', () => {
+    init();
+    const lecturer = addUser('Teacher Public', 'lecturer');
+    db.prepare(`INSERT INTO lecturer_public_profiles(user_id,slug,display_name,headline,short_bio,is_public)
+      VALUES(?,?,?,?,?,0)`).run(lecturer, 'teacher-public', 'Public Name', 'Educator', 'Short bio');
+    expect(pages.getLecturers(db).total).toBe(0);
+    db.prepare('UPDATE lecturer_public_profiles SET is_public=1 WHERE user_id=?').run(lecturer);
+    const directory = pages.getLecturers(db);
+    expect(directory.total).toBe(1);
+    expect(directory.lecturers[0].display_name).toBe('Public Name');
+    expect(Object.keys(directory.lecturers[0])).not.toContain('email');
+    expect(pages.getLecturerProfile(db, 'teacher-public').biography).toBe('');
+    expect(() => pages.getLecturers(db, { sort: ['newest'] })).toThrow(pages.LecturerQueryError);
+  });
+
+  it('stores learner follow state once and rejects non-public lecturers', () => {
+    init();
+    const lecturer = addUser('Teacher', 'lecturer');
+    const learner = addUser('Learner', 'learner');
+    db.prepare(`INSERT INTO lecturer_public_profiles(user_id,slug,display_name,is_public) VALUES(?,?,?,1)`)
+      .run(lecturer, 'teacher', 'Teacher');
+    expect(pages.setFollow(db, learner, lecturer, true)).toBe(true);
+    expect(pages.setFollow(db, learner, lecturer, true)).toBe(true);
+    expect(db.prepare('SELECT COUNT(*) count FROM lecturer_follows').get().count).toBe(1);
+    expect(pages.getLecturerProfile(db, 'teacher', learner).is_following).toBe(1);
+    pages.setFollow(db, learner, lecturer, false);
+    expect(db.prepare('SELECT COUNT(*) count FROM lecturer_follows').get().count).toBe(0);
+  });
+
+  it('records one pending lecturer upgrade request while keeping the account a learner', () => {
+    init();
+    const learner = addUser('Pending Learner', 'learner');
+    expect(pages.submitLecturerUpgradeRequest(db, learner)).toBe(true);
+    expect(pages.submitLecturerUpgradeRequest(db, learner)).toBe(true);
+    expect(db.prepare('SELECT COUNT(*) count FROM lecturer_upgrade_requests WHERE user_id=?').get(learner).count).toBe(1);
+    expect(db.prepare(`SELECT r.code FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?`).get(learner).code).toBe('learner');
+  });
+});

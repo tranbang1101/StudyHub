@@ -80,6 +80,62 @@ function renderAuditLogs(req, res, next) {
   } catch (error) { next(error); }
 }
 
+function renderLecturerUpgradeRequests(req, res, next) {
+  try {
+    const data = portal.listLecturerUpgradeRequests(req.app.locals.db, req.query);
+    return res.render('admin/lecturer-upgrade-requests', {
+      title: 'Lecturer upgrade requests - StudyHub',
+      ...data,
+      notice: data.state.success === 'approved' ? 'Request approved. The account now has Lecturer access.'
+        : data.state.success === 'rejected' ? 'Request rejected. The Learner role was retained.' : '',
+      actionError: data.state.error === 'not_pending' ? 'This request was already processed. The latest status is shown below.'
+        : data.state.error === 'account_ineligible' ? 'The account is no longer an active Learner. No decision was applied.' : ''
+    });
+  } catch (error) {
+    if (error instanceof portal.LecturerRequestQueryError) return res.status(400).render('error', {
+      title: 'Invalid request filter', statusCode: 400, heading: 'Invalid request filter', message: error.message
+    });
+    return next(error);
+  }
+}
+
+function renderLecturerUpgradeRequest(req, res, next) {
+  const requestId = parseId(req.params.requestId);
+  if (!requestId) return res.sendStatus(404);
+  try {
+    const request = portal.getLecturerUpgradeRequest(req.app.locals.db, requestId);
+    if (!request) return res.sendStatus(404);
+    const errorMessages = {
+      not_pending: 'This request has already been processed. Its current status is shown below.',
+      account_ineligible: 'This account is no longer an active Learner. No decision was applied.',
+      reason_required: 'Enter a reason before rejecting this request.',
+      invalid_reason: 'The rejection reason must not exceed 1,000 characters.'
+    };
+    return res.render('admin/lecturer-upgrade-request-detail', {
+      title: `Lecturer request ${request.id} - StudyHub`,
+      request,
+      error: errorMessages[req.query.error] || '',
+      saved: ['approved', 'rejected'].includes(req.query.saved) ? req.query.saved : ''
+    });
+  } catch (error) { return next(error); }
+}
+
+function decideLecturerUpgradeRequest(req, res, next) {
+  const requestId = parseId(req.params.requestId);
+  if (!requestId) return res.sendStatus(404);
+  const decision = req.params.decision;
+  try {
+    const result = portal.decideLecturerUpgradeRequest(
+      req.app.locals.db, req.currentUser.id, requestId, decision, req.body.reason
+    );
+    if (!result.ok) {
+      if (result.reason === 'not_found') return res.sendStatus(404);
+      return res.redirect(`/admin/lecturer-requests/${requestId}?error=${encodeURIComponent(result.reason)}`);
+    }
+    return res.redirect(`/admin/lecturer-requests/${requestId}?saved=${result.status}`);
+  } catch (error) { return next(error); }
+}
+
 module.exports = {
   renderDashboard,
   renderUsers,
@@ -88,5 +144,8 @@ module.exports = {
   setCoursePublished,
   renderSettings,
   updateSetting,
-  renderAuditLogs
+  renderAuditLogs,
+  renderLecturerUpgradeRequests,
+  renderLecturerUpgradeRequest,
+  decideLecturerUpgradeRequest
 };
