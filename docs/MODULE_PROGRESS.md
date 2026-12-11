@@ -4,7 +4,7 @@
 |---|---|---|---|
 | **Giai đoạn 0** | Khởi tạo dự án & hạ tầng | **Hoàn thành (đã push `develop`)** | Express, EJS, SQLite, môi trường và tài liệu nền |
 | **Giai đoạn 1** | Design Foundation | **Hoàn thành (đã push `develop`)** | Tokens, font cục bộ, component library, UI interactions, `/design-system` |
-| **Giai đoạn 2** | Public Website (WEB-01, WEB-02, WEB-07) | **Hoàn thành trên `feature/phase-2-public-website`** | Home có 13 section; About Us, StudyHub AI; 14 unit/integration và 24 E2E pass |
+| **Giai đoạn 2** | Public Website (WEB-01, WEB-02, WEB-03, WEB-07) | **Hoàn thành WEB-01, WEB-02, WEB-03, WEB-07 trên `feature/phase-8-hardening`** | Home có 13 section; About Us, StudyHub AI; Course Discovery có tìm kiếm/lọc/sắp xếp/phân trang backend; 35 unit và 78 E2E pass |
 | **Giai đoạn 3** | Authentication & RBAC | **Hoàn thành trên `feature/phase-3-auth-rbac`** | Đăng ký, đăng nhập/đăng xuất, hồ sơ, session, CSRF và kiểm tra vai trò phía server |
 | **Phase 4** | Learner Portal | **Complete on `feature/phase-4-learner-portal`** | Dashboard, course enrollment and lessons, progress, sample materials and library, study groups, notifications; 19 unit tests and 42 E2E tests pass |
 | **Phase 5** | Lecturer Portal | **Complete on `feature/phase-5-lecturer-portal`** | Course ownership, drafts/publication, modules, lessons, video/resource URLs and enrolled learner roster; 20 unit tests and 48 E2E tests pass |
@@ -24,6 +24,14 @@
 - [x] E2E: 24 test cases đã báo `ok` trên Desktop, Tablet, Mobile (bao gồm public website và design system).
 - [x] Toàn bộ suite thoát với mã 0 sau khi dừng web server test bị sót ở cổng `3100`.
 - [ ] Rà soát hiển thị và điều hướng trên Desktop, Tablet, Mobile.
+
+### WEB-03 — Course Discovery
+
+- [x] Added `/courses` with database-backed published-course search across title, description, category and instructor; allow-listed backend sorting, category filter and SQL pagination.
+- [x] Added shared Grid/List course card, URL-persisted filters, pagination, mobile filter bottom sheet, and Loading/Empty/Error states.
+- [x] Added safe migration `007_course_categories`; categorized the two existing sample courses without altering publication or existing learner progress.
+- [x] Kept ratings, enrollment totals, duration and cover-image claims out of the UI because no real data fields exist.
+- [x] Ran full regression: Vitest 35/35 and Playwright 78/78 across Desktop, Tablet and Mobile; WEB-03 includes URL refresh and Back/Forward checks.
 
 ## Giai đoạn 3 — Authentication & RBAC (đang triển khai)
 

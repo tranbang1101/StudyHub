@@ -59,3 +59,10 @@ erDiagram
 
 - `sessions` stores Express session id, serialized session data and an absolute `expires_at` timestamp. Expired sessions are ignored when read and periodically removed during writes.
 - Session records use a separate SQLite table from user-facing product data and are deleted during logout/session regeneration.
+
+## 8. Course discovery taxonomy (Migration `007_course_categories`)
+
+- `course_categories` stores a stable public slug and display name. `courses.category_id` is nullable and uses `ON DELETE SET NULL`, so existing courses remain intact if a category is removed.
+- Migration `007` assigns the existing `hoc-tap-chu-dong` and `ky-nang-doc-hieu` sample courses to content-matching categories. It does not change publication status or other course data.
+- Indexes `idx_courses_category_public_date` and `idx_courses_public_date` support category filtering and public catalog ordering. Discovery only returns `courses.is_published = 1`; instructor, lesson count and category are read via joins/one aggregate subquery.
+- Ratings, student counts, duration and cover-image URLs are not present in the schema and are not represented as real course data.

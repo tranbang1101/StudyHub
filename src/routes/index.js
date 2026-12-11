@@ -1,6 +1,7 @@
 const express = require('express');
 const healthController = require('../controllers/healthController');
 const publicWebsiteController = require('../controllers/publicWebsiteController');
+const courseDiscoveryController = require('../controllers/courseDiscoveryController');
 const authController = require('../controllers/authController');
 const { requireAuth, verifyCsrfToken } = require('../middlewares/auth');
 const designSystemController = require('../controllers/designSystemController');
@@ -13,6 +14,7 @@ const router = express.Router();
 
 router.get('/', publicWebsiteController.renderHome);
 router.get('/about', publicWebsiteController.renderAbout);
+router.get('/courses', courseDiscoveryController.renderDiscovery);
 router.get('/ai', publicWebsiteController.renderAi);
 router.get('/register', authController.showRegister);
 router.post('/register', verifyCsrfToken, authController.asyncRegister);

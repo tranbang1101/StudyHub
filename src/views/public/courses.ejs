@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><%- include('../partials/head', { title, metaDescription }) %></head>
+<body class="sh-public-page sh-course-discovery-page">
+  <%- include('../partials/header-public') %>
+  <main id="main-content" class="sh-course-discovery">
+    <section class="sh-course-discovery-hero">
+      <div class="sh-container sh-stack-lg">
+        <nav class="sh-breadcrumbs" aria-label="Đường dẫn">
+          <a href="/">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Khám phá khóa học</span>
+        </nav>
+        <div class="sh-course-discovery-intro">
+          <div>
+            <span class="sh-badge sh-badge--primary">Học tập miễn phí</span>
+            <h1 class="sh-display">Khám phá khóa học</h1>
+            <p class="sh-public-lead">Tìm kiếm kiến thức mới và xây dựng hành trình học tập phù hợp với mục tiêu của bạn.</p>
+          </div>
+          <p class="sh-course-catalog-count"><strong><%= catalogTotal %></strong><span>khóa học công khai</span></p>
+        </div>
+        <form class="sh-course-search" action="/courses" method="get" data-course-query>
+          <label for="course-search-input"><%- icon('search', { size: 19 }) %><span class="sh-sr-only">Tìm khóa học</span></label>
+          <input id="course-search-input" type="search" name="q" value="<%= state.q %>" maxlength="100" placeholder="Tên khóa học, nội dung, danh mục hoặc giảng viên" autocomplete="off" />
+          <% if (state.category) { %><input type="hidden" name="category" value="<%= state.category %>" /><% } %>
+          <input type="hidden" name="sort" value="<%= state.sort %>" />
+          <input type="hidden" name="view" value="<%= state.view %>" />
+          <button class="sh-btn sh-btn--primary" type="submit">Tìm kiếm</button>
+          <% if (state.q) { %><a class="sh-btn sh-btn--ghost sh-btn--sm" href="<%= buildDiscoveryUrl(state, { q: '', page: 1 }) %>">Xóa từ khóa</a><% } %>
+        </form>
+      </div>
+    </section>
+
+    <section class="sh-course-discovery-results sh-container" aria-label="Danh sách khóa học">
+      <div class="sh-course-discovery-layout">
+        <aside class="sh-course-filter-sidebar" aria-label="Bộ lọc khóa học">
+          <div class="sh-course-filter-heading"><h2 class="sh-h3">Bộ lọc</h2><a href="/courses">Xóa tất cả</a></div>
+          <form action="/courses" method="get" data-course-query>
+            <% if (state.q) { %><input type="hidden" name="q" value="<%= state.q %>" /><% } %>
+            <input type="hidden" name="sort" value="<%= state.sort %>" />
+            <input type="hidden" name="view" value="<%= state.view %>" />
+            <fieldset class="sh-course-filter-group">
+              <legend>Danh mục khóa học</legend>
+              <label><input type="radio" name="category" value="" <%= state.category ? '' : 'checked' %> /><span>Tất cả danh mục</span></label>
+              <% if (categories.length) { categories.forEach((category) => { %>
+                <label><input type="radio" name="category" value="<%= category.slug %>" <%= state.category === category.slug ? 'checked' : '' %> /><span><%= category.name %></span><small><%= category.course_count %></small></label>
+              <% }); } else { %><p class="sh-caption">Chưa có danh mục khóa học công khai.</p><% } %>
+            </fieldset>
+            <button class="sh-btn sh-btn--secondary sh-btn--sm" type="submit">Áp dụng bộ lọc</button>
+          </form>
+        </aside>
+
+        <div class="sh-course-results-main" id="course-discovery-results">
+          <div class="sh-course-results-toolbar">
+            <p class="sh-course-results-count"><% if (total) { %>Hiển thị <strong><%= firstResult %>–<%= lastResult %></strong> trong <strong><%= total %></strong> khóa học<% } else { %>Không có khóa học phù hợp<% } %></p>
+            <div class="sh-course-results-controls">
+              <button type="button" class="sh-btn sh-btn--outline sh-btn--sm sh-course-mobile-filter" data-course-filter-open aria-haspopup="dialog"><%- icon('sliders-horizontal', { size: 16 }) %> Bộ lọc<% if (state.category) { %><span class="sh-course-filter-dot" aria-label="Đang lọc"></span><% } %></button>
+              <form class="sh-course-sort-form" action="/courses" method="get" data-course-query>
+                <% if (state.q) { %><input type="hidden" name="q" value="<%= state.q %>" /><% } %>
+                <% if (state.category) { %><input type="hidden" name="category" value="<%= state.category %>" /><% } %>
+                <input type="hidden" name="view" value="<%= state.view %>" />
+                <label for="course-sort">Sắp xếp</label>
+                <select class="sh-select" id="course-sort" name="sort" aria-label="Sắp xếp khóa học">
+                  <option value="newest" <%= state.sort === 'newest' ? 'selected' : '' %>>Mới nhất</option>
+                  <option value="oldest" <%= state.sort === 'oldest' ? 'selected' : '' %>>Cũ nhất</option>
+                  <option value="title-asc" <%= state.sort === 'title-asc' ? 'selected' : '' %>>Tên A–Z</option>
+                  <option value="title-desc" <%= state.sort === 'title-desc' ? 'selected' : '' %>>Tên Z–A</option>
+                </select>
+                <button class="sh-sr-only" type="submit">Áp dụng sắp xếp</button>
+              </form>
+              <div class="sh-course-view-toggle" role="group" aria-label="Kiểu hiển thị">
+                <a class="sh-course-view-button <%= state.view === 'grid' ? 'is-active' : '' %>" href="<%= buildDiscoveryUrl(state, { view: 'grid' }) %>" aria-label="Hiển thị dạng lưới" aria-pressed="<%= state.view === 'grid' %>"><%- icon('layout-grid', { size: 17 }) %></a>
+                <a class="sh-course-view-button <%= state.view === 'list' ? 'is-active' : '' %>" href="<%= buildDiscoveryUrl(state, { view: 'list' }) %>" aria-label="Hiển thị dạng danh sách" aria-pressed="<%= state.view === 'list' %>"><%- icon('list', { size: 17 }) %></a>
+              </div>
+            </div>
+          </div>
+
+          <p class="sh-course-loading" role="status" hidden><span class="sh-course-spinner" aria-hidden="true"></span>Đang tải khóa học…</p>
+          <% if (errorMessage) { %>
+            <div class="sh-course-state sh-course-state--error" role="alert">
+              <span class="sh-feature-icon"><%- icon('alert-circle', { size: 22 }) %></span>
+              <h2 class="sh-h3">Chưa thể hiển thị khóa học</h2><p><%= errorMessage %></p>
+              <a class="sh-btn sh-btn--primary" href="<%= retryUrl %>">Thử lại</a>
+              <a class="sh-text-link" href="/courses">Xóa bộ lọc</a>
+            </div>
+          <% } else if (courses.length) { %>
+            <div class="sh-course-grid <%= state.view === 'list' ? 'sh-course-grid--list' : '' %>">
+              <% courses.forEach((course) => { %><%- include('../partials/course-card', { course, state }) %><% }); %>
+            </div>
+            <% if (totalPages > 1) { %>
+              <nav class="sh-course-pagination" aria-label="Phân trang khóa học">
+                <a class="sh-course-page-link <%= state.page <= 1 ? 'is-disabled' : '' %>" href="<%= buildDiscoveryUrl(state, { page: Math.max(1, state.page - 1) }) %>" <%= state.page <= 1 ? 'aria-disabled="true" tabindex="-1"' : '' %>><%- icon('chevron-left', { size: 16 }) %><span>Trang trước</span></a>
+                <div class="sh-course-page-numbers"><% if (pages[0] > 1) { %><a href="<%= buildDiscoveryUrl(state, { page: 1 }) %>">1</a><% if (pages[0] > 2) { %><span aria-hidden="true">…</span><% } %><% } %>
+                  <% pages.forEach((pageNumber) => { %><a href="<%= buildDiscoveryUrl(state, { page: pageNumber }) %>" class="<%= pageNumber === state.page ? 'is-active' : '' %>" <%= pageNumber === state.page ? 'aria-current="page"' : '' %>><%= pageNumber %></a><% }); %>
+                  <% if (pages[pages.length - 1] < totalPages) { %><% if (pages[pages.length - 1] < totalPages - 1) { %><span aria-hidden="true">…</span><% } %><a href="<%= buildDiscoveryUrl(state, { page: totalPages }) %>"><%= totalPages %></a><% } %>
+                </div>
+                <a class="sh-course-page-link <%= state.page >= totalPages ? 'is-disabled' : '' %>" href="<%= buildDiscoveryUrl(state, { page: Math.min(totalPages, state.page + 1) }) %>" <%= state.page >= totalPages ? 'aria-disabled="true" tabindex="-1"' : '' %>><span>Trang tiếp</span><%- icon('chevron-right', { size: 16 }) %></a>
+              </nav>
+              <p class="sh-course-pagination-caption">Trang <%= state.page %> / <%= totalPages %></p>
+            <% } %>
+          <% } else { %>
+            <div class="sh-course-state sh-course-state--empty" role="status">
+              <span class="sh-feature-icon"><%- icon('search', { size: 22 }) %></span>
+              <h2 class="sh-h3">Chưa tìm thấy khóa học phù hợp</h2>
+              <p>Hãy thử từ khóa khác hoặc xóa bộ lọc để xem toàn bộ khóa học công khai.</p>
+              <a class="sh-btn sh-btn--primary" href="<%= buildDiscoveryUrl(state, { q: '', category: '', page: 1 }) %>">Xóa bộ lọc</a>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <dialog class="sh-course-filter-sheet" id="course-filter-sheet" aria-labelledby="course-filter-title">
+      <div class="sh-course-filter-sheet-head"><h2 class="sh-h3" id="course-filter-title">Bộ lọc</h2><button class="sh-btn sh-btn--ghost sh-btn--sm" type="button" data-course-filter-close aria-label="Đóng bộ lọc"><%- icon('x', { size: 19 }) %></button></div>
+      <form action="/courses" method="get" data-course-query>
+        <% if (state.q) { %><input type="hidden" name="q" value="<%= state.q %>" /><% } %>
+        <input type="hidden" name="sort" value="<%= state.sort %>" /><input type="hidden" name="view" value="<%= state.view %>" />
+        <fieldset class="sh-course-filter-group">
+          <legend>Danh mục khóa học</legend>
+          <label><input type="radio" name="category" value="" <%= state.category ? '' : 'checked' %> /><span>Tất cả danh mục</span></label>
+          <% categories.forEach((category) => { %><label><input type="radio" name="category" value="<%= category.slug %>" <%= state.category === category.slug ? 'checked' : '' %> /><span><%= category.name %></span><small><%= category.course_count %></small></label><% }); %>
+          <% if (!categories.length) { %><p class="sh-caption">Chưa có danh mục khóa học công khai.</p><% } %>
+        </fieldset>
+        <div class="sh-course-filter-sheet-actions"><a class="sh-btn sh-btn--ghost" href="/courses">Xóa tất cả</a><button class="sh-btn sh-btn--primary" type="submit">Áp dụng</button></div>
+      </form>
+    </dialog>
+  </main>
+  <%- include('../partials/footer-public') %>
+  <%- include('../partials/toast-region') %>
+  <script src="/assets/js/course-discovery.js" defer></script>
+</body>
+</html>

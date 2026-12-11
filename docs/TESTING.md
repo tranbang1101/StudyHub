@@ -101,3 +101,12 @@ npm run test:all
 - **Vitest:** 9 files, 21/21 tests passed, including role/status changes, self-access protection, course publication, settings allow-listing and audit events.
 - **Playwright:** 54/54 tests passed across desktop (1440x900), tablet (768x1024) and mobile (390x844), including admin workflows and role denial.
 - The test runner starts one isolated E2E server for all viewport projects and forcibly stops that server after completion to avoid Node 24/better-sqlite3 teardown assertions between projects.
+
+
+## WEB-03 Course Discovery coverage
+
+- Vitest coverage in `tests/unit/courseDiscovery.test.js` verifies published-course visibility, database-backed instructors/categories/lesson counts, safe text matching, category filters, four supported sorts, SQL pagination, page clamping, input validation and URL-state construction.
+- Controller state tests verify invalid query and database-error rendering with a retry path.
+- Playwright coverage in `tests/e2e/course-discovery.spec.js` checks search, category filtering, sorting, grid/list state, refresh and browser history, pagination, clear-all, empty/error/loading states, mobile bottom sheet and viewport overflow at desktop, tablet and mobile.
+- `npm.cmd run test:all` completed successfully: **Vitest 13 files, 35/35 tests passed; Playwright 78/78 passed** across desktop (1440×900), tablet (768×1024) and mobile (390×844).
+- WEB-03 checks passed for database search and categories, backend sort and pagination, Grid/List, URL refresh and browser history, clear-all, empty/error/loading states, mobile filter sheet and horizontal overflow.

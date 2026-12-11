@@ -6,18 +6,20 @@ module.exports = {
   run(db) {
     const seedContent = db.transaction(() => {
       const addCourse = db.prepare(`
-        INSERT OR IGNORE INTO courses (slug, title, description, level, is_demo, is_published)
-        VALUES (?, ?, ?, 'all', 1, 1)
+        INSERT OR IGNORE INTO courses (slug, title, description, level, is_demo, is_published, category_id)
+        VALUES (?, ?, ?, 'all', 1, 1, (SELECT id FROM course_categories WHERE slug = ?))
       `);
       addCourse.run(
         'hoc-tap-chu-dong',
         'Học tập chủ động',
-        'Nội dung mẫu minh họa cách tổ chức khóa học, bài học và tài liệu trong StudyHub.'
+        'Nội dung mẫu minh họa cách tổ chức khóa học, bài học và tài liệu trong StudyHub.',
+        'ky-nang-hoc-tap'
       );
       addCourse.run(
         'ky-nang-doc-hieu',
         'Kỹ năng đọc hiểu tài liệu',
-        'Khóa học mẫu về cách tiếp cận, ghi chú và ôn tập tài liệu học tập.'
+        'Khóa học mẫu về cách tiếp cận, ghi chú và ôn tập tài liệu học tập.',
+        'doc-hieu-tai-lieu'
       );
 
       const courseId = (slug) => db.prepare('SELECT id FROM courses WHERE slug = ?').get(slug).id;

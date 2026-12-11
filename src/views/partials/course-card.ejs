@@ -1,0 +1,23 @@
+<% const courseDetailPath = `/portal/courses/${encodeURIComponent(course.slug)}`; %>
+<% const courseHref = currentUser && currentUser.role_code === 'learner' ? courseDetailPath : `/login?next=${encodeURIComponent(courseDetailPath)}`; %>
+<article class="sh-discovery-card <%= state.view === 'list' ? 'sh-discovery-card--list' : '' %>">
+  <a class="sh-discovery-card-cover" href="<%= courseHref %>" aria-label="Xem khóa học <%= course.title %>">
+    <span class="sh-discovery-cover-mark" aria-hidden="true"><%- icon('book-open', { size: 30 }) %></span>
+    <span class="sh-discovery-cover-caption" aria-hidden="true">STUDYHUB · LEARNING</span>
+    <span class="sh-sr-only">Ảnh bìa khóa học chưa được cung cấp</span>
+    <% if (course.is_demo) { %><span class="sh-badge sh-badge--warning">Nội dung minh họa</span><% } %>
+  </a>
+  <div class="sh-discovery-card-body">
+    <div class="sh-discovery-card-meta">
+      <span class="sh-discovery-category"><%= course.category_name || 'Chưa phân loại' %></span>
+      <span class="sh-badge sh-badge--success">Miễn phí</span>
+    </div>
+    <h2 class="sh-h3"><a href="<%= courseHref %>"><%= course.title %></a></h2>
+    <p class="sh-discovery-description"><%= course.description %></p>
+    <div class="sh-discovery-course-facts">
+      <span><%- icon('user', { size: 15 }) %><%= course.instructor_name || 'Chưa cập nhật giảng viên' %></span>
+      <% if (course.lesson_count > 0) { %><span><%- icon('video', { size: 15 }) %><%= course.lesson_count %> bài học</span><% } %>
+    </div>
+    <a class="sh-btn sh-btn--outline sh-btn--sm sh-discovery-detail-link" href="<%= courseHref %>">Xem chi tiết <%- icon('arrow-right', { size: 15 }) %></a>
+  </div>
+</article>
