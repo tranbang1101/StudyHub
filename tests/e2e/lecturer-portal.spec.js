@@ -37,7 +37,7 @@ async function login(page, email) {
   await page.locator('#login-email').fill(email);
   await page.locator('#login-password').fill(testPassword);
   await page.locator('form[action="/login"] button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page).toHaveURL(/\/$/);
 }
 
 test.describe('Phase 5 Lecturer Portal', () => {

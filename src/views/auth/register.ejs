@@ -11,6 +11,7 @@
       <p class="sh-body-sm">Tạo tài khoản Learner để bắt đầu hành trình học tập.</p>
       <form action="/register" method="post" class="sh-auth-form">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="next" value="<%= values.next || '/' %>" />
         <div class="sh-field <%= errors.fullName ? 'is-error' : '' %>">
           <label class="sh-label" for="register-full-name">Họ và tên</label>
           <input class="sh-input" id="register-full-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="100" required value="<%= values.fullName || '' %>" aria-describedby="register-name-error" />

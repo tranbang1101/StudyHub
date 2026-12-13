@@ -103,3 +103,23 @@
 - Added Admin request list, detail, search, status filtering, sorting, pagination, approval confirmation and reason-required rejection.
 - Added migration 010 for rejection reason and request list index. Decisions update request status, account role when approved, audit log and notification atomically.
 - Added Admin approval unit and E2E coverage.
+
+## 2026-12-13 — Authentication redirect and AI workspace recovery
+
+- Post-authentication redirects now return to a safe same-origin URL and default to Home; protected destinations are checked against the signed-in role.
+- Recovered the AI workspace through the existing OpenAI-compatible provider adapter, added a private status endpoint, admin-only connection test, user-level request limiting and retry support.
+- Added local mock-provider E2E coverage and `docs/AI_SETUP_VI.md`. No API key or `.env` content was added to the repository.
+
+## 2026-12-13 — Windows persistent local server
+
+- Added PM2 single-instance configuration, restart backoff, loopback binding, local logs and Task Scheduler startup support.
+- Added one-time local-domain setup and Start/Stop/Restart/Status/Logs/Monitor batch controls plus Vietnamese usage documentation.
+- Runtime checks validated `/health`, PM2 recovery, and lifecycle controls. The elevated hosts/Scheduled Task setup remains for the project owner to run once from Windows Administrator.
+
+## 2026-12-13 — Portal host foundation
+
+- Added independent Website and Portal origin configuration, strict host routing for the persistent local server, and a one-use 60-second cross-host login handoff with host-only cookies and paired-session logout invalidation.
+- Added migration 011 for session families and hashed handoff tokens; existing user, course, enrollment and learning records are preserved.
+- Moved course participation entry points to the Portal and removed enrollment status, enrolled-only lesson links and course resource URLs from public course detail.
+- Updated the local setup to map `studyhub.local` and `studyhub.app.local`; the administrator setup script must be rerun once for the added host.
+- Verification: Vitest 56/56 passed; Playwright 102 passed and 3 skipped across three viewports.

@@ -9,6 +9,7 @@ const indexRoutes = require('./routes/index');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 const { renderIcon } = require('./utils/icons');
 const { loadCurrentUser } = require('./middlewares/auth');
+const { hostRouting } = require('./middlewares/hostRouting');
 
 /**
  * Create and configure the Express application without binding to a network port.
@@ -69,6 +70,7 @@ function createApp(options = {}) {
   );
 
   app.use(loadCurrentUser(app.locals.db));
+  app.use(hostRouting);
 
   app.use('/', indexRoutes);
 
@@ -88,8 +90,8 @@ function startServer(options = {}) {
   const config = options.config || loadConfig();
   const app = createApp({ config, db: options.db });
 
-  const server = app.listen(config.port, () => {
-    console.log(`[StudyHub] Server running at http://localhost:${config.port} (${config.nodeEnv})`);
+  const server = app.listen(config.port, config.host, () => {
+    console.log(`[StudyHub] Server running at ${config.appUrl} (${config.nodeEnv})`);
   });
 
   let isShuttingDown = false;

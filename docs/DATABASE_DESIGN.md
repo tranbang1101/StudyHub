@@ -83,3 +83,10 @@ erDiagram
 
 - Adds nullable rejection_reason and an index on request status/submission time without deleting or rewriting existing requests.
 - Approval and rejection update this table together with the account role where applicable, audit log, and user notification in one transaction.
+
+## 12. Website / Portal session handoff (Migration 011)
+
+- `auth_session_families` links the host-specific Express sessions created for one browser login flow. Revoking a family invalidates the corresponding Website and Portal sessions on their next request.
+- `auth_handoff_tokens` stores only a SHA-256 hash of a random, short-lived, single-use token. The token carries an allow-listed Portal return path; raw tokens are never persisted.
+- The Portal consumes the token only when the request Origin matches the configured Website origin and the current account remains active with a role allowed for that target.
+- Session cookies remain host-only. No parent-domain cookie is shared between the local Website and Portal hosts.

@@ -2,8 +2,22 @@ import { describe, it, expect } from 'vitest';
 import { initializeDatabase } from '../../src/database/migrator';
 import { validateRegistration, createLearnerAccount, getCurrentUser, verifyPassword } from '../../src/services/authService';
 import { requireAuth, requireRole } from '../../src/middlewares/auth';
+import { getPostAuthPath, safeNextPath } from '../../src/controllers/authController';
 
 describe('Authentication services and access control', () => {
+  it('keeps post-auth redirects on safe same-origin paths and respects role areas', () => {
+    expect(safeNextPath('/courses?q=js')).toBe('/courses?q=js');
+    expect(safeNextPath('https://evil.example/steal')).toBe('/');
+    expect(safeNextPath('//evil.example/steal')).toBe('/');
+    expect(safeNextPath('/\\\\evil.example')).toBe('/');
+    expect(safeNextPath('/%2f%2fevil.example')).toBe('/');
+    expect(getPostAuthPath('/portal', 'learner')).toBe('/portal');
+    expect(getPostAuthPath('/admin', 'admin')).toBe('/admin');
+    expect(getPostAuthPath('/lecturer', 'lecturer')).toBe('/lecturer');
+    expect(getPostAuthPath('/admin', 'learner')).toBe('/');
+    expect(getPostAuthPath('', 'learner')).toBe('/');
+  });
+
   it('validates registration and creates a password-hashed Learner on the Free tier', () => {
     const valid = validateRegistration({
       fullName: '  Study   Learner ',

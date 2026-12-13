@@ -94,7 +94,7 @@ describe('Express Application Public Website', () => {
       redirect: 'manual'
     });
     expect(registration.status).toBe(302);
-    expect(registration.headers.get('location')).toBe('/profile');
+    expect(registration.headers.get('location')).toBe('/');
     cookie = registration.headers.get('set-cookie').split(';')[0];
 
     const profilePage = await fetch(`${baseUrl}/profile`, { headers: { cookie } });

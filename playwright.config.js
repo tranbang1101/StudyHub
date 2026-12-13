@@ -44,6 +44,8 @@ module.exports = defineConfig({
       PORT: '3100',
       APP_NAME: 'StudyHub',
       APP_URL: 'http://127.0.0.1:3100',
+      PUBLIC_APP_URL: 'http://studyhub.local:3100',
+      PORTAL_APP_URL: 'http://studyhub.app.local:3100',
       DB_PATH: 'data/studyhub.e2e.db',
       SESSION_SECRET: 'studyhub-e2e-test-secret'
     }

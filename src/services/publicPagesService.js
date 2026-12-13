@@ -28,23 +28,21 @@ function filterValues(value) {
   return [...new Set(values.map((item) => item.trim()).filter(Boolean))];
 }
 
-function getPublicCourse(db, slug, userId = 0) {
+function getPublicCourse(db, slug) {
   const course = db.prepare(`
     SELECT c.id, c.slug, c.title, c.description, c.level, c.category_id, c.is_demo, c.created_at,
       cat.name AS category_name, u.id AS lecturer_id, lp.slug AS lecturer_slug,
       lp.display_name AS lecturer_name, lp.headline AS lecturer_headline,
       lp.short_bio AS lecturer_short_bio,
       CASE WHEN lp.avatar_url LIKE 'https://%' OR lp.avatar_url LIKE '/uploads/%' THEN lp.avatar_url ELSE NULL END AS lecturer_avatar,
-      EXISTS(SELECT 1 FROM course_enrollments ce WHERE ce.course_id = c.id AND ce.user_id = ?) AS is_enrolled,
-      (SELECT COUNT(*) FROM lessons l JOIN course_modules cm ON cm.id = l.module_id WHERE cm.course_id = c.id) AS lesson_count,
-      (SELECT COUNT(*) FROM lesson_progress p JOIN lessons l ON l.id = p.lesson_id JOIN course_modules cm ON cm.id = l.module_id WHERE cm.course_id = c.id AND p.user_id = ?) AS completed_count
+      (SELECT COUNT(*) FROM lessons l JOIN course_modules cm ON cm.id = l.module_id WHERE cm.course_id = c.id) AS lesson_count
     FROM courses c
     LEFT JOIN course_categories cat ON cat.id = c.category_id
     LEFT JOIN users u ON u.id = c.lecturer_id
     LEFT JOIN lecturer_public_profiles lp ON lp.user_id = u.id AND lp.is_public = 1
       AND u.status='active' AND EXISTS(SELECT 1 FROM roles r WHERE r.id=u.role_id AND r.code='lecturer')
     WHERE c.slug = ? AND c.is_published = 1
-  `).get(userId, userId, slug);
+  `).get(slug);
   if (!course) return null;
   course.modules = db.prepare(`
     SELECT cm.id, cm.title, cm.position,
@@ -58,9 +56,6 @@ function getPublicCourse(db, slug, userId = 0) {
       FROM lessons l WHERE l.module_id = ? ORDER BY l.position
     `).all(module.id);
   }
-  course.resources = db.prepare(`SELECT id, title, file_label, content_type, description,
-    CASE WHEN ?=1 AND (resource_url LIKE 'https://%' OR resource_url LIKE 'http://%') THEN resource_url ELSE NULL END AS resource_url
-    FROM course_materials WHERE course_id=? ORDER BY title`).all(course.is_enrolled, course.id);
   course.reviews = [];
   course.relatedCourses = db.prepare(`
     SELECT c.id, c.slug, c.title, c.description, c.is_demo,
@@ -73,7 +68,6 @@ function getPublicCourse(db, slug, userId = 0) {
     WHERE c.is_published = 1 AND c.id <> ? AND (c.category_id = ? OR (? IS NULL AND c.category_id IS NULL))
     ORDER BY c.updated_at DESC, c.id DESC LIMIT 3
   `).all(course.id, course.category_id || null, course.category_id || null);
-  course.completed = course.is_enrolled && course.lesson_count > 0 && course.completed_count >= course.lesson_count;
   return course;
 }
 

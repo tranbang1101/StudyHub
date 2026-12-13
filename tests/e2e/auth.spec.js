@@ -12,7 +12,7 @@ test.describe('Phase 3 Authentication', () => {
     await page.locator('#register-password').fill('studyhub-navigation-secure-pass');
     await page.locator('#register-confirm-password').fill('studyhub-navigation-secure-pass');
     await page.locator('form[action="/register"] button[type="submit"]').click();
-    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page).toHaveURL(/\/$/);
 
     if (mobile) {
       await openMobileMenu();
@@ -45,13 +45,21 @@ test.describe('Phase 3 Authentication', () => {
   });
 
   test('registers a Learner, updates the profile, and logs out', async ({ page }) => {
+    const email = `learner-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
     await page.goto('/register');
     await page.getByLabel('Họ và tên').fill('Learner E2E');
-    await page.getByLabel('Email').fill(`learner-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`);
+    await page.getByLabel('Email').fill(email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill('studyhub-e2e-secure-pass');
     await page.getByLabel('Nhập lại mật khẩu').fill('studyhub-e2e-secure-pass');
     await page.getByRole('button', { name: 'Tạo tài khoản' }).last().click();
 
+    await expect(page).toHaveURL(/\/$/);
+    if (await page.evaluate(() => window.innerWidth < 1024)) {
+      await page.locator('button[data-sh-drawer-open="sh-mobile-nav-drawer"]').click();
+      await page.locator('#sh-mobile-nav-drawer a[href="/profile"]').click();
+    } else {
+      await page.locator('.sh-header-actions a[href="/profile"]').click();
+    }
     await expect(page).toHaveURL(/\/profile$/);
     await expect(page.getByRole('heading', { name: 'Thông tin của bạn' })).toBeVisible();
     await expect(page.getByLabel('Vai trò')).toHaveValue('Learner');
@@ -68,6 +76,11 @@ test.describe('Phase 3 Authentication', () => {
     await page.getByRole('button', { name: 'Đăng xuất' }).last().click();
     await expect(page).toHaveURL(/\/login\?loggedOut=1$/);
     await expect(page.getByRole('alert')).toContainText('Bạn đã đăng xuất.');
+
+    await page.locator('#login-email').fill(email);
+    await page.locator('#login-password').fill('studyhub-e2e-secure-pass');
+    await page.locator('form[action="/login"] button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/$/);
   });
 
   test('shows a generic message for invalid login credentials', async ({ page }) => {

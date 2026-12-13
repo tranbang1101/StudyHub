@@ -32,14 +32,24 @@ function loadConfig(overrides = {}) {
     throw new Error('SESSION_SECRET must be at least 32 characters in production.');
   }
 
+  const publicAppUrl = normalizeBaseUrl(env.PUBLIC_APP_URL || env.APP_URL || `http://localhost:${port}`, 'PUBLIC_APP_URL', env.NODE_ENV === 'production');
+  const portalAppUrl = normalizeBaseUrl(env.PORTAL_APP_URL || 'http://studyhub.app.local', 'PORTAL_APP_URL', env.NODE_ENV === 'production');
+  if (new URL(publicAppUrl).origin === new URL(portalAppUrl).origin) {
+    throw new Error('PUBLIC_APP_URL and PORTAL_APP_URL must use different origins.');
+  }
+
   return {
     rootDir: ROOT_DIR,
     nodeEnv: env.NODE_ENV || 'development',
     isProduction: env.NODE_ENV === 'production',
     isTest: env.NODE_ENV === 'test',
+    hostRoutingStrict: env.NODE_ENV === 'production' || String(env.HOST_ROUTING_STRICT || '').toLowerCase() === 'true',
     port,
+    host: (env.HOST || '127.0.0.1').trim(),
     appName: env.APP_NAME || 'StudyHub',
-    appUrl: env.APP_URL || `http://localhost:${port}`,
+    appUrl: publicAppUrl,
+    publicAppUrl,
+    portalAppUrl,
     sessionSecret,
     sessionMaxAgeMs,
     dbPath,
@@ -47,8 +57,22 @@ function loadConfig(overrides = {}) {
     aiBaseUrl: (env.AI_BASE_URL || '').trim(),
     aiModel: (env.AI_MODEL || '').trim(),
     aiApiKey: (env.AI_API_KEY || '').trim(),
-    aiTimeoutMs: Math.min(120000, Math.max(1000, Number.parseInt(env.AI_TIMEOUT_MS || '30000', 10) || 30000))
+    aiTimeoutMs: Math.min(120000, Math.max(1000, Number.parseInt(env.AI_TIMEOUT_MS || '60000', 10) || 60000))
   };
+}
+
+function normalizeBaseUrl(value, key, isProduction) {
+  let url;
+  try {
+    url = new URL(String(value).trim());
+  } catch {
+    throw new Error(`${key} must be a valid absolute http(s) URL.`);
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error(`${key} must be an http(s) origin without credentials, path, query or fragment.`);
+  }
+  if (isProduction && url.protocol !== 'https:') throw new Error(`${key} must use HTTPS in production.`);
+  return url.origin;
 }
 
 module.exports = {

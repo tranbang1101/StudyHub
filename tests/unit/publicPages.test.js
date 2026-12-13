@@ -32,6 +32,23 @@ describe('WEB-04–06 public pages', () => {
     expect(pages.getPreviewLesson(db, 'visible-course', lessonId).content).toBe('Sensitive lesson text');
   });
 
+  it('does not expose enrollment state or private lesson and resource data to the public course page', () => {
+    init();
+    const lecturer = addUser('Teacher', 'lecturer');
+    const learner = addUser('Learner', 'learner');
+    const { courseId, lessonId } = addCourse(lecturer);
+    db.prepare('INSERT INTO course_materials(course_id, lesson_id, title, file_label, content_type, resource_url) VALUES(?,?,?,?,?,?)')
+      .run(courseId, lessonId, 'Private worksheet', 'worksheet.pdf', 'application/pdf', 'https://files.example.test/private.pdf');
+    db.prepare('INSERT INTO course_enrollments(user_id, course_id) VALUES(?,?)').run(learner, courseId);
+
+    const page = pages.getPublicCourse(db, 'visible-course', learner);
+    expect(page.is_enrolled).toBeUndefined();
+    expect(page.completed_count).toBeUndefined();
+    expect(page.resources).toBeUndefined();
+    expect(page.modules[0].lessons[0]).not.toHaveProperty('content');
+    expect(page.modules[0].lessons[0]).not.toHaveProperty('video_url');
+  });
+
   it('keeps lecturer profiles opt-in and public listings free of account contact fields', () => {
     init();
     const lecturer = addUser('Teacher Public', 'lecturer');

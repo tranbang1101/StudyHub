@@ -1,5 +1,4 @@
 const pages = require('../services/publicPagesService');
-const learnerPortal = require('../services/learnerPortalService');
 
 function missing(res, entity) {
   return res.status(404).render('error', { title: 'Không tìm thấy nội dung — StudyHub', statusCode: 404, heading: 'Không tìm thấy nội dung', message: `${entity} không tồn tại hoặc chưa được công khai.` });
@@ -7,7 +6,7 @@ function missing(res, entity) {
 
 function renderCourse(req, res, next) {
   try {
-    const course = pages.getPublicCourse(req.app.locals.db, req.params.slug, req.currentUser?.id || 0);
+    const course = pages.getPublicCourse(req.app.locals.db, req.params.slug);
     if (!course) return missing(res, 'Khóa học');
     return res.render('public/course-detail', {
       title: `${course.title} — Khóa học miễn phí | StudyHub`,
@@ -24,16 +23,6 @@ function renderPreview(req, res, next) {
     const lesson = pages.getPreviewLesson(req.app.locals.db, req.params.slug, id);
     if (!lesson) return res.status(403).render('error', { title: 'Bài học bị khóa — StudyHub', statusCode: 403, heading: 'Bài học này đang khóa', message: 'Nội dung chỉ dành cho người học đã tham gia khóa học.' });
     return res.render('public/lesson-preview', { title: `${lesson.title} — Bản xem trước`, lesson, metaDescription: lesson.summary });
-  } catch (error) { return next(error); }
-}
-
-function enroll(req, res, next) {
-  if (!req.currentUser) return res.redirect(`/login?next=${encodeURIComponent(`/courses/${req.params.slug}`)}`);
-  if (req.currentUser.role_code !== 'learner') return res.status(403).render('error', { title: 'Không đủ quyền — StudyHub', statusCode: 403, heading: 'Không thể tham gia khóa học', message: 'Chức năng này dành cho tài khoản người học.' });
-  try {
-    const result = learnerPortal.enrollCourse(req.app.locals.db, req.currentUser.id, req.params.slug);
-    if (!result) return missing(res, 'Khóa học');
-    return res.redirect(`/courses/${encodeURIComponent(result.course.slug)}?enrolled=1`);
   } catch (error) { return next(error); }
 }
 
@@ -82,4 +71,4 @@ function follow(req, res, next) {
   } catch (error) { return next(error); }
 }
 
-module.exports = { renderCourse, renderPreview, enroll, renderLecturers, submitLecturerUpgradeRequest, renderLecturer, follow };
+module.exports = { renderCourse, renderPreview, renderLecturers, submitLecturerUpgradeRequest, renderLecturer, follow };

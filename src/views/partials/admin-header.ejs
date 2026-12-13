@@ -9,6 +9,7 @@
       <a href="/admin/lecturer-requests" class="<%= currentPath.startsWith('/admin/lecturer-requests') ? 'is-active' : '' %>">Lecturer requests</a>
       <a href="/admin/settings" class="<%= currentPath === '/admin/settings' ? 'is-active' : '' %>">Settings</a>
       <a href="/admin/audit" class="<%= currentPath === '/admin/audit' ? 'is-active' : '' %>">Audit log</a>
+      <a href="<%= publicUrl %>/">Public Website</a>
     </nav>
     <div class="sh-portal-account"><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Sign out"><%- icon('log-out', { size: 17 }) %></button></form></div>
   </div>

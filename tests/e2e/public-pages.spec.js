@@ -60,6 +60,10 @@ test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
     await expect(page.locator('h1').getByText('Public course fixture')).toBeVisible();
     await expect(page.getByText('Public course overview fixture.').first()).toBeVisible();
     await expect(page.getByText('Locked lesson fixture')).toBeVisible();
+    await expect(page.getByText('Secret locked content.')).toHaveCount(0);
+    await expect(page.locator(`form[action="/courses/${fixture.courseSlug}/enroll"]`)).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Mở khóa học trong Portal' }).first())
+      .toHaveAttribute('href', `/portal/courses/${fixture.courseSlug}`);
     await expect(page.getByRole('link', { name: 'Xem trước' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Public Instructor/ }).first()).toHaveAttribute('href', new RegExp(`/lecturers/profile-${fixture.suffix}`));
     await page.getByRole('link', { name: 'Xem trước' }).click();

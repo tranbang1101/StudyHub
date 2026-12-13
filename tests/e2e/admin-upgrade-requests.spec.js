@@ -41,7 +41,7 @@ async function login(page, email) {
   await page.locator('#login-email').fill(email);
   await page.locator('#login-password').fill(password);
   await page.locator('form[action="/login"] button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page).toHaveURL(/\/$/);
 }
 
 test.describe('Admin lecturer upgrade approvals', () => {

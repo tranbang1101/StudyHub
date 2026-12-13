@@ -6,21 +6,85 @@ const {
   verifyPassword,
   getUserForAuthentication
 } = require('../services/authService');
+const authSessions = require('../services/authSessionService');
 
 const DUMMY_PASSWORD_HASH = '$2a$12$cbcJs2ppV5Wmi6j3/cK8cuJOW8J5j79RRWawT8FT2U77EID6hx3FK';
 
 function safeNextPath(value) {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
-    return '/profile';
+  if (typeof value !== 'string' || value.length > 2048 || !value.startsWith('/') || value.startsWith('//') || value.includes('\\') || /[\u0000-\u001f\u007f]/.test(value) || /%(?:2f|5c)/i.test(value)) {
+    return '/';
   }
-  return value;
+  try {
+    const target = new URL(value, 'http://localhost');
+    if (target.origin !== 'http://localhost') return '/';
+    return `${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return '/';
+  }
 }
 
-function regenerateSession(req, userId) {
+function getPostAuthPath(value, roleCode) {
+  const nextPath = safeNextPath(value);
+  const pathname = new URL(nextPath, 'http://localhost').pathname;
+  const restrictedPrefixes = [
+    ['/portal', 'learner'],
+    ['/lecturer', 'lecturer'],
+    ['/admin', 'admin']
+  ];
+  const restriction = restrictedPrefixes.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  if (restriction && restriction[1] !== roleCode) return '/';
+  return nextPath;
+}
+
+function getPostAuthDestination(value, roleCode, config) {
+  if (typeof value !== 'string' || value.length > 2048 || !value) return { surface: 'public', path: '/' };
+  if (value.startsWith('/')) return { surface: 'public', path: getPostAuthPath(value, roleCode) };
+
+  try {
+    const target = new URL(value);
+    const portal = new URL(config.portalAppUrl);
+    const path = `${target.pathname}${target.search}${target.hash}`;
+    if (target.origin !== portal.origin || target.username || target.password || !authSessions.isAllowedPortalPath(path, roleCode)) {
+      return { surface: 'public', path: '/' };
+    }
+    return { surface: 'portal', path };
+  } catch {
+    return { surface: 'public', path: '/' };
+  }
+}
+
+function safeAuthNext(value, config) {
+  if (typeof value !== 'string' || value.length > 2048 || !value) return '/';
+  if (value.startsWith('/')) return safeNextPath(value);
+  try {
+    const target = new URL(value);
+    const portal = new URL(config.portalAppUrl);
+    const portalPath = /^\/(?:portal|lecturer|admin|profile|ai\/workspace)(?:\/|$)/.test(target.pathname);
+    if (target.origin !== portal.origin || target.username || target.password || !portalPath) return '/';
+    return `${target.origin}${target.pathname}${target.search}${target.hash}`;
+  } catch {
+    return '/';
+  }
+}
+
+function safePortalPath(value, roleCode, config) {
+  if (typeof value !== 'string' || value.length > 2048 || !value) return null;
+  try {
+    const portalUrl = new URL(value, config.portalAppUrl);
+    if (!value.startsWith('/') && portalUrl.origin !== new URL(config.portalAppUrl).origin) return null;
+    const path = `${portalUrl.pathname}${portalUrl.search}${portalUrl.hash}`;
+    return authSessions.isAllowedPortalPath(path, roleCode) ? path : null;
+  } catch {
+    return null;
+  }
+}
+
+function regenerateSession(req, userId, familyId) {
   return new Promise((resolve, reject) => {
     req.session.regenerate((error) => {
       if (error) return reject(error);
       req.session.userId = userId;
+      req.session.authFamilyId = familyId;
       req.session.csrfToken = crypto.randomBytes(32).toString('hex');
       req.session.save((saveError) => (saveError ? reject(saveError) : resolve()));
     });
@@ -39,21 +103,21 @@ function renderLogin(res, options = {}) {
   return res.status(options.status || 200).render('auth/login', {
     title: 'Đăng nhập — StudyHub',
     email: options.email || '',
-    next: options.next || '/profile',
+    next: options.next || '/',
     error: options.error || ''
   });
 }
 
 function showRegister(req, res) {
-  if (req.currentUser) return res.redirect('/profile');
-  return renderRegister(res);
+  if (req.currentUser) return redirectAfterAuth(req, res, req.query.next, req.currentUser.role_code);
+  return renderRegister(res, { next: safeAuthNext(req.query.next, req.app.locals.config) });
 }
 
 function asyncRegister(req, res, next) {
-  if (req.currentUser) return res.redirect('/profile');
+  if (req.currentUser) return redirectAfterAuth(req, res, req.body.next, req.currentUser.role_code);
 
   const { errors, normalizedName, normalizedEmail } = validateRegistration(req.body);
-  const values = { fullName: normalizedName, email: normalizedEmail };
+  const values = { fullName: normalizedName, email: normalizedEmail, next: safeAuthNext(req.body.next, req.app.locals.config) };
   if (Object.keys(errors).length) return renderRegister(res, values, errors, 422);
 
   try {
@@ -67,8 +131,9 @@ function asyncRegister(req, res, next) {
       email: normalizedEmail,
       password: req.body.password
     });
-    return regenerateSession(req, userId)
-      .then(() => res.redirect('/profile'))
+    const familyId = authSessions.createSessionFamily(db, userId);
+    return regenerateSession(req, userId, familyId)
+      .then(() => redirectAfterAuth(req, res, req.body.next, 'learner'))
       .catch(next);
   } catch (error) {
     if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
@@ -79,9 +144,9 @@ function asyncRegister(req, res, next) {
 }
 
 function showLogin(req, res) {
-  if (req.currentUser) return res.redirect('/profile');
+  if (req.currentUser) return redirectAfterAuth(req, res, req.query.next, req.currentUser.role_code);
   return renderLogin(res, {
-    next: safeNextPath(req.query.next),
+    next: safeAuthNext(req.query.next, req.app.locals.config),
     error: req.query.loggedOut === '1' ? 'Bạn đã đăng xuất.' : ''
   });
 }
@@ -92,7 +157,7 @@ function asyncLogin(req, res, next) {
   if (email.length > 254 || password.length > 72) {
     return renderLogin(res, {
       email,
-      next: safeNextPath(req.body.next),
+      next: safeAuthNext(req.body.next, req.app.locals.config),
       error: 'Email hoặc mật khẩu chưa chính xác.'
     });
   }
@@ -104,13 +169,14 @@ function asyncLogin(req, res, next) {
     if (!user || !validPassword || user.status !== 'active') {
       return renderLogin(res, {
         email,
-        next: safeNextPath(req.body.next),
+        next: safeAuthNext(req.body.next, req.app.locals.config),
         error: 'Email hoặc mật khẩu chưa chính xác.'
       });
     }
 
-    return regenerateSession(req, user.id)
-      .then(() => res.redirect(safeNextPath(req.body.next)))
+    const familyId = authSessions.createSessionFamily(db, user.id);
+    return regenerateSession(req, user.id, familyId)
+      .then(() => redirectAfterAuth(req, res, req.body.next, user.role_code))
       .catch(next);
   } catch (error) {
     return next(error);
@@ -118,6 +184,7 @@ function asyncLogin(req, res, next) {
 }
 
 function logout(req, res, next) {
+  authSessions.revokeSessionFamily(req.app.locals.db, req.session.authFamilyId, req.session.userId);
   req.session.destroy((error) => {
     if (error) return next(error);
     res.clearCookie('studyhub.sid', {
@@ -125,8 +192,59 @@ function logout(req, res, next) {
       sameSite: 'lax',
       secure: req.app.locals.config.isProduction
     });
-    return res.redirect('/login?loggedOut=1');
+    const config = req.app.locals.config;
+    const isPortalHost = (req.hostname || '').toLowerCase() === new URL(config.portalAppUrl).hostname.toLowerCase();
+    return res.redirect(isPortalHost ? `${config.publicAppUrl}/login?loggedOut=1` : '/login?loggedOut=1');
   });
+}
+
+function openPortal(req, res) {
+  const targetPath = safePortalPath(req.query.next, req.currentUser.role_code, req.app.locals.config);
+  if (!targetPath) return res.redirect(getPostAuthPath('', req.currentUser.role_code));
+  return issuePortalHandoff(req, res, targetPath);
+}
+
+function consumePortalHandoff(req, res, next) {
+  const config = req.app.locals.config;
+  const expectedOrigin = new URL(config.publicAppUrl).origin;
+  if (req.get('origin') !== expectedOrigin) {
+    return res.status(403).render('error', {
+      title: '403 — Xác thực không hợp lệ', statusCode: 403,
+      heading: 'Không thể chuyển phiên đăng nhập', message: 'Vui lòng quay lại Website và thử mở Portal lại.'
+    });
+  }
+
+  const result = authSessions.consumeHandoffToken(req.app.locals.db, req.body.handoffToken);
+  if (!result) return res.status(403).render('error', {
+    title: '403 — Liên kết đăng nhập đã hết hạn', statusCode: 403,
+    heading: 'Liên kết đăng nhập đã hết hạn', message: 'Vui lòng quay lại Website và mở Portal lại.'
+  });
+
+  return regenerateSession(req, result.userId, result.familyId)
+    .then(() => res.redirect(303, result.targetPath))
+    .catch(next);
+}
+
+function issuePortalHandoff(req, res, targetPath) {
+  const config = req.app.locals.config;
+  const token = authSessions.createHandoffToken(req.app.locals.db, {
+    userId: req.session.userId,
+    familyId: req.session.authFamilyId,
+    targetPath
+  });
+  res.set('Referrer-Policy', 'no-referrer');
+  return res.render('auth/handoff', {
+    title: 'Đang mở StudyHub Portal',
+    consumeUrl: `${config.portalAppUrl}/auth/consume`,
+    token,
+    targetLabel: targetPath
+  });
+}
+
+function redirectAfterAuth(req, res, value, roleCode) {
+  const destination = getPostAuthDestination(value, roleCode, req.app.locals.config);
+  if (destination.surface === 'portal') return issuePortalHandoff(req, res, destination.path);
+  return res.redirect(destination.path);
 }
 
 function showProfile(req, res) {
@@ -179,5 +297,10 @@ module.exports = {
   logout,
   showProfile,
   updateProfile,
-  safeNextPath
+  safeNextPath,
+  getPostAuthPath,
+  getPostAuthDestination,
+  safeAuthNext,
+  openPortal,
+  consumePortalHandoff
 };

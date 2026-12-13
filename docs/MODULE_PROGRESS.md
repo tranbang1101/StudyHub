@@ -105,3 +105,20 @@
 - [x] Approve/Reject uses a transaction for request status, user role, audit log and notification; rejected accounts remain Learners and may submit again.
 - [x] Rejection requires a bounded reason; processed requests cannot be processed again.
 - [x] Verification: Vitest 44/44; full Playwright 96/96 across Desktop, Tablet and Mobile.
+
+## Authentication redirects and StudyHub AI recovery
+
+- [x] Post-login and post-registration now return to a validated same-origin destination, defaulting to Home; role-restricted Portal destinations are checked against the authenticated role.
+- [x] AI workspace uses the existing OpenAI-compatible adapter with configuration status, admin-only connection test, timeouts, safe provider errors, retry, and per-user request limiting.
+- [x] AI conversation history remains private to its owner; retry reuses the latest unanswered prompt rather than inserting a duplicate.
+- [x] Added a Vietnamese setup guide at `docs/AI_SETUP_VI.md`; `.env` remains local and was not modified.
+- [ ] Live provider credentials and account quotas must be supplied and verified by the project owner; automated E2E uses an isolated local mock provider.
+
+## Phase 1 -- Separate Website and Portal foundations
+
+- [x] Added independent `PUBLIC_APP_URL` and `PORTAL_APP_URL` configuration and production HTTPS/origin validation.
+- [x] Added hostname routing for the Website and Portal while preserving loopback-based test compatibility.
+- [x] Added one-use, 60-second Website-to-Portal authentication handoff, host-only session cookies, and linked session-family logout invalidation.
+- [x] Added the second local hosts entry and Portal health check to the Windows setup/control scripts.
+- [x] Removed public course enrollment handling and private enrollment/resource delivery from WEB-04; course participation links now open the Portal.
+- [ ] Free Assessment, AI Consultation, and AI Classroom remain planned for later phases; Portal enrollment still needs to be routed through Assessment when Phase 2 is implemented.

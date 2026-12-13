@@ -1,4 +1,4 @@
-# Tài liệu Kiểm thử (TESTING)
+﻿# Tài liệu Kiểm thử (TESTING)
 
 ## 1. Công cụ kiểm thử
 
@@ -122,3 +122,30 @@ npm run test:all
 - Vitest checks filtered request listings, SQL pagination/order, pending-only decisions, approval role changes, required rejection reasons, repeat submissions, notifications/audit writes, and transaction rollback on notification failure.
 - Playwright checks Admin request search, detail view, approval confirmation, rejection reason, updated account role/status, and Guest/Learner/Lecturer access restrictions across desktop, tablet and mobile.
 - Latest targeted Admin approval run: Playwright 9/9 passed. Full regression: Vitest 44/44 and Playwright 96/96 passed.
+
+## Authentication redirect and StudyHub AI
+
+- Vitest covers safe same-origin redirects, role-gated return paths, AI provider config validation, timeout/error mapping, conversation ownership, retry eligibility and per-user rate limiting.
+- Playwright uses a local mock OpenAI-compatible endpoint on port 3101 alongside the isolated E2E database. It checks real HTTP request/response handling, history persistence, retry without duplicate prompt, and admin-only connection testing. No live key is needed for tests.
+- Live provider connectivity is intentionally not part of automated tests. Configure local `.env` and use the Admin **Kiểm tra kết nối** button.
+- Follow `docs/AI_SETUP_VI.md` for provider/model/key setup and troubleshooting.
+
+## 2026-12-13 authentication and AI recovery verification
+
+- `npm.cmd run test:all`: Vitest **49/49 passed**; Playwright **99 passed, 3 skipped** across desktop, tablet and mobile.
+- The three skipped checks exercise the unconfigured-provider view. The integrated test runner supplies a local compatible mock so it can exercise successful chat, provider rate-limit retry, history persistence and admin-only connection testing without a live API key.
+- The user-facing provider connection still needs to be tested with a locally configured key from `.env`.
+
+## Windows persistent local server checks (2026-12-13)
+
+- PM2 persistent process was started on loopback port 80; `/health` and the homepage returned HTTP 200 using `curl --resolve` to route a test request for `studyhub.local` to loopback; the Windows hosts file itself was not changed.
+- Start idempotency, Restart, Stop, Start after Stop, status, PM2 resurrection, and recovery after force-terminating the app worker were exercised. PM2 recovered the worker and health returned to `ok`.
+- The test runner still passes with the app bound to loopback: Vitest 50/50; Playwright 99 passed, 3 skipped across desktop, tablet and mobile. Three configuration-empty UI cases are skipped because integrated E2E supplies the local mock provider.
+- Windows hosts modification and Scheduled Task registration were not completed in this restricted shell because it did not hold an Administrator token. Run `setup-studyhub-local.bat` as Administrator once; then verify the task after a Windows sign-in. This session did not reboot Windows.
+- `npm audit` reports 5 dependency-tree advisories (3 moderate, 2 critical) in development dependencies, including Vitest/tinypool and nodemon; npm reported no automatic fix available. PM2 itself was not among the reported vulnerable packages.
+
+## 2026-12-13 Portal host foundation verification
+
+- `npm.cmd test`: Vitest **56/56 passed** across 16 files, including host routing, cross-host auth handoff, token replay rejection, shared session-family logout invalidation, and public course privacy.
+- `npm.cmd run test:e2e`: Playwright **102 passed, 3 skipped** across Desktop, Tablet and Mobile. The three skips remain the unconfigured-AI cases; the runner uses its isolated mock provider.
+- Host-routing integration tests simulate requests for both configured hosts. The Windows hosts-file update for `studyhub.app.local` still requires rerunning `setup-studyhub-local.bat` with Administrator rights; live access through that new Windows hosts entry has not yet been verified in this run.

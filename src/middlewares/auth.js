@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { getCurrentUser } = require('../services/authService');
+const { createSessionFamily, isSessionFamilyActive } = require('../services/authSessionService');
 
 function loadCurrentUser(db) {
   return (req, res, next) => {
@@ -10,7 +11,12 @@ function loadCurrentUser(db) {
       const user = getCurrentUser(db, req.session.userId);
       if (!user || user.status !== 'active') {
         delete req.session.userId;
+        delete req.session.authFamilyId;
+      } else if (req.session.authFamilyId && !isSessionFamilyActive(db, req.session.authFamilyId, user.id)) {
+        delete req.session.userId;
+        delete req.session.authFamilyId;
       } else {
+        if (!req.session.authFamilyId) req.session.authFamilyId = createSessionFamily(db, user.id);
         req.currentUser = user;
         res.locals.currentUser = user;
       }
@@ -51,7 +57,7 @@ function verifyCsrfToken(req, res, next) {
 
 function requireAuth(req, res, next) {
   if (!req.currentUser) {
-    return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+    return res.redirect(getLoginUrl(req));
   }
   return next();
 }
@@ -59,7 +65,7 @@ function requireAuth(req, res, next) {
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.currentUser) {
-      return res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+      return res.redirect(getLoginUrl(req));
     }
     if (!allowedRoles.includes(req.currentUser.role_code)) {
       return res.status(403).render('error', {
@@ -71,6 +77,17 @@ function requireRole(...allowedRoles) {
     }
     return next();
   };
+}
+
+function getLoginUrl(req) {
+  const config = req.app?.locals?.config;
+  if (!config) return `/login?next=${encodeURIComponent(req.originalUrl || '/')}`;
+  const portalHost = new URL(config.portalAppUrl).hostname.toLowerCase();
+  if ((req.hostname || '').toLowerCase() === portalHost) {
+    const portalTarget = new URL(req.originalUrl || '/portal', config.portalAppUrl).toString();
+    return `${config.publicAppUrl}/login?next=${encodeURIComponent(portalTarget)}`;
+  }
+  return `/login?next=${encodeURIComponent(req.originalUrl || '/')}`;
 }
 
 module.exports = { loadCurrentUser, verifyCsrfToken, requireAuth, requireRole };

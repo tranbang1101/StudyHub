@@ -59,7 +59,7 @@ function appendAssistantMessage(db, userId, conversationId, content) {
       SELECT 1 FROM ai_conversations WHERE id = ? AND user_id = ?
     )`).run(conversationId, safeContent, conversationId, userId);
   if (result.changes) db.prepare('UPDATE ai_conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?').run(conversationId, userId);
-  return result.changes === 1;
+  return result.changes === 1 ? Number(result.lastInsertRowid) : false;
 }
 
 function getProviderMessages(db, userId, conversationId) {
@@ -69,4 +69,31 @@ function getProviderMessages(db, userId, conversationId) {
     ORDER BY id DESC LIMIT 20`).all(conversationId).reverse();
 }
 
-module.exports = { listConversations, createConversation, getConversation, deleteConversation, appendUserMessage, appendAssistantMessage, getProviderMessages };
+function getRetryableProviderMessages(db, userId, conversationId, messageId) {
+  const conversation = db.prepare('SELECT id FROM ai_conversations WHERE id = ? AND user_id = ?').get(conversationId, userId);
+  if (!conversation) return null;
+  const target = db.prepare('SELECT id, role FROM ai_messages WHERE id = ? AND conversation_id = ?').get(messageId, conversationId);
+  const latest = db.prepare('SELECT id, role FROM ai_messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 1').get(conversationId);
+  if (!target || target.role !== 'user' || !latest || latest.id !== target.id) return null;
+  return db.prepare(`SELECT role, content FROM ai_messages WHERE conversation_id = ? AND id <= ?
+    ORDER BY id DESC LIMIT 20`).all(conversationId, messageId).reverse();
+}
+
+function getMessageForUser(db, userId, conversationId, messageId) {
+  const conversation = db.prepare('SELECT id FROM ai_conversations WHERE id = ? AND user_id = ?').get(conversationId, userId);
+  if (!conversation) return null;
+  return db.prepare('SELECT id, role, content, created_at FROM ai_messages WHERE id = ? AND conversation_id = ?')
+    .get(messageId, conversationId) || null;
+}
+
+module.exports = {
+  listConversations,
+  createConversation,
+  getConversation,
+  deleteConversation,
+  appendUserMessage,
+  appendAssistantMessage,
+  getProviderMessages,
+  getRetryableProviderMessages,
+  getMessageForUser
+};

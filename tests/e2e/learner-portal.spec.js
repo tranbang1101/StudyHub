@@ -7,7 +7,7 @@ async function createLearner(page) {
   await page.getByLabel('Mật khẩu', { exact: true }).fill('studyhub-portal-secure-pass');
   await page.getByLabel('Nhập lại mật khẩu').fill('studyhub-portal-secure-pass');
   await page.getByRole('button', { name: 'Tạo tài khoản' }).last().click();
-  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page).toHaveURL(/\/$/);
 }
 
 test.describe('Phase 4 Learner Portal', () => {

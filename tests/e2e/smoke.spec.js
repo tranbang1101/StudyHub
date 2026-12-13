@@ -28,6 +28,11 @@ test.describe('Phase 2 Public Website Verification', () => {
     await expect(page.getByText('Số lượt sử dụng, chu kỳ đặt lại và giá gói Premium chưa được xác nhận.')).toBeVisible();
   });
 
+  test('StudyHub AI introduction links into the Portal workspace', async ({ page }) => {
+    await page.goto('/ai');
+    await expect(page.locator('.sh-final-cta a').first()).toHaveAttribute('href', '/ai/workspace');
+  });
+
   test('all public pages avoid horizontal overflow at each configured viewport', async ({ page }) => {
     for (const route of ['/', '/about', '/ai']) {
       await page.goto(route);

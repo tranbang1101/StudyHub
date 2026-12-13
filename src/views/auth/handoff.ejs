@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/tokens.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+</head>
+<body>
+  <main class="sh-container" style="max-width:36rem;margin:12vh auto;text-align:center">
+    <span class="sh-brand-mark" aria-hidden="true">S</span>
+    <h1 class="sh-h2">Đang mở không gian học tập</h1>
+    <p class="sh-body-sm">StudyHub đang chuyển phiên đăng nhập an toàn sang Portal.</p>
+    <form id="portal-handoff" action="<%= consumeUrl %>" method="post">
+      <input type="hidden" name="handoffToken" value="<%= token %>">
+      <button class="sh-btn sh-btn--primary" type="submit">Tiếp tục đến Portal</button>
+    </form>
+  </main>
+  <script>document.getElementById('portal-handoff').requestSubmit();</script>
+</body>
+</html>

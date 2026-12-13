@@ -64,3 +64,11 @@ SQLite via better-sqlite3 (src/database/connection.js)
 - `src/services/adminPortalService.js` owns account access changes, global course publication, updates to existing settings and audit writes. Admins cannot alter their own role/status.
 - Migration `004_admin_audit` stores an append-only application log; the UI exposes it as read-only.
 - The settings view does not create AI quota defaults or accept new setting keys.
+
+## Phase 1 -- Website and Portal host boundary
+
+- A single Express process and SQLite database serve both configured origins. `PUBLIC_APP_URL` and `PORTAL_APP_URL` define the public and app hosts; the existing `APP_URL` remains a compatibility alias for the public origin.
+- Host routing keeps public discovery on the Website and authenticated learning routes on the Portal. Unknown hosts are rejected in production and in the persistent local PM2 profile; unrecognized loopback hosts remain available to isolated tests and local development.
+- Website-to-Portal authentication uses separate host-only cookies and a database-backed, hashed, one-use handoff token with a 60-second lifetime. Session families allow logout on either host to invalidate the paired sessions.
+- The local persistent setup maps both `studyhub.local` and `studyhub.app.local` to loopback and runs only one StudyHub process.
+- Cross-host production deployment requires HTTPS on both origins. Public course detail no longer performs enrollment or returns enrollment state, lesson content for enrolled users, or course resource URLs.
