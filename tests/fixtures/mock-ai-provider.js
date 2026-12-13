@@ -17,6 +17,23 @@ const server = http.createServer((req, res) => {
     let payload;
     try { payload = JSON.parse(body); } catch { res.writeHead(400).end(); return; }
     const prompt = payload?.messages?.at(-1)?.content;
+    let assessmentInput = null;
+    try { assessmentInput = typeof prompt === 'string' ? JSON.parse(prompt) : null; } catch {}
+    if (assessmentInput?.courseBeingAssessed?.slug && Array.isArray(assessmentInput.publishedCourseCatalog)) {
+      const slug = assessmentInput.publishedCourseCatalog.some((course) => course.slug === assessmentInput.courseBeingAssessed.slug)
+        ? assessmentInput.courseBeingAssessed.slug : null;
+      const content = JSON.stringify({
+        level_summary: 'Kết quả đánh giá đã được đối chiếu với thông tin học tập bạn chia sẻ.',
+        strengths: ['Bạn đã hoàn thành bài đánh giá.'],
+        gaps: ['Hãy tiếp tục luyện tập các chủ đề còn sai.'],
+        learning_path: ['Ôn lại các chủ đề còn yếu.', 'Tiếp tục theo lộ trình của khóa học.'],
+        recommendations: slug ? [{ slug, reason: 'Khóa học này nằm trong danh sách đang công khai.' }] : []
+      });
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({
+        choices: [{ message: { role: 'assistant', content } }]
+      }));
+      return;
+    }
     if (typeof prompt === 'string' && prompt.startsWith('__mock_429__') && !rateLimitedPrompts.has(prompt)) {
       rateLimitedPrompts.add(prompt);
       res.writeHead(429, { 'content-type': 'application/json' }).end('{"error":"mock rate limit"}');

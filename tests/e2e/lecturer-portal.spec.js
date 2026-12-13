@@ -54,6 +54,17 @@ test.describe('Phase 5 Lecturer Portal', () => {
     await expect(page).toHaveURL(/\/lecturer\/courses\/\d+\?created=1$/);
     const courseId = Number(new URL(page.url()).pathname.split('/').pop());
 
+    const questionForm = page.locator(`form[action="/lecturer/courses/${courseId}/assessment-questions"]`);
+    await questionForm.locator('textarea[name="prompt"]').fill('What makes a study goal useful?');
+    await questionForm.locator('input[name="optionA"]').fill('It is specific and achievable');
+    await questionForm.locator('input[name="optionB"]').fill('It is unrelated to the learner');
+    await questionForm.locator('input[name="optionC"]').fill('It cannot be measured');
+    await questionForm.locator('input[name="optionD"]').fill('It is chosen randomly');
+    await questionForm.locator('select[name="correctOption"]').selectOption('a');
+    await questionForm.locator('input[name="topic"]').fill('goal setting');
+    await questionForm.getByRole('button', { name: 'Add question' }).click();
+    await expect(page.getByText('What makes a study goal useful?')).toBeVisible();
+
     await page.locator('form[action$="/modules"]').first().locator('input[name="title"]').fill('Learning foundations');
     await page.getByRole('button', { name: 'Add module' }).click();
     const moduleCard = page.locator('.sh-module-card').first();

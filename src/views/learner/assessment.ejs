@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi"><head><%- include('../partials/head', { title }) %></head><body class="sh-portal-page">
+  <%- include('../partials/learner-header') %>
+  <main id="main-content" class="sh-portal-main sh-container sh-assessment-page">
+    <nav class="sh-breadcrumbs" aria-label="Breadcrumb"><a href="/portal">Không gian học tập</a><span>/</span><a href="/portal/courses/<%= encodeURIComponent(data.course.slug) %>"><%= data.course.title %></a><span>/</span><span aria-current="page">Đánh giá đầu vào</span></nav>
+    <section class="sh-portal-page-heading"><span class="sh-eyebrow">ĐÁNH GIÁ MIỄN PHÍ</span><h1 class="sh-h1">Tìm điểm bắt đầu phù hợp</h1><p class="sh-body">Trả lời câu hỏi và chia sẻ mục tiêu học tập để nhận kết quả cùng tư vấn. Câu hỏi do giảng viên biên soạn.</p></section>
+    <% if (error) { %><div class="sh-alert sh-alert--error" role="alert"><%= error %></div><% } %>
+    <% if (data.questions.length < data.minimumQuestions) { %>
+      <section class="sh-portal-empty sh-assessment-empty"><span class="sh-feature-icon"><%- icon('clipboard-check', { size: 22 }) %></span><h2 class="sh-h2">Bài đánh giá chưa sẵn sàng</h2><p class="sh-body">Bài này cần ít nhất <%= data.minimumQuestions %> câu hỏi đã được giảng viên công bố. Hiện có <%= data.questions.length %>. StudyHub không tự tạo câu hỏi mẫu.</p><a class="sh-btn sh-btn--outline" href="/portal/courses/<%= encodeURIComponent(data.course.slug) %>">Quay lại khóa học</a></section>
+    <% } else if (data.course.is_enrolled) { %>
+      <section class="sh-portal-empty"><h2 class="sh-h2">Bạn đã tham gia khóa học</h2><p class="sh-body">Bạn vẫn có thể xem lại kết quả đánh giá trước đó trong trang hồ sơ đánh giá.</p><% if (data.latestAttempt) { %><a class="sh-btn sh-btn--primary" href="/portal/assessment/results/<%= data.latestAttempt.id %>">Xem kết quả gần nhất</a><% } %></section>
+    <% } else { %>
+      <form class="sh-assessment-form" action="/portal/assessment/<%= encodeURIComponent(data.course.slug) %>" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <section class="sh-portal-section sh-portal-card"><div class="sh-portal-section-head"><div><span class="sh-eyebrow">THÔNG TIN HỌC TẬP</span><h2 class="sh-h2">Mục tiêu và bối cảnh của bạn</h2></div></div><p class="sh-body-sm">Thông tin này được lưu riêng trong tài khoản và dùng để cá nhân hóa phần tư vấn.</p>
+          <div class="sh-portal-form-grid">
+            <label class="sh-field"><span>Mục tiêu học tập</span><textarea class="sh-textarea" name="goals" maxlength="800" rows="3" required placeholder="Bạn muốn đạt được điều gì?"><%= data.profile.goals || '' %></textarea><% if(errors.goals){ %><small class="sh-field-error"><%= errors.goals %></small><% } %></label>
+            <label class="sh-field"><span>Kiến thức hiện tại</span><textarea class="sh-textarea" name="currentKnowledge" maxlength="1000" rows="3" placeholder="Bạn đã biết gì về chủ đề này?"><%= data.profile.currentKnowledge || '' %></textarea><% if(errors.currentKnowledge){ %><small class="sh-field-error"><%= errors.currentKnowledge %></small><% } %></label>
+            <label class="sh-field"><span>Kinh nghiệm liên quan</span><textarea class="sh-textarea" name="experience" maxlength="1000" rows="3"><%= data.profile.experience || '' %></textarea><% if(errors.experience){ %><small class="sh-field-error"><%= errors.experience %></small><% } %></label>
+            <label class="sh-field"><span>Lĩnh vực quan tâm</span><textarea class="sh-textarea" name="interests" maxlength="500" rows="3"><%= data.profile.interests || '' %></textarea><% if(errors.interests){ %><small class="sh-field-error"><%= errors.interests %></small><% } %></label>
+            <label class="sh-field"><span>Thời gian dành cho học tập mỗi tuần (phút)</span><input class="sh-input" type="number" min="0" max="10080" step="1" name="weeklyMinutes" value="<%= data.profile.weeklyMinutes ?? '' %>" /><% if(errors.weeklyMinutes){ %><small class="sh-field-error"><%= errors.weeklyMinutes %></small><% } %></label>
+            <label class="sh-field"><span>Khó khăn hiện tại</span><textarea class="sh-textarea" name="challenges" maxlength="1000" rows="3"><%= data.profile.challenges || '' %></textarea><% if(errors.challenges){ %><small class="sh-field-error"><%= errors.challenges %></small><% } %></label>
+          </div>
+        </section>
+        <section class="sh-portal-section sh-assessment-questions"><div class="sh-portal-section-head"><div><span class="sh-eyebrow">BÀI ĐÁNH GIÁ</span><h2 class="sh-h2"><%= data.questions.length %> câu hỏi</h2></div><span class="sh-badge sh-badge--neutral">Miễn phí</span></div>
+          <% data.questions.forEach(function(question,index){ %><fieldset class="sh-assessment-question"><legend><span class="sh-assessment-number"><%= index+1 %></span><span><%= question.prompt %></span></legend><div class="sh-assessment-options"><% question.options.forEach(function(option){ %><label><input type="radio" name="q_<%= question.id %>" value="<%= option.key %>" required /><span><%= option.label %></span></label><% }); %></div><% if(question.topic){ %><small class="sh-caption">Chủ đề: <%= question.topic %></small><% } %></fieldset><% }); %>
+        </section>
+        <div class="sh-assessment-submit"><div><label class="sh-inline-check"><input type="checkbox" name="aiConsent" required/><span>Tôi đồng ý gửi mục tiêu, thông tin học tập và câu trả lời tới nhà cung cấp AI đã cấu hình để tạo tư vấn.</span></label><p class="sh-caption">Kết quả và tư vấn là thông tin hỗ trợ học tập; bạn tự quyết định có đăng ký khóa học hay không. StudyHub không gửi email hoặc tên tài khoản tới nhà cung cấp AI.</p></div><button class="sh-btn sh-btn--primary sh-btn--lg" type="submit">Nộp bài và nhận tư vấn</button></div>
+      </form>
+    <% } %>
+  </main><%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body></html>

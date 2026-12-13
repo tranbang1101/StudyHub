@@ -11,7 +11,7 @@ describe('Express Application Public Website', () => {
   beforeAll(async () => {
     const init = initializeDatabase(':memory:');
     db = init.db;
-    const config = loadConfig({ NODE_ENV: 'test', DB_PATH: ':memory:', SESSION_SECRET: 'unit-test-secret' });
+    const config = loadConfig({ NODE_ENV: 'test', DB_PATH: ':memory:', SESSION_SECRET: 'unit-test-secret', TRUST_PROXY: 'false', COOKIE_SECURE: 'false' });
     const app = createApp({ config, db });
     await new Promise((resolve) => {
       server = app.listen(0, '127.0.0.1', () => {
@@ -64,6 +64,30 @@ describe('Express Application Public Website', () => {
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res.headers.get('x-frame-options')).toBe('DENY');
     expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+  });
+
+  it('sets Secure, HttpOnly and SameSite=Lax on the session cookie only behind the configured HTTPS proxy', async () => {
+    const secureApp = createApp({
+      config: loadConfig({ NODE_ENV: 'development', DB_PATH: ':memory:', TRUST_PROXY: 'loopback', COOKIE_SECURE: 'true' }),
+      db
+    });
+    const secureServer = await new Promise((resolve) => {
+      const instance = secureApp.listen(0, '127.0.0.1', () => resolve(instance));
+    });
+    const secureUrl = `http://127.0.0.1:${secureServer.address().port}/login`;
+    try {
+      const forwardedHttps = await fetch(secureUrl, { headers: { 'x-forwarded-proto': 'https' } });
+      const cookie = forwardedHttps.headers.get('set-cookie') || '';
+      expect(cookie).toContain('Secure');
+      expect(cookie).toContain('HttpOnly');
+      expect(cookie).toContain('SameSite=Lax');
+
+      const directHttp = await fetch(secureUrl);
+      expect(directHttp.headers.get('set-cookie')).toBeNull();
+    } finally {
+      await new Promise((resolve) => secureServer.close(resolve));
+      secureApp.locals.sessionStore.close();
+    }
   });
 
   it('registers a Learner, edits a profile, signs out, and prevents CSRF-free changes', async () => {

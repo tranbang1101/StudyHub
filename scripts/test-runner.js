@@ -128,6 +128,8 @@ async function main() {
     AI_TIMEOUT_MS: '3000',
     AI_E2E_MOCK: '1'
   };
+  const fixtureExitCode = runNode('tests/fixtures/seed-assessment.js', [], testEnv);
+  if (fixtureExitCode !== 0) return fixtureExitCode;
   const playwrightArgs = process.argv.slice(3);
   aiProviderProcess = spawn(process.execPath, ['tests/fixtures/mock-ai-provider.js'], {
     cwd: rootDir,

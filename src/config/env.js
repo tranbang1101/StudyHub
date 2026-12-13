@@ -44,6 +44,8 @@ function loadConfig(overrides = {}) {
     isProduction: env.NODE_ENV === 'production',
     isTest: env.NODE_ENV === 'test',
     hostRoutingStrict: env.NODE_ENV === 'production' || String(env.HOST_ROUTING_STRICT || '').toLowerCase() === 'true',
+    trustProxy: env.NODE_ENV !== 'test' && String(env.TRUST_PROXY || '').trim().toLowerCase() === 'loopback',
+    secureCookies: env.NODE_ENV === 'production' || (env.NODE_ENV !== 'test' && String(env.COOKIE_SECURE || '').trim().toLowerCase() === 'true'),
     port,
     host: (env.HOST || '127.0.0.1').trim(),
     appName: env.APP_NAME || 'StudyHub',

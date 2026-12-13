@@ -1,5 +1,9 @@
 const { test, expect } = require('@playwright/test');
 
+async function expectNoHorizontalOverflow(page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+}
+
 async function createLearner(page) {
   await page.goto('/register');
   await page.getByLabel('Họ và tên').fill('Portal Learner');
@@ -21,7 +25,17 @@ test.describe('Phase 4 Learner Portal', () => {
     await expect(page.getByRole('heading', { name: 'Khóa học đang mở' })).toBeVisible();
     await expect(page.getByText('Nội dung minh họa').first()).toBeVisible();
     await page.goto('/portal/courses/hoc-tap-chu-dong');
-    await page.getByRole('button', { name: /Tham gia khóa học miễn phí/ }).click();
+    await page.getByRole('link', { name: /Làm bài đánh giá miễn phí/ }).click();
+    await expect(page.getByRole('heading', { name: 'Tìm điểm bắt đầu phù hợp' })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await page.getByLabel('Mục tiêu học tập').fill('Build a consistent learning habit');
+    for (const radio of await page.locator('input[name^="q_"][value="a"]').all()) await radio.check();
+    await page.getByRole('checkbox', { name: /Tôi đồng ý gửi mục tiêu/ }).check();
+    await page.getByRole('button', { name: 'Nộp bài và nhận tư vấn' }).click();
+    await expect(page.getByRole('heading', { name: 'Kết quả của bạn' })).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+    await expect(page.getByRole('heading', { name: 'Gợi ý dựa trên thông tin của bạn' })).toBeVisible();
+    await page.getByRole('button', { name: 'Chủ động đăng ký khóa học' }).click();
     await expect(page.getByText('Đã tham gia khóa học', { exact: true })).toBeVisible();
 
     await page.getByRole('link', { name: /Đặt mục tiêu học tập/ }).click();

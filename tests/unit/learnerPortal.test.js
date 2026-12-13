@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { initializeDatabase } from '../../src/database/migrator';
 import * as portal from '../../src/services/learnerPortalService';
+import * as assessment from '../../src/services/assessmentService';
 
 describe('Learner Portal data and progress', () => {
   let db;
@@ -31,6 +32,15 @@ describe('Learner Portal data and progress', () => {
     expect(initial.availableCourses).toHaveLength(2);
     expect(initial.availableCourses.every((course) => course.is_demo === 1)).toBe(true);
 
+    expect(portal.enrollCourse(db, learnerId, courseSlug)).toMatchObject({ requiresAssessment: true });
+    const courseId = db.prepare('SELECT id FROM courses WHERE slug=?').get(courseSlug).id;
+    const addQuestion = db.prepare(`INSERT INTO course_assessment_questions(course_id,prompt,options_json,correct_option,is_published)
+      VALUES(?,?,'{"a":"A","b":"B","c":"C","d":"D"}','a',1)`);
+    for (let i=0;i<5;i+=1) addQuestion.run(courseId,`Question ${i+1}`);
+    const questionIds=db.prepare('SELECT id FROM course_assessment_questions WHERE course_id=?').all(courseId).map((row)=>row.id);
+    assessment.saveLearningProfile(db,learnerId,{goals:'Learn to study consistently'});
+    const attempt=assessment.submitAssessment(db,learnerId,courseSlug,Object.fromEntries(questionIds.map((id)=>[id,'a'])),{aiConsent:true});
+    expect(attempt.status).toBe('submitted');
     const enrollment = portal.enrollCourse(db, learnerId, courseSlug);
     expect(enrollment.created).toBe(true);
     expect(portal.enrollCourse(db, learnerId, courseSlug).created).toBe(false);

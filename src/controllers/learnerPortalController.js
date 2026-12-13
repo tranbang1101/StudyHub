@@ -47,6 +47,8 @@ function enrollCourse(req, res, next) {
       title: '404 — Không tìm thấy khóa học', statusCode: 404,
       heading: 'Không tìm thấy khóa học', message: 'Khóa học này không tồn tại hoặc chưa được mở.'
     });
+    if (result.requiresAssessment) return res.redirect(`/portal/assessment/${encodeURIComponent(result.course.slug)}`);
+    if (result.alreadyEnrolled) return res.redirect(`/portal/courses/${encodeURIComponent(result.course.slug)}`);
     return res.redirect(`/portal/courses/${encodeURIComponent(result.course.slug)}?enrolled=1`);
   } catch (error) {
     return next(error);

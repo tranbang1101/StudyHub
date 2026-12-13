@@ -190,7 +190,7 @@ function logout(req, res, next) {
     res.clearCookie('studyhub.sid', {
       httpOnly: true,
       sameSite: 'lax',
-      secure: req.app.locals.config.isProduction
+      secure: req.app.locals.config.secureCookies
     });
     const config = req.app.locals.config;
     const isPortalHost = (req.hostname || '').toLowerCase() === new URL(config.portalAppUrl).hostname.toLowerCase();

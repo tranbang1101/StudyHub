@@ -1,3 +1,5 @@
+const { MIN_QUESTIONS } = require('./assessmentService');
+
 function getDashboard(db, userId) {
   const enrolledCourses = db.prepare(`
     SELECT c.id, c.slug, c.title, c.description, c.is_demo, ce.enrolled_at,
@@ -98,11 +100,17 @@ function enrollCourse(db, userId, slug) {
   return db.transaction(() => {
     const course = db.prepare('SELECT id, title, slug FROM courses WHERE slug = ? AND is_published = 1').get(slug);
     if (!course) return null;
+    const existing = db.prepare('SELECT id FROM course_enrollments WHERE user_id=? AND course_id=?').get(userId, course.id);
+    if (existing) return { course, created: false, alreadyEnrolled: true };
+    const hasAssessment = db.prepare(`SELECT 1 FROM course_assessment_attempts aa WHERE aa.user_id=? AND aa.course_id=?
+      AND aa.total_questions=(SELECT COUNT(*) FROM course_assessment_questions q WHERE q.course_id=aa.course_id AND q.is_published=1)
+      AND aa.total_questions>=? LIMIT 1`).get(userId, course.id, MIN_QUESTIONS);
+    if (!hasAssessment) return { course, created: false, requiresAssessment: true };
     const result = db.prepare('INSERT OR IGNORE INTO course_enrollments (user_id, course_id) VALUES (?, ?)').run(userId, course.id);
     if (result.changes) {
       createNotification(db, userId, 'course', 'Đã tham gia khóa học', `Bạn đã tham gia khóa học “${course.title}”.`, `/portal/courses/${course.slug}`);
     }
-    return { course, created: result.changes === 1 };
+    return { course, created: result.changes === 1, alreadyEnrolled: false };
   })();
 }
 

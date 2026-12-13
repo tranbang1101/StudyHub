@@ -86,6 +86,7 @@ function getCourse(db, lecturerId, courseId) {
     WHERE c.id = ? AND c.lecturer_id = ?
     ORDER BY ce.enrolled_at DESC, u.full_name
   `).all(course.id, lecturerId);
+  course.assessment = require('./assessmentService').getCourseAssessmentContent(db, lecturerId, course.id);
   return course;
 }
 

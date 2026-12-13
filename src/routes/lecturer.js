@@ -15,5 +15,7 @@ router.post('/courses/:courseId/modules/:moduleId/lessons', verifyCsrfToken, con
 router.post('/courses/:courseId/lessons/:lessonId', verifyCsrfToken, controller.editLesson);
 router.post('/courses/:courseId/materials', verifyCsrfToken, controller.addMaterial);
 router.post('/courses/:courseId/publish', verifyCsrfToken, controller.togglePublished);
+router.post('/courses/:courseId/assessment-questions', verifyCsrfToken, controller.addAssessmentQuestion);
+router.post('/courses/:courseId/assessment-questions/:questionId/toggle', verifyCsrfToken, controller.toggleAssessmentQuestion);
 
 module.exports = router;

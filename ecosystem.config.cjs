@@ -25,10 +25,12 @@ module.exports = {
       NODE_ENV: 'development',
       HOST: '127.0.0.1',
       HOST_ROUTING_STRICT: 'true',
-      PORT: '80',
-      APP_URL: 'http://studyhub.local',
-      PUBLIC_APP_URL: 'http://studyhub.local',
-      PORTAL_APP_URL: 'http://studyhub.app.local'
+      PORT: '3000',
+      APP_URL: 'https://studyhub.local',
+      PUBLIC_APP_URL: 'https://studyhub.local',
+      PORTAL_APP_URL: 'https://studyhub.app.local',
+      TRUST_PROXY: 'loopback',
+      COOKIE_SECURE: 'true'
     }
   }]
 };

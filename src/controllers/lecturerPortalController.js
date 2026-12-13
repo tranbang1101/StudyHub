@@ -1,4 +1,5 @@
 const portal = require('../services/lecturerPortalService');
+const assessment = require('../services/assessmentService');
 
 function parseId(value) {
   const id = Number.parseInt(value, 10);
@@ -45,8 +46,8 @@ function renderCourse(req, res, next) {
     return res.render('lecturer/course', {
       title: `${course.title} - Lecturer workspace`,
       course,
-      notice: req.query.created === '1' ? 'Course created as a draft.' : '',
-      error: req.query.error === 'invalid' ? 'Please review the fields and use valid http or https links.' : ''
+      notice: req.query.created === '1' ? 'Course created as a draft.' : req.query.question === 'created' ? 'Assessment question saved.' : req.query.question === 'updated' ? 'Assessment question visibility updated.' : '',
+      error: req.query.error === 'invalid' ? 'Please review the fields and use valid http or https links.' : req.query.question === 'invalid' ? 'Please complete the question and all four distinct answer options.' : ''
     });
   } catch (error) {
     return next(error);
@@ -120,6 +121,37 @@ function togglePublished(req, res, next) {
   }
 }
 
+function addAssessmentQuestion(req,res,next){
+  const courseId = parseId(req.params.courseId);
+  if (!courseId) return res.sendStatus(404);
+  try{
+    const questionId = assessment.createQuestion(req.app.locals.db, req.currentUser.id, courseId, req.body);
+    if (!questionId) return res.sendStatus(404);
+    return res.redirect(`/lecturer/courses/${courseId}?question=created`);
+  } catch (error) {
+    if (error.message.includes('Question') || error.message.includes('options') || error.message.includes('answer') || error.message.includes('supports up to')) {
+      return res.redirect(`/lecturer/courses/${courseId}?question=invalid`);
+    }
+    return next(error);
+  }
+}
+
+function toggleAssessmentQuestion(req, res, next) {
+  const courseId = parseId(req.params.courseId);
+  const questionId = parseId(req.params.questionId);
+  if (!courseId || !questionId) return res.sendStatus(404);
+  try {
+    const current = assessment.getCourseAssessmentContent(req.app.locals.db, req.currentUser.id, courseId);
+    if (!current) return res.sendStatus(404);
+    const question = current.questions.find((item) => item.id === questionId);
+    if (!question) return res.sendStatus(404);
+    const updated = assessment.setQuestionPublished(req.app.locals.db, req.currentUser.id, courseId, questionId, !question.is_published);
+    return updated ? res.redirect(`/lecturer/courses/${courseId}?question=updated`) : res.sendStatus(404);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   renderDashboard,
   renderNewCourse,
@@ -129,5 +161,7 @@ module.exports = {
   addLesson,
   editLesson,
   addMaterial,
-  togglePublished
+  togglePublished,
+  addAssessmentQuestion,
+  toggleAssessmentQuestion
 };

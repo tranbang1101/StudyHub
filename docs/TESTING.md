@@ -149,3 +149,19 @@ npm run test:all
 - `npm.cmd test`: Vitest **56/56 passed** across 16 files, including host routing, cross-host auth handoff, token replay rejection, shared session-family logout invalidation, and public course privacy.
 - `npm.cmd run test:e2e`: Playwright **102 passed, 3 skipped** across Desktop, Tablet and Mobile. The three skips remain the unconfigured-AI cases; the runner uses its isolated mock provider.
 - Host-routing integration tests simulate requests for both configured hosts. The Windows hosts-file update for `studyhub.app.local` still requires rerunning `setup-studyhub-local.bat` with Administrator rights; live access through that new Windows hosts entry has not yet been verified in this run.
+
+## 2026-12-13 Free Assessment and AI Consultation verification
+
+- `npm.cmd test`: Vitest **61/61 passed** across 17 files. Coverage includes question visibility/ownership, profile validation, server-side grading, private attempt access, AI-consent enforcement, published-only recommendations, and the enrollment gate.
+- `npm.cmd run test:all`: Playwright **102 passed, 3 skipped** across Desktop, Tablet and Mobile. Skips remain the unconfigured-AI workspace states; E2E uses an isolated local mock provider.
+- E2E walks through goal entry, test-only question fixtures, required AI data-sharing consent, consultation, results review and explicit enrollment. Lecturer E2E creates an owned question through the Portal.
+- Assessment fixture questions are inserted only into the ignored E2E database; production seed files do not add assessment questions.
+- Live-provider consultation is not part of automated tests. Invalid or unavailable provider responses leave a retry state without fabricated advice.
+- After final profile/consent validation, targeted Learner + Lecturer Portal E2E: **15/15 passed** across Desktop, Tablet and Mobile.
+
+## Local HTTPS security checks
+
+- Added configuration coverage for disabling proxy trust by default, loopback-only proxy trust, and secure cookies in production or explicitly configured HTTPS development.
+- Added an Express session-cookie integration check for `Secure`, `HttpOnly`, and `SameSite=Lax` when the request is marked HTTPS by the configured loopback proxy; plain HTTP must not receive the Secure cookie.
+- `npm.cmd run test:all`: Vitest **63/63 passed**; Playwright **102 passed, 3 skipped**. The skips are the existing AI-unconfigured states; E2E runs against its isolated mock provider.
+- Windows service, trusted CA, live Website/Portal TLS, login/logout and LAN port-isolation checks remain pending an elevated machine setup and browser run.

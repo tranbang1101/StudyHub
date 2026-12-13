@@ -90,3 +90,12 @@ erDiagram
 - `auth_handoff_tokens` stores only a SHA-256 hash of a random, short-lived, single-use token. The token carries an allow-listed Portal return path; raw tokens are never persisted.
 - The Portal consumes the token only when the request Origin matches the configured Website origin and the current account remains active with a role allowed for that target.
 - Session cookies remain host-only. No parent-domain cookie is shared between the local Website and Portal hosts.
+
+## 13. Learner assessment and consultation (Migrations 012-013)
+
+- `learner_learning_profiles` stores learner-entered goals and study context keyed to the existing account; rows cascade with account deletion and are never returned from public routes.
+- `course_assessment_questions` associates authored questions with a course, including JSON answer options, server-only correct option, explanation, topic, difficulty and publish state. Lecturer writes require course ownership.
+- `course_assessment_attempts` stores a per-user/per-course submitted answer snapshot, score, consultation state/text, validated published-course recommendation IDs and submission timestamp. Migration 013 adds `ai_consented_at` without rewriting prior rows.
+- Question rows are not seeded in production. The free assessment requires at least five published questions and includes questions only for a published course.
+- Enrollment is checked in the learner service and requires a completed attempt while a valid question set remains published; existing enrolled learners retain access.
+- AI context includes learner-entered study fields, answer outcomes and the current published course catalog. Stored recommendations resolve only to currently published courses. Provider errors do not create substitute advice.

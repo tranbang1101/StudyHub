@@ -12,10 +12,11 @@ if (-not (Test-Path -LiteralPath $pm2)) { throw 'PM2 dependency is missing. Run 
 $pm2Processes = @()
 try { $pm2Processes = @((& node (Join-Path $PSScriptRoot 'pm2-state.cjs') | ConvertFrom-Json)) } catch { $pm2Processes = @() }
 $existingStudyHub = @($pm2Processes | Where-Object { $_.name -eq 'studyhub' -and $_.status -eq 'online' -and [int]$_.pid -gt 0 }).Count -gt 0
+$httpsService = Get-Service -Name 'StudyHubCaddy' -ErrorAction SilentlyContinue
 $port80Available = $true
 $portProbe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 80)
 try { $portProbe.Start() } catch { $port80Available = $false } finally { $portProbe.Stop() }
-if (-not $port80Available -and -not $existingStudyHub) {
+if (-not $port80Available -and -not $existingStudyHub -and -not $httpsService) {
   throw 'TCP port 80 is already occupied by another application. Stop it before installing StudyHub.'
 }
 
@@ -41,4 +42,8 @@ $controlScript = Join-Path $PSScriptRoot 'studyhub-control.ps1'
 
 Write-Output 'Installed. Hosts mapping: studyhub.local and studyhub.app.local -> 127.0.0.1'
 Write-Output "Startup task: StudyHub Persistent Local Server (runs when $user signs in; Windows password is not stored)."
-Write-Output 'The app binds only to 127.0.0.1:80; no public firewall rule or reverse proxy was added.'
+if ($httpsService) {
+  Write-Output 'Express binds only to 127.0.0.1:3000; the local Caddy service handles loopback ports 80/443. No public firewall rule was added.'
+} else {
+  Write-Output 'The legacy app binds only to 127.0.0.1:80; no public firewall rule or reverse proxy was added.'
+}

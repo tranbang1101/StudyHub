@@ -32,6 +32,8 @@ function createApp(options = {}) {
   app.locals.sessionStore = new SqliteSessionStore({ db: app.locals.db });
 
   app.disable('x-powered-by');
+  // Trust only the actual local reverse proxy; never enable forwarded-header trust globally.
+  app.set('trust proxy', config.trustProxy ? 'loopback' : false);
   app.use((req, res, next) => {
     res.set({
       'X-Content-Type-Options': 'nosniff',
@@ -63,7 +65,7 @@ function createApp(options = {}) {
       cookie: {
         httpOnly: true,
         sameSite: 'lax',
-        secure: config.isProduction,
+        secure: config.secureCookies,
         maxAge: config.sessionMaxAgeMs
       }
     })

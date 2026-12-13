@@ -29,6 +29,17 @@ describe('Environment Configuration', () => {
     expect(loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(32), PUBLIC_APP_URL: 'https://site.example.test', PORTAL_APP_URL: 'https://app.example.test' }).hostRoutingStrict).toBe(true);
   });
 
+  it('trusts only the loopback reverse proxy and enables secure cookies by explicit local configuration', () => {
+    expect(loadConfig({ NODE_ENV: 'test', TRUST_PROXY: 'loopback', COOKIE_SECURE: 'true' }).trustProxy).toBe(false);
+    expect(loadConfig({ NODE_ENV: 'test', TRUST_PROXY: 'loopback', COOKIE_SECURE: 'true' }).secureCookies).toBe(false);
+    expect(loadConfig({ NODE_ENV: 'development', TRUST_PROXY: 'false', COOKIE_SECURE: 'false' }).trustProxy).toBe(false);
+    expect(loadConfig({ NODE_ENV: 'development', TRUST_PROXY: 'false', COOKIE_SECURE: 'false' }).secureCookies).toBe(false);
+    const config = loadConfig({ NODE_ENV: 'development', TRUST_PROXY: 'loopback', COOKIE_SECURE: 'true' });
+    expect(config.trustProxy).toBe(true);
+    expect(config.secureCookies).toBe(true);
+    expect(loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(32) }).secureCookies).toBe(true);
+  });
+
   it('loads distinct Website and Portal origins without hardcoding their deployment hostnames', () => {
     const config = loadConfig({
       PUBLIC_APP_URL: 'http://website.example.test/',

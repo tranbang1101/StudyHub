@@ -123,3 +123,16 @@
 - Moved course participation entry points to the Portal and removed enrollment status, enrolled-only lesson links and course resource URLs from public course detail.
 - Updated the local setup to map `studyhub.local` and `studyhub.app.local`; the administrator setup script must be rerun once for the added host.
 - Verification: Vitest 56/56 passed; Playwright 102 passed and 3 skipped across three viewports.
+
+## 2026-12-13 -- Free Assessment and AI Consultation
+
+- Added safe migrations 012-013 for learner study profiles, course question bank, assessment attempts and recorded AI-consent timestamps.
+- Added lecturer-owned question authoring/publishing and learner-facing free assessments with server-side grading and private result access.
+- Gated new course enrollment on a submitted assessment; the Portal explains when a course has fewer than five real published questions.
+- Added explicit AI data-sharing consent and provider-backed study consultation with published-catalog-only recommendations and retry states.
+- Added isolated test-only assessment fixture data; production seeds remain unchanged.
+
+## [Unreleased] - 2026-12-14 (Trusted local HTTPS)
+- Prepared mkcert/Caddy setup for trusted local HTTPS on the Website and Portal names; the Caddy service and StudyHub PM2 process remain independently managed.
+- Bound the persistent Express process to loopback port 3000, trusted only loopback proxy headers, and enabled secure session cookies for this HTTPS profile.
+- Added Windows controls and a Vietnamese setup/troubleshooting guide. Vitest 63/63 and Playwright 102 passed/3 skipped; actual elevated installation and live browser verification are pending.

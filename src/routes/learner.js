@@ -1,11 +1,13 @@
 const express = require('express');
 const learnerPortalController = require('../controllers/learnerPortalController');
+const assessmentRoutes = require('./assessment');
 const { requireRole, verifyCsrfToken } = require('../middlewares/auth');
 
 const router = express.Router();
 router.use(requireRole('learner'));
 
 router.get('/', learnerPortalController.renderDashboard);
+router.use('/assessment', assessmentRoutes);
 router.get('/courses', learnerPortalController.renderCourses);
 router.post('/courses/:slug/enroll', verifyCsrfToken, learnerPortalController.enrollCourse);
 router.get('/courses/:slug', learnerPortalController.renderCourse);
