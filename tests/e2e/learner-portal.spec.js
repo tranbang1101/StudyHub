@@ -23,7 +23,7 @@ test.describe('Phase 4 Learner Portal', () => {
 
     await page.goto('/portal/courses');
     await expect(page.getByRole('heading', { name: 'Khóa học đang mở' })).toBeVisible();
-    await expect(page.getByText('Nội dung minh họa').first()).toBeVisible();
+    await expect(page.getByText('Nội dung minh họa').first()).toHaveCount(0);
     await page.goto('/portal/courses/hoc-tap-chu-dong');
     await page.getByRole('link', { name: /Làm bài đánh giá miễn phí/ }).click();
     await expect(page.getByRole('heading', { name: 'Tìm điểm bắt đầu phù hợp' })).toBeVisible();
@@ -38,17 +38,17 @@ test.describe('Phase 4 Learner Portal', () => {
     await page.getByRole('button', { name: 'Chủ động đăng ký khóa học' }).click();
     await expect(page.getByText('Đã tham gia khóa học', { exact: true })).toBeVisible();
 
-    await page.getByRole('link', { name: /Đặt mục tiêu học tập/ }).click();
-    await expect(page.getByRole('heading', { name: 'Đặt mục tiêu học tập' })).toBeVisible();
+    await page.getByRole('link', { name: /Chu trình học có chủ đích/ }).click();
+    await expect(page.getByRole('heading', { name: 'Chu trình học có chủ đích' })).toBeVisible();
     await page.getByRole('button', { name: /Đánh dấu hoàn thành/ }).click();
     await expect(page.getByRole('status')).toContainText('Đã ghi nhận bài học hoàn thành');
 
     await page.goto('/portal/courses/hoc-tap-chu-dong');
-    const goalSheet = page.locator('.sh-material-row').filter({ hasText: 'Phi\u1ebfu \u0111\u1eb7t m\u1ee5c ti\u00eau' });
+    const goalSheet = page.locator('.sh-material-row').filter({ hasText: 'Cẩm nang học tập chủ động' });
     await goalSheet.getByRole('button', { name: 'L\u01b0u th\u01b0 vi\u1ec7n' }).click();
     await expect(page).toHaveURL(/\/portal\/library\?saved=1$/);
-    await expect(page.getByText('Phiếu đặt mục tiêu')).toBeVisible();
-    await expect(page.locator('.sh-library-entry .sh-badge--warning')).toBeVisible();
+    await expect(page.getByText('Cẩm nang học tập chủ động')).toBeVisible();
+    await expect(page.locator('.sh-library-entry .sh-badge--warning')).toHaveCount(0);
 
     await page.goto('/portal/groups');
     await page.getByRole('button', { name: 'Tham gia nhóm' }).first().click();
@@ -71,11 +71,15 @@ test.describe('Phase 4 Learner Portal', () => {
     await expect(page).toHaveURL(/\/login\?next=/);
   });
 
-  test('shows only explicit sample content in the catalog', async ({ page }) => {
+  test('shows sourced course content and linked materials in the catalog', async ({ page }) => {
     await createLearner(page);
     await page.goto('/portal/courses');
-    await expect(page.getByText('Nội dung minh họa').first()).toBeVisible();
-    await expect(page.getByText('Khóa học đang mở')).toBeVisible();
-    await expect(page.getByText(/bài học trong dữ liệu mẫu/).first()).toBeVisible();
+    await expect(page.getByText('Nội dung minh họa').first()).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Khóa học đang mở' })).toBeVisible();
+    await expect(page.getByText(/bài học trong dữ liệu mẫu/).first()).toHaveCount(0);
+    await page.goto('/courses/hoc-tap-chu-dong');
+    await expect(page.getByRole('heading', { name: 'Học liệu và nguồn tham khảo' })).toBeVisible();
+    const studySource = page.locator('.sh-course-preview-materials li').filter({ hasText: 'Nghiên cứu: kỹ thuật học tập hiệu quả' });
+    await expect(studySource.getByRole('link', { name: 'Mở tài liệu' })).toHaveAttribute('href', 'https://pubmed.ncbi.nlm.nih.gov/26173288/');
   });
 });

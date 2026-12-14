@@ -126,11 +126,12 @@
 ## Phase 2 -- Assessment and recommendation foundation
 
 - [x] Added learner learning goals, current knowledge, experience, interests, weekly study time and challenges, with server-side validation and private account scoping.
-- [x] Added lecturer-owned multiple-choice question authoring, draft/publish controls, four distinct answer options, topic and difficulty fields. Each assessment is capped at 50 questions; no production questions are seeded.
+- [x] Added lecturer-owned multiple-choice question authoring, draft/publish controls, four distinct answer options, topic and difficulty fields. Each assessment is capped at 50 questions; only explicitly authored course questions are available.
+- [x] Seeded six transparently StudyHub-authored public courses with actual local HTML study guides, linked scholarly/university/open-textbook references, and 10 published course-specific assessment questions apiece. Four added courses cover time planning, Cornell notes, source evaluation, and exam preparation. These are sourced learning materials, not university-certified courses or externally authored handouts.
 - [x] Learner assessment only shows published questions; server grades submitted answers and stores owner-scoped result snapshots and explanations.
 - [x] Enrollment now requires a completed assessment for that published course; the backend enforces this even for direct POST requests.
 - [x] Added explicit consent before assessment/profile context is sent to the configured AI provider. Recommendations are filtered to currently published courses; malformed or unavailable AI responses produce a retry state without fabricated advice.
-- [ ] Existing local courses have no instructor-owned question bank. An authorized Lecturer must author and publish at least five real questions per course before its assessment is available.
+- [ ] Other courses still need their own real curriculum, materials and lecturer-authored questions. The six StudyHub-authored courses do not represent an externally accredited instructor offering.
 - [ ] Course comparison, multiple assessment types, detailed weakness analytics and a full assessment history page remain future work.
 
 ## Local HTTPS reverse proxy

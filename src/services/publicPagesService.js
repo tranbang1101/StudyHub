@@ -56,6 +56,14 @@ function getPublicCourse(db, slug) {
       FROM lessons l WHERE l.module_id = ? ORDER BY l.position
     `).all(module.id);
   }
+  course.previewMaterials = db.prepare(`
+    SELECT DISTINCT m.title, m.file_label, m.content_type, m.description, m.resource_url
+    FROM course_materials m
+    JOIN lessons l ON l.id = m.lesson_id
+    JOIN course_modules cm ON cm.id = l.module_id
+    WHERE m.course_id = ? AND l.is_preview = 1 AND m.resource_url IS NOT NULL
+    ORDER BY m.title COLLATE NOCASE
+  `).all(course.id);
   course.reviews = [];
   course.relatedCourses = db.prepare(`
     SELECT c.id, c.slug, c.title, c.description, c.is_demo,

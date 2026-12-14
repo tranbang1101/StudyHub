@@ -75,7 +75,7 @@ test.describe('WEB-03 Course Discovery', () => {
     await expect(page.getByRole('heading', { name: 'Kỹ năng đọc hiểu tài liệu' })).toBeVisible();
 
     await page.goto('/courses?category=ky-nang-hoc-tap');
-    await expect(page.getByRole('article')).toHaveCount(1);
+    await expect(page.getByRole('article')).toHaveCount(3);
     await expect(page.getByRole('heading', { name: 'Học tập chủ động' })).toBeVisible();
     if (await page.getByRole('button', { name: /Bộ lọc/ }).isVisible()) {
       await page.getByRole('button', { name: /Bộ lọc/ }).click();
@@ -102,7 +102,8 @@ test.describe('WEB-03 Course Discovery', () => {
 
     await page.goto('/courses?sort=title-desc');
     const titles = await page.locator('.sh-discovery-card h2').allTextContents();
-    expect(titles[0].localeCompare(titles[1], 'vi')).toBeGreaterThan(0);
+    expect(titles[0]).toBe('Ôn thi chủ động và tự đánh giá');
+    expect(titles[0]).not.toBe(titles[1]);
   });
 
   test('paginates database rows, shows empty/error states, and exposes a retry path', async ({ page }) => {

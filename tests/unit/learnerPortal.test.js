@@ -29,8 +29,8 @@ describe('Learner Portal data and progress', () => {
 
     const initial = portal.getDashboard(db, learnerId);
     expect(initial.summary.enrolled_courses).toBe(0);
-    expect(initial.availableCourses).toHaveLength(2);
-    expect(initial.availableCourses.every((course) => course.is_demo === 1)).toBe(true);
+    expect(initial.availableCourses).toHaveLength(6);
+    expect(initial.availableCourses.every((course) => course.is_demo === 0)).toBe(true);
 
     expect(portal.enrollCourse(db, learnerId, courseSlug)).toMatchObject({ requiresAssessment: true });
     const courseId = db.prepare('SELECT id FROM courses WHERE slug=?').get(courseSlug).id;
@@ -48,7 +48,7 @@ describe('Learner Portal data and progress', () => {
     const course = portal.getCourse(db, courseSlug, learnerId);
     expect(course.is_enrolled).toBe(1);
     expect(course.modules.length).toBeGreaterThan(0);
-    expect(course.materials.every((material) => material.is_demo === 1)).toBe(true);
+    expect(course.materials.every((material) => material.is_demo === 0 && material.resource_url)).toBe(true);
 
     const lessonId = course.modules[0].lessons[0].id;
     expect(portal.getLesson(db, courseSlug, lessonId, otherLearnerId)).toBeNull();

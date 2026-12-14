@@ -75,6 +75,19 @@ test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
     expect(draft.status()).toBe(404);
   });
 
+  test('opens real course material and shows course-specific sources before enrollment', async ({ page }) => {
+    await page.goto('/courses/ghi-chu-hieu-qua-he-thong-cornell');
+    await expect(page.locator('h1')).toHaveText('Ghi chú hiệu quả bằng hệ thống Cornell');
+    await expect(page.getByRole('heading', { name: 'Học liệu và nguồn tham khảo' })).toBeVisible();
+    const guide = page.locator('.sh-course-preview-materials li').filter({ hasText: 'Cẩm nang ghi chú Cornell' });
+    await expect(guide.getByRole('link', { name: 'Mở tài liệu' })).toHaveAttribute('href', '/materials/studyhub-cornell-notes.html');
+    const handout = await page.request.get('/materials/studyhub-cornell-notes.html');
+    expect(handout.status()).toBe(200);
+    expect(await handout.text()).toContain('Ghi chú hiệu quả bằng hệ thống Cornell');
+    const source = page.locator('.sh-course-preview-materials li').filter({ hasText: 'The Cornell Note-taking System' });
+    await expect(source.getByRole('link', { name: 'Mở tài liệu' })).toHaveAttribute('href', 'https://lsc.cornell.edu/notes.html');
+  });
+
   test('searches the lecturer directory and links only to public profiles', async ({ page }) => {
     await page.goto('/lecturers');
     await expect(page.getByRole('heading', { name: 'Khám phá giảng viên' })).toBeVisible();
@@ -94,7 +107,7 @@ test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
   });
 
   test('keeps course, directory and profile layouts within desktop, tablet and mobile widths', async ({ page }) => {
-    for (const target of [`/courses/${fixture.courseSlug}`, '/lecturers', `/lecturers/profile-${fixture.suffix}`]) {
+    for (const target of [`/courses/${fixture.courseSlug}`, '/courses/on-thi-chu-dong-tu-danh-gia', '/lecturers', `/lecturers/profile-${fixture.suffix}`]) {
       await page.goto(target);
       await expect(page.locator('main')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

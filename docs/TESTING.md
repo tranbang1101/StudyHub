@@ -155,9 +155,17 @@ npm run test:all
 - `npm.cmd test`: Vitest **61/61 passed** across 17 files. Coverage includes question visibility/ownership, profile validation, server-side grading, private attempt access, AI-consent enforcement, published-only recommendations, and the enrollment gate.
 - `npm.cmd run test:all`: Playwright **102 passed, 3 skipped** across Desktop, Tablet and Mobile. Skips remain the unconfigured-AI workspace states; E2E uses an isolated local mock provider.
 - E2E walks through goal entry, test-only question fixtures, required AI data-sharing consent, consultation, results review and explicit enrollment. Lecturer E2E creates an owned question through the Portal.
-- Assessment fixture questions are inserted only into the ignored E2E database; production seed files do not add assessment questions.
+- Generic assessment fixtures are inserted only into the ignored E2E database. Normal seeds add questions only for six explicitly authored, source-backed study courses; they do not fill other courses with generic questions.
 - Live-provider consultation is not part of automated tests. Invalid or unavailable provider responses leave a retry state without fabricated advice.
 - After final profile/consent validation, targeted Learner + Lecturer Portal E2E: **15/15 passed** across Desktop, Tablet and Mobile.
+
+## Study course content
+
+- Seed `003_real_study_course_content` converts the two existing learner-course examples, while seed `004_four_sourced_courses` adds four more. All six are clearly attributed StudyHub-authored courses with local HTML guides, real external references, and 10 published course-specific MCQs per course.
+- `realCourseContent.test.js` checks clean-database seeding, question/options integrity, non-predictable answer positions and the presence of the local study-guide files and source links.
+- `publicPages.test.js` checks that public resource links are returned only when attached to explicitly previewable lessons. Learner Portal E2E checks the guide is available and can be saved to the personal library.
+- A course is not described as university-certified; the linked sources support the material but do not imply endorsement.
+- Verified 2026-12-14: `npm.cmd test` passed Vitest **64/64**; `npm.cmd run test:e2e` passed Playwright **105**, with **3 skipped**. The skips are the existing AI-unconfigured cases; Playwright used the isolated mock AI provider and isolated E2E database.
 
 ## Local HTTPS security checks
 

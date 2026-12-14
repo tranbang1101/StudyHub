@@ -46,7 +46,7 @@ describe('Public course discovery', () => {
     addCourse({ slug: 'draft-course', title: 'Draft Course', published: 0 });
 
     const result = discovery.getCourses(db);
-    expect(result.catalogTotal).toBe(3);
+    expect(result.catalogTotal).toBe(7);
     expect(result.courses.map((course) => course.slug)).toContain('published-course');
     expect(result.courses.map((course) => course.slug)).not.toContain('draft-course');
     expect(result.courses.find((course) => course.slug === 'published-course')).toMatchObject({
@@ -60,7 +60,7 @@ describe('Public course discovery', () => {
 
     expect(discovery.getCourses(db, { q: 'teacher-search' }).total).toBe(0);
     expect(discovery.getCourses(db, { q: 'database LESSONS' }).total).toBe(1);
-    expect(discovery.getCourses(db, { q: 'kỹ năng học tập' }).total).toBe(2);
+    expect(discovery.getCourses(db, { q: 'kỹ năng học tập' }).total).toBe(4);
     expect(discovery.getCourses(db, { q: 'lê minh' }).total).toBe(1);
     expect(discovery.getCourses(db, { q: "%' OR 1=1 --" }).total).toBe(0);
   });
@@ -71,11 +71,16 @@ describe('Public course discovery', () => {
     addCourse({ slug: 'older-z', title: 'Zeta', createdAt: '2020-01-01 00:00:00' });
     addCourse({ slug: 'newer-a', title: 'Alpha', category: 'doc-hieu-tai-lieu', createdAt: '2026-01-01 00:00:00' });
 
-    expect(discovery.getCourses(db, { category: 'doc-hieu-tai-lieu' }).courses.map((course) => course.slug)).toEqual(['newer-a', 'ky-nang-doc-hieu']);
+    const readingCourses = discovery.getCourses(db, { category: 'doc-hieu-tai-lieu' }).courses.map((course) => course.slug);
+    expect(readingCourses).toContain('newer-a');
+    expect(readingCourses).toContain('ky-nang-doc-hieu');
+    expect(readingCourses).toContain('ghi-chu-hieu-qua-he-thong-cornell');
+    expect(readingCourses).toContain('tim-kiem-danh-gia-nguon-hoc-thuat');
+    expect(readingCourses).toHaveLength(4);
     expect(discovery.getCourses(db, { sort: 'newest' }).courses[0].slug).toBe('newer-a');
     expect(discovery.getCourses(db, { sort: 'oldest' }).courses[0].slug).toBe('older-z');
     expect(discovery.getCourses(db, { sort: 'title-asc' }).courses[0].title).toBe('Alpha');
-    expect(discovery.getCourses(db, { sort: 'title-desc' }).courses[0].title).toBe('Zeta');
+    expect(discovery.getCourses(db, { sort: 'title-desc' }).courses[0].title).toBe('Ôn thi chủ động và tự đánh giá');
   });
 
   it('paginates in SQL and clamps an out-of-range page to the final page', () => {

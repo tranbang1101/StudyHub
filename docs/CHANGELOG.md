@@ -1,5 +1,12 @@
 # Nhật ký thay đổi (CHANGELOG)
 
+## StudyHub sourced course content
+- Replaced the two learner-course demo records with StudyHub-authored Vietnamese lessons and local HTML guides, citing research, Cornell Learning Strategies Center and OpenStax.
+- Added 10 published multiple-choice questions per course, each with distinct options, varied correct-answer positions, topic, difficulty and explanation.
+- Public Course Detail now links only materials attached to explicitly previewable lessons; no private/locked lesson resources are included.
+- No schema migration was needed; seed `003_real_study_course_content` preserves existing course, lesson and material identities and enrollment references.
+- Added four complementary public courses on time planning, Cornell notes, academic source evaluation, and exam preparation. Each course has six lessons, three linked materials, and 10 course-specific assessment questions.
+
 ## [0.9.0] - 2026-12-10 (Giai đoạn 8 — Hardening & Regression)
 - Thay Express MemoryStore bằng SQLite session store; session hết hạn được bỏ qua và dọn định kỳ.
 - Bắt buộc `SESSION_SECRET` ít nhất 32 ký tự trong production; giới hạn request body và thêm các security header cơ bản.

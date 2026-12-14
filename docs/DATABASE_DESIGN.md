@@ -40,7 +40,7 @@ erDiagram
 
 - `courses.lecturer_id` references `users.id` with `ON DELETE SET NULL`; a lecturer can manage only courses assigned to that account. Existing demo courses stay unowned.
 - `lessons.video_url` stores an optional http/https lesson video URL.
-- `course_materials.resource_url` stores an optional http/https resource URL; `file_label` is descriptive metadata and does not imply an uploaded file.
+- `course_materials.resource_url` stores an optional HTTPS external source or a same-origin static path such as `/materials/...`; `file_label` is descriptive metadata and does not imply an uploaded file.
 - Learner rosters derive from `course_enrollments`; completed lesson counts derive from `lesson_progress` joined through course modules.
 
 
@@ -96,6 +96,6 @@ erDiagram
 - `learner_learning_profiles` stores learner-entered goals and study context keyed to the existing account; rows cascade with account deletion and are never returned from public routes.
 - `course_assessment_questions` associates authored questions with a course, including JSON answer options, server-only correct option, explanation, topic, difficulty and publish state. Lecturer writes require course ownership.
 - `course_assessment_attempts` stores a per-user/per-course submitted answer snapshot, score, consultation state/text, validated published-course recommendation IDs and submission timestamp. Migration 013 adds `ai_consented_at` without rewriting prior rows.
-- Question rows are not seeded in production. The free assessment requires at least five published questions and includes questions only for a published course.
+- Assessment questions are not seeded as generic filler. Seeds `003_real_study_course_content` and `004_four_sourced_courses` add only authored, course-specific questions for six sourced StudyHub study courses; all other courses require an authorized Lecturer to publish at least five questions. The free assessment only includes published questions for its selected published course.
 - Enrollment is checked in the learner service and requires a completed attempt while a valid question set remains published; existing enrolled learners retain access.
 - AI context includes learner-entered study fields, answer outcomes and the current published course catalog. Stored recommendations resolve only to currently published courses. Provider errors do not create substitute advice.

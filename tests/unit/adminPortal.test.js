@@ -38,7 +38,7 @@ describe('Admin Portal access changes and audit trail', () => {
 
     expect(portal.listUsers(db).find((user) => user.id === learnerId).role_code).toBe('lecturer');
     expect(portal.listCourses(db).find((course) => course.id === courseId).is_published).toBe(1);
-    expect(portal.getDashboard(db).summary).toMatchObject({ users: 3, publishedCourses: 3, auditEvents: 3 });
+    expect(portal.getDashboard(db).summary).toMatchObject({ users: 3, publishedCourses: 7, auditEvents: 3 });
     expect(portal.listAuditLogs(db).map((event) => event.action_key)).toEqual([
       'setting.updated', 'course.publication.updated', 'user.access.updated'
     ]);
