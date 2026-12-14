@@ -31,6 +31,7 @@ function cleanup() {
   withDb((db) => {
     const ids = [...createdIds];
     const placeholders = ids.map(() => '?').join(',');
+    db.prepare(`DELETE FROM lecturer_invitations WHERE invited_by IN (${placeholders}) OR accepted_user_id IN (${placeholders})`).run(...ids, ...ids);
     db.prepare(`DELETE FROM lecturer_upgrade_requests WHERE user_id IN (${placeholders})`).run(...ids);
     db.prepare(`DELETE FROM users WHERE id IN (${placeholders})`).run(...ids);
   });
@@ -74,6 +75,67 @@ test.describe('Admin lecturer upgrade approvals', () => {
     withDb((db) => {
       expect(db.prepare('SELECT r.code FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?').get(learner.id).code).toBe('lecturer');
     });
+  });
+
+  test('stores the submitted application snapshot and shows it to the reviewer', async ({ page }) => {
+    const learner = makeAccount('learner', 'Application Candidate');
+    const admin = makeAccount('admin', 'Application Reviewer');
+    await login(page, learner.email);
+    await page.goto('/lecturers#become-lecturer');
+    const applicationForm = page.locator('.sh-lecturer-application-form');
+    await applicationForm.locator('[name="expertise"]').fill('Frontend engineering');
+    await applicationForm.locator('[name="shortBio"]').fill('I teach practical web development.');
+    await applicationForm.locator('[name="educationLevel"]').fill('Bachelor in computer science');
+    await applicationForm.locator('[name="experienceSummary"]').fill('Six years building and teaching web applications.');
+    await applicationForm.locator('[name="portfolioUrl"]').fill('https://example.test/portfolio');
+    await applicationForm.locator('[name="cvUrl"]').fill('https://example.test/cv.pdf');
+    await applicationForm.locator('[name="certificatesUrl"]').fill('https://example.test/certificates');
+    await applicationForm.locator('[name="proposedCourse"]').fill('A project-based course on accessible web interfaces.');
+    await page.getByRole('button', { name: 'Gửi hồ sơ giảng viên' }).click();
+    await expect(page).toHaveURL(/upgradeRequested=1/);
+    let requestId;
+    withDb((db) => {
+      const saved = db.prepare('SELECT id,expertise,short_bio,education_level,experience_summary,portfolio_url,cv_url,certificates_url,proposed_course FROM lecturer_upgrade_requests WHERE user_id=?').get(learner.id);
+      expect(saved).toMatchObject({ expertise: 'Frontend engineering', short_bio: 'I teach practical web development.', education_level: 'Bachelor in computer science', experience_summary: 'Six years building and teaching web applications.', portfolio_url: 'https://example.test/portfolio', cv_url: 'https://example.test/cv.pdf', certificates_url: 'https://example.test/certificates', proposed_course: 'A project-based course on accessible web interfaces.' });
+      requestId = saved.id;
+    });
+    const adminContext = await page.context().browser().newContext();
+    const adminPage = await adminContext.newPage();
+    await login(adminPage, admin.email);
+    await adminPage.goto(`/admin/lecturer-requests/${requestId}`);
+    await expect(adminPage.getByText('Hồ sơ đã gửi (bản chụp)')).toBeVisible();
+    await expect(adminPage.getByText('Frontend engineering')).toBeVisible();
+    await expect(adminPage.getByText('A project-based course on accessible web interfaces.')).toBeVisible();
+    await adminContext.close();
+  });
+
+  test('lets Admin create a one-time invite link and the invited person set a Lecturer password', async ({ page }) => {
+    const admin = makeAccount('admin', 'Direct Invite Admin');
+    const inviteEmail = `trusted-${Date.now()}@example.test`;
+    await login(page, admin.email);
+    await page.goto('/admin/users');
+    const inviteForm = page.locator('form[action="/admin/users/lecturer-invitations"]');
+    await inviteForm.locator('[name="fullName"]').fill('Trusted Guest Lecturer');
+    await inviteForm.locator('[name="email"]').fill(inviteEmail);
+    await inviteForm.getByRole('button', { name: 'Create invitation' }).click();
+    await expect(page.getByRole('heading', { name: 'Invitation link created' })).toBeVisible();
+    const inviteUrl = await page.locator('#lecturer-invite-url').inputValue();
+    const invitedContext = await page.context().browser().newContext();
+    const invitedPage = await invitedContext.newPage();
+    await invitedPage.goto(inviteUrl);
+    await expect(invitedPage.getByRole('heading', { name: 'Tạo tài khoản giảng viên' })).toBeVisible();
+    await invitedPage.locator('#invite-password').fill('trusted-lecturer-password');
+    await invitedPage.locator('#invite-confirm-password').fill('trusted-lecturer-password');
+    await invitedPage.getByRole('button', { name: 'Chấp nhận lời mời' }).click();
+    await expect(invitedPage).toHaveURL(/\/lecturer$/);
+    await expect(invitedPage.getByRole('heading', { name: 'Welcome, Trusted Guest Lecturer' })).toBeVisible();
+    withDb((db) => {
+      const account = db.prepare('SELECT u.id,r.code AS role_code,i.accepted_at FROM users u JOIN roles r ON r.id=u.role_id JOIN lecturer_invitations i ON i.accepted_user_id=u.id WHERE u.email=?').get(inviteEmail);
+      expect(account.role_code).toBe('lecturer');
+      expect(account.accepted_at).not.toBeNull();
+      createdIds.push(account.id);
+    });
+    await invitedContext.close();
   });
 
   test('requires a rejection reason and keeps the user a Learner', async ({ page }) => {

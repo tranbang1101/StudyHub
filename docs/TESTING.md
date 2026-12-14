@@ -1,4 +1,4 @@
-﻿# Tài liệu Kiểm thử (TESTING)
+# Tài liệu Kiểm thử (TESTING)
 
 ## 1. Công cụ kiểm thử
 
@@ -173,3 +173,9 @@ npm run test:all
 - Added an Express session-cookie integration check for `Secure`, `HttpOnly`, and `SameSite=Lax` when the request is marked HTTPS by the configured loopback proxy; plain HTTP must not receive the Secure cookie.
 - `npm.cmd run test:all`: Vitest **63/63 passed**; Playwright **102 passed, 3 skipped**. The skips are the existing AI-unconfigured states; E2E runs against its isolated mock provider.
 - Windows service, trusted CA, live Website/Portal TLS, login/logout and LAN port-isolation checks remain pending an elevated machine setup and browser run.
+
+## Lecturer upgrade application and access governance
+
+- Vitest covers application snapshot persistence, HTTPS link validation, the seven-day rejection cooldown, direct admin role grants, session revocation, notifications, and single-use invitation provisioning.
+- Targeted Playwright verification covers account-access updates, application submission and reviewer display, invite link acceptance, rejection, and access control. Admin-created invitation links are single use and expire after seven days; outbound email delivery remains unconfigured.
+- Verified 2026-12-14: `npm.cmd test` passed Vitest 66/66. Targeted Playwright run passed 7/7 Desktop Chromium tests. `npm.cmd run db:init` applied migration 015 to the local development database without running seeds.

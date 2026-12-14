@@ -141,3 +141,11 @@
 - [x] Added Windows service controls, HTTPS health checks and the Vietnamese installation guide in `docs/HTTPS_LOCAL_WINDOWS_VI.md`.
 - [x] `npm.cmd run test:all`: Vitest **63/63 passed**; Playwright **102 passed, 3 skipped** (the existing unconfigured-AI cases).
 - [ ] Machine-level installation and live browser certificate/authentication checks require an elevated Windows session. They are not complete until run and verified.
+
+## Lecturer access governance
+
+- Lecturer upgrade requests now keep a submission-time snapshot of expertise, short bio, education, experience, portfolio/CV/certificate links, and a proposed course description for admin review.
+- Rejected applications have a seven-day resubmission cooldown. Reference links must use HTTPS; existing requests remain readable with empty snapshot fields.
+- Admin access changes require a reason, append an audit record, notify the affected user, and revoke all active session families so old role permissions do not remain active.
+- Lecturer Portal now has a notifications page; suspended/inactive users see an explicit explanation after entering the correct password.
+- Admin can directly grant Lecturer to an existing account through User Access. Admin can also create a seven-day, single-use invitation link for an unregistered person; StudyHub does not send email, so Admin shares the link manually.

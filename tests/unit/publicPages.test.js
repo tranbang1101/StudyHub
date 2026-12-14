@@ -87,9 +87,21 @@ describe('WEB-04–06 public pages', () => {
   it('records one pending lecturer upgrade request while keeping the account a learner', () => {
     init();
     const learner = addUser('Pending Learner', 'learner');
-    expect(pages.submitLecturerUpgradeRequest(db, learner)).toBe(true);
-    expect(pages.submitLecturerUpgradeRequest(db, learner)).toBe(true);
+    const application = { expertise: 'Web development', shortBio: 'Experienced instructor', educationLevel: 'Bachelor degree', experienceSummary: 'Five years teaching', portfolioUrl: 'https://example.test/portfolio', cvUrl: '', certificatesUrl: '', proposedCourse: 'A practical JavaScript course' };
+    expect(pages.submitLecturerUpgradeRequest(db, learner, application)).toEqual({ ok: true });
+    expect(pages.submitLecturerUpgradeRequest(db, learner, application)).toEqual({ ok: false, reason: 'pending' });
     expect(db.prepare('SELECT COUNT(*) count FROM lecturer_upgrade_requests WHERE user_id=?').get(learner).count).toBe(1);
+    expect(db.prepare('SELECT expertise,short_bio,education_level,experience_summary,portfolio_url,proposed_course FROM lecturer_upgrade_requests WHERE user_id=?').get(learner)).toMatchObject({ expertise: application.expertise, short_bio: application.shortBio, education_level: application.educationLevel, experience_summary: application.experienceSummary, portfolio_url: application.portfolioUrl, proposed_course: application.proposedCourse });
     expect(db.prepare(`SELECT r.code FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?`).get(learner).code).toBe('learner');
+  });
+
+  it('enforces the seven-day resubmission cooldown and validates reference URLs', () => {
+    init();
+    const learner = addUser('Cooldown Learner', 'learner');
+    const application = { expertise: 'Web development', shortBio: 'Experienced instructor', educationLevel: 'Bachelor degree', experienceSummary: 'Five years teaching', proposedCourse: 'A practical JavaScript course' };
+    expect(pages.submitLecturerUpgradeRequest(db, learner, { ...application, cvUrl: 'javascript:alert(1)' })).toMatchObject({ ok: false, reason: 'invalid_application' });
+    const requestId = Number(db.prepare("INSERT INTO lecturer_upgrade_requests(user_id,status,reviewed_at) VALUES(?,'rejected',datetime('now','-1 day'))").run(learner).lastInsertRowid);
+    expect(requestId).toBeGreaterThan(0);
+    expect(pages.submitLecturerUpgradeRequest(db, learner, application)).toMatchObject({ ok: false, reason: 'cooldown' });
   });
 });

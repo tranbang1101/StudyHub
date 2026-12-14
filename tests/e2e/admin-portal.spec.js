@@ -59,6 +59,7 @@ test.describe('Phase 6 Admin Portal', () => {
     await page.goto('/admin/users');
     const learnerRow = page.locator('tr').filter({ hasText: learner.email });
     await learnerRow.locator('select[name="roleCode"]').selectOption('lecturer');
+    await learnerRow.locator('input[name="reason"]').fill('Trusted instructor invited by admin.');
     await learnerRow.getByRole('button', { name: 'Save' }).click();
     await expect(page).toHaveURL(/\/admin\/users\?saved=1$/);
     await expect(page.locator('tr').filter({ hasText: learner.email })).toContainText('Lecturer');

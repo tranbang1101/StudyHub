@@ -1,4 +1,68 @@
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+
 const VALID_STATUSES = new Set(['active', 'inactive', 'suspended']);
+const INVITATION_TTL_DAYS = 7;
+
+function normalizeInvitationEmail(email) {
+  return typeof email === 'string' ? email.trim().toLowerCase() : '';
+}
+
+function createLecturerInvitation(db, actorId, input = {}) {
+  const email = normalizeInvitationEmail(input.email);
+  const fullName = typeof input.fullName === 'string' ? input.fullName.trim().replace(/\s+/g, ' ') : '';
+  if (fullName.length < 2 || fullName.length > 100 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, reason: 'invalid_invitation' };
+  const token = crypto.randomBytes(32).toString('base64url');
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const created = db.transaction(() => {
+    if (db.prepare('SELECT 1 FROM users WHERE email=? COLLATE NOCASE').get(email)) return { ok: false, reason: 'email_exists' };
+    const existingInvite = db.prepare(`SELECT id FROM lecturer_invitations WHERE email=? AND accepted_at IS NULL AND datetime(expires_at)>datetime('now')`).get(email);
+    if (existingInvite) return { ok: false, reason: 'invitation_exists' };
+    const result = db.prepare(`INSERT INTO lecturer_invitations(email,full_name,token_hash,invited_by,expires_at)
+      VALUES(?,?,?,?,datetime('now','+${INVITATION_TTL_DAYS} days'))`).run(email, fullName, tokenHash, actorId);
+    writeAudit(db, actorId, 'lecturer.invitation.created', 'lecturer_invitation', result.lastInsertRowid,
+      `Created a Lecturer invitation for ${email}.`, { email, expiresInDays: INVITATION_TTL_DAYS });
+    return { id: Number(result.lastInsertRowid) };
+  }).immediate();
+  return created.ok === false ? created : { ok: true, id: created.id, token, email, fullName, expiresInDays: INVITATION_TTL_DAYS };
+}
+
+function getLecturerInvitation(db, token) {
+  if (typeof token !== 'string' || token.length < 40 || token.length > 100) return null;
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  return db.prepare(`SELECT id,email,full_name,expires_at FROM lecturer_invitations
+    WHERE token_hash=? AND accepted_at IS NULL AND datetime(expires_at)>datetime('now')`).get(tokenHash) || null;
+}
+
+function acceptLecturerInvitation(db, token, password) {
+  if (typeof password !== 'string' || password.length < 12 || password.length > 72 || Buffer.byteLength(password, 'utf8') > 72) return { ok: false, reason: 'invalid_password' };
+  if (typeof token !== 'string' || token.length < 40 || token.length > 100) return { ok: false, reason: 'invalid_invitation' };
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+  const passwordHash = bcrypt.hashSync(password, 12);
+  try {
+    return db.transaction(() => {
+      const invitation = db.prepare(`SELECT id,email,full_name,invited_by FROM lecturer_invitations
+        WHERE token_hash=? AND accepted_at IS NULL AND datetime(expires_at)>datetime('now')`).get(tokenHash);
+      if (!invitation) return { ok: false, reason: 'invalid_invitation' };
+      if (db.prepare('SELECT 1 FROM users WHERE email=? COLLATE NOCASE').get(invitation.email)) return { ok: false, reason: 'email_exists' };
+      const lecturer = db.prepare("SELECT id FROM roles WHERE code='lecturer'").get();
+      const freeTier = db.prepare("SELECT id FROM subscription_tiers WHERE code='free' AND is_active=1").get();
+      if (!lecturer || !freeTier) throw new Error('Lecturer role or Free tier is not configured.');
+      const userId = Number(db.prepare(`INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id)
+        VALUES(?,?,?,?,?)`).run(invitation.email, passwordHash, invitation.full_name, lecturer.id, freeTier.id).lastInsertRowid);
+      db.prepare('INSERT INTO user_profiles(user_id) VALUES(?)').run(userId);
+      const accepted = db.prepare(`UPDATE lecturer_invitations SET accepted_at=CURRENT_TIMESTAMP,accepted_user_id=?
+        WHERE id=? AND accepted_at IS NULL AND datetime(expires_at)>datetime('now')`).run(userId, invitation.id);
+      if (accepted.changes !== 1) return { ok: false, reason: 'invalid_invitation' };
+      writeAudit(db, userId, 'lecturer.invitation.accepted', 'lecturer_invitation', invitation.id,
+        `Accepted Lecturer invitation for ${invitation.email}.`, { invitedBy: invitation.invited_by });
+      return { ok: true, userId, email: invitation.email };
+    }).immediate();
+  } catch (error) {
+    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') return { ok: false, reason: 'email_exists' };
+    throw error;
+  }
+}
 
 function writeAudit(db, actorId, actionKey, targetType, targetId, summary, details = {}) {
   db.prepare(`
@@ -97,7 +161,9 @@ function listLecturerUpgradeRequests(db, rawQuery = {}) {
 function getLecturerUpgradeRequest(db, requestId) {
   return db.prepare(`
     SELECT request.id, request.status, request.submitted_at, request.reviewed_by, request.reviewed_at,
-      request.rejection_reason, user.id AS user_id, user.full_name, user.email,
+      request.rejection_reason, request.expertise, request.short_bio, request.education_level,
+      request.experience_summary, request.portfolio_url, request.cv_url, request.certificates_url, request.proposed_course,
+      user.id AS user_id, user.full_name, user.email,
       user.status AS user_status, role.code AS role_code,
       CASE WHEN avatar.avatar_url LIKE 'https://%' OR avatar.avatar_url LIKE '/uploads/%' THEN avatar.avatar_url ELSE NULL END AS avatar_url
     FROM lecturer_upgrade_requests request
@@ -115,7 +181,7 @@ function requestNotification(db, userId, status, rejectionReason = '') {
     'lecturer_upgrade',
     approved ? 'Yêu cầu giảng viên đã được duyệt' : 'Yêu cầu giảng viên đã bị từ chối',
     approved ? 'Tài khoản của bạn đã được chuyển sang vai trò giảng viên.' : `Yêu cầu giảng viên đã bị từ chối. Lý do: ${rejectionReason}`,
-    approved ? '/lecturer' : '/portal/notifications'
+    approved ? '/lecturer/notifications' : '/portal/notifications'
   );
 }
 
@@ -180,11 +246,10 @@ function listUsers(db) {
   `).all();
 }
 
-function updateUserAccess(db, actorId, targetId, roleCode, status) {
+function updateUserAccess(db, actorId, targetId, roleCode, status, rawReason = '') {
   if (!Number.isSafeInteger(targetId) || targetId < 1) return { ok: false, reason: 'not_found' };
   if (actorId === targetId) return { ok: false, reason: 'self_change' };
   if (!VALID_STATUSES.has(status)) return { ok: false, reason: 'invalid_status' };
-
   return db.transaction(() => {
     const role = db.prepare('SELECT id, code FROM roles WHERE code = ?').get(roleCode);
     const target = db.prepare(`
@@ -192,6 +257,8 @@ function updateUserAccess(db, actorId, targetId, roleCode, status) {
       FROM users u JOIN roles r ON r.id = u.role_id WHERE u.id = ?
     `).get(targetId);
     if (!role || !target) return { ok: false, reason: 'not_found' };
+    const reason = typeof rawReason === 'string' ? rawReason.trim() : '';
+    if (reason.length < 5 || reason.length > 1000) return { ok: false, reason: 'reason_required' };
     if (target.role_code === 'admin' && target.status === 'active' && (roleCode !== 'admin' || status !== 'active')) {
       const otherAdmins = db.prepare(`
         SELECT COUNT(*) AS count FROM users u JOIN roles r ON r.id = u.role_id
@@ -205,8 +272,19 @@ function updateUserAccess(db, actorId, targetId, roleCode, status) {
       .run(role.id, status, targetId);
     writeAudit(db, actorId, 'user.access.updated', 'user', targetId, `Updated access for ${target.full_name}.`, {
       from: { role: target.role_code, status: target.status },
-      to: { role: roleCode, status }
+      to: { role: roleCode, status }, reason
     });
+    db.prepare(`UPDATE auth_session_families SET revoked_at=CURRENT_TIMESTAMP WHERE user_id=? AND revoked_at IS NULL`).run(targetId);
+    const roleChanged = target.role_code !== roleCode;
+    const statusChanged = target.status !== status;
+    const title = status === 'suspended' ? 'Tài khoản StudyHub đã bị tạm khóa'
+      : status === 'inactive' ? 'Tài khoản StudyHub đã bị vô hiệu hóa'
+        : roleChanged && roleCode === 'learner' ? 'Quyền giảng viên đã được gỡ'
+          : roleChanged && roleCode === 'lecturer' ? 'Bạn đã được cấp quyền giảng viên'
+            : 'Quyền tài khoản StudyHub đã được cập nhật';
+    const message = `${roleChanged ? `Vai trò: ${target.role_code} → ${roleCode}. ` : ''}${statusChanged ? `Trạng thái: ${target.status} → ${status}. ` : ''}Lý do: ${reason}`;
+    db.prepare(`INSERT INTO notifications(user_id,type,title,message,target_url) VALUES(?,?,?,?,?)`)
+      .run(targetId, 'user_access', title, message, roleCode === 'lecturer' ? '/lecturer/notifications' : '/portal/notifications');
     return { ok: true, changed: true };
   })();
 }
@@ -266,6 +344,9 @@ module.exports = {
   getDashboard,
   listUsers,
   updateUserAccess,
+  createLecturerInvitation,
+  getLecturerInvitation,
+  acceptLecturerInvitation,
   listCourses,
   setCoursePublished,
   listSettings,

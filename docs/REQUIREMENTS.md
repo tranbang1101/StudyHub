@@ -47,3 +47,6 @@
 
 - WEB-05 allows active Learners to submit a pending Lecturer upgrade request; it does not grant the role automatically.
 - The Admin Portal can search, filter and paginate these requests. Admin-only approval promotes an active Learner; rejection requires a reason and retains the Learner role. Both decisions record the reviewer/time and use the existing audit and notification tables.
+- Each application stores a snapshot of expertise, short bio, education, experience, portfolio/CV/certificate links and planned course description; resubmission after rejection is available after seven days.
+- Admin access changes require a reason, are audit logged, notify the affected account and revoke existing session families. Suspension is explained during valid-password login.
+- Admins can issue a single-use Lecturer invitation link, valid seven days, for an unregistered email. The recipient sets their own password; email delivery is manual and outside the app.

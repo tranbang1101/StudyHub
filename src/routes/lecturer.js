@@ -6,6 +6,8 @@ const router = express.Router();
 router.use(requireRole('lecturer'));
 
 router.get('/', controller.renderDashboard);
+router.get('/notifications', controller.renderNotifications);
+router.post('/notifications/:notificationId/read', verifyCsrfToken, controller.markNotificationRead);
 router.get('/courses', controller.renderDashboard);
 router.get('/courses/new', controller.renderNewCourse);
 router.post('/courses', verifyCsrfToken, controller.createCourse);

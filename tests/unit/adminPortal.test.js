@@ -1,6 +1,7 @@
 ﻿import { afterEach, describe, expect, it } from 'vitest';
 import { initializeDatabase } from '../../src/database/migrator';
 import * as portal from '../../src/services/adminPortalService';
+import * as sessions from '../../src/services/authSessionService';
 
 describe('Admin Portal access changes and audit trail', () => {
   let db;
@@ -24,12 +25,14 @@ describe('Admin Portal access changes and audit trail', () => {
     const adminId = makeUser('admin', 'admin@test.local', 'Admin One');
     const learnerId = makeUser('learner', 'learner@test.local', 'Learner One');
     const lecturerId = makeUser('lecturer', 'lecturer@test.local', 'Lecturer One');
+    const familyId = sessions.createSessionFamily(db, learnerId);
     const courseId = Number(db.prepare(`
       INSERT INTO courses (slug, title, description, lecturer_id, is_demo, is_published)
       VALUES ('admin-managed-course', 'Admin managed course', 'Description', ?, 0, 0)
     `).run(lecturerId).lastInsertRowid);
 
-    expect(portal.updateUserAccess(db, adminId, learnerId, 'lecturer', 'active')).toEqual({ ok: true, changed: true });
+    expect(portal.updateUserAccess(db, adminId, learnerId, 'lecturer', 'active', 'Trusted instructor invited by admin.')).toEqual({ ok: true, changed: true });
+    expect(db.prepare('SELECT revoked_at FROM auth_session_families WHERE id=?').get(familyId).revoked_at).not.toBeNull();
     expect(portal.updateUserAccess(db, adminId, adminId, 'learner', 'active')).toEqual({ ok: false, reason: 'self_change' });
     expect(portal.updateUserAccess(db, adminId, learnerId, 'root', 'active')).toEqual({ ok: false, reason: 'not_found' });
     expect(portal.setCoursePublished(db, adminId, courseId, true)).toBe(true);
@@ -37,11 +40,27 @@ describe('Admin Portal access changes and audit trail', () => {
     expect(portal.updateSetting(db, adminId, 'ai_monthly_quota', '1000')).toBe(false);
 
     expect(portal.listUsers(db).find((user) => user.id === learnerId).role_code).toBe('lecturer');
+    expect(db.prepare('SELECT title,message,target_url FROM notifications WHERE user_id=?').get(learnerId)).toMatchObject({ title: 'Bạn đã được cấp quyền giảng viên', target_url: '/lecturer/notifications' });
     expect(portal.listCourses(db).find((course) => course.id === courseId).is_published).toBe(1);
     expect(portal.getDashboard(db).summary).toMatchObject({ users: 3, publishedCourses: 7, auditEvents: 3 });
     expect(portal.listAuditLogs(db).map((event) => event.action_key)).toEqual([
       'setting.updated', 'course.publication.updated', 'user.access.updated'
     ]);
+  });
+
+  it('creates audited single-use Lecturer invitation links and provisions the invited Lecturer', () => {
+    db = initializeDatabase(':memory:').db;
+    const adminId = makeUser('admin', 'inviter@test.local', 'Inviting Admin');
+    const invite = portal.createLecturerInvitation(db, adminId, { fullName: 'Trusted Lecturer', email: 'trusted@example.test' });
+    expect(invite).toMatchObject({ ok: true, email: 'trusted@example.test', fullName: 'Trusted Lecturer', expiresInDays: 7 });
+    expect(portal.getLecturerInvitation(db, invite.token)).toMatchObject({ email: invite.email, full_name: invite.fullName });
+    expect(portal.createLecturerInvitation(db, adminId, { fullName: 'Duplicate', email: invite.email })).toEqual({ ok: false, reason: 'invitation_exists' });
+    const accepted = portal.acceptLecturerInvitation(db, invite.token, 'secure-invitation-password');
+    expect(accepted.ok).toBe(true);
+    expect(db.prepare('SELECT r.code FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?').get(accepted.userId).code).toBe('lecturer');
+    expect(portal.getLecturerInvitation(db, invite.token)).toBeNull();
+    expect(portal.acceptLecturerInvitation(db, invite.token, 'secure-invitation-password')).toEqual({ ok: false, reason: 'invalid_invitation' });
+    expect(db.prepare("SELECT COUNT(*) count FROM audit_logs WHERE action_key IN ('lecturer.invitation.created','lecturer.invitation.accepted')").get().count).toBe(2);
   });
 });
 
@@ -103,7 +122,7 @@ describe('Admin lecturer upgrade request decisions', () => {
     expect(db.prepare('SELECT r.code FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=?').get(learner).code).toBe('lecturer');
     expect(portal.getLecturerUpgradeRequest(db, request)).toMatchObject({ status: 'approved', reviewed_by: admin });
     expect(db.prepare("SELECT action_key FROM audit_logs WHERE target_id=?").get(String(request)).action_key).toBe('lecturer_upgrade.approved');
-    expect(db.prepare("SELECT type,target_url FROM notifications WHERE user_id=?").get(learner)).toMatchObject({ type: 'lecturer_upgrade', target_url: '/lecturer' });
+    expect(db.prepare("SELECT type,target_url FROM notifications WHERE user_id=?").get(learner)).toMatchObject({ type: 'lecturer_upgrade', target_url: '/lecturer/notifications' });
     expect(portal.decideLecturerUpgradeRequest(db, admin, request, 'approve')).toMatchObject({ ok: false, reason: 'not_pending' });
     expect(portal.decideLecturerUpgradeRequest(db, admin, 99999, 'approve')).toMatchObject({ ok: false, reason: 'not_found' });
   });

@@ -7,6 +7,7 @@ const {
   getUserForAuthentication
 } = require('../services/authService');
 const authSessions = require('../services/authSessionService');
+const adminPortal = require('../services/adminPortalService');
 
 const DUMMY_PASSWORD_HASH = '$2a$12$cbcJs2ppV5Wmi6j3/cK8cuJOW8J5j79RRWawT8FT2U77EID6hx3FK';
 
@@ -113,6 +114,32 @@ function showRegister(req, res) {
   return renderRegister(res, { next: safeAuthNext(req.query.next, req.app.locals.config) });
 }
 
+function showLecturerInvitation(req, res, next) {
+  try {
+    if (req.currentUser) return res.status(409).render('error', { title: 'Lời mời giảng viên — StudyHub', statusCode: 409, heading: 'Hãy đăng xuất trước', message: 'Đăng xuất tài khoản hiện tại rồi mở lại liên kết mời để tạo tài khoản giảng viên.' });
+    const invitation = adminPortal.getLecturerInvitation(req.app.locals.db, req.params.token);
+    if (!invitation) return res.status(410).render('error', { title: 'Lời mời không còn hiệu lực — StudyHub', statusCode: 410, heading: 'Lời mời không còn hiệu lực', message: 'Liên kết có thể đã hết hạn, đã được sử dụng hoặc không hợp lệ. Hãy liên hệ quản trị viên để nhận lời mời mới.' });
+    return res.render('auth/lecturer-invitation', { title: 'Nhận lời mời giảng viên — StudyHub', invitation, token: req.params.token, error: '' });
+  } catch (error) { return next(error); }
+}
+
+function acceptLecturerInvitation(req, res, next) {
+  const db = req.app.locals.db;
+  const invitation = adminPortal.getLecturerInvitation(db, req.params.token);
+  if (!invitation) return res.status(410).render('error', { title: 'Lời mời không còn hiệu lực — StudyHub', statusCode: 410, heading: 'Lời mời không còn hiệu lực', message: 'Liên kết có thể đã hết hạn, đã được sử dụng hoặc không hợp lệ.' });
+  if (req.currentUser) return res.status(409).render('error', { title: 'Lời mời giảng viên — StudyHub', statusCode: 409, heading: 'Hãy đăng xuất trước', message: 'Đăng xuất tài khoản hiện tại rồi mở lại liên kết mời.' });
+  if (typeof req.body.password !== 'string' || req.body.password !== req.body.confirmPassword) {
+    return res.status(422).render('auth/lecturer-invitation', { title: 'Nhận lời mời giảng viên — StudyHub', invitation, token: req.params.token, error: 'Mật khẩu xác nhận chưa khớp.' });
+  }
+  try {
+    const result = adminPortal.acceptLecturerInvitation(db, req.params.token, req.body.password);
+    if (!result.ok) return res.status(422).render('auth/lecturer-invitation', { title: 'Nhận lời mời giảng viên — StudyHub', invitation, token: req.params.token, error: result.reason === 'invalid_password' ? 'Mật khẩu cần có 12–72 ký tự.' : 'Lời mời không còn hiệu lực hoặc email đã được đăng ký.' });
+    const familyId = authSessions.createSessionFamily(db, result.userId);
+    const lecturerPortal = new URL('/lecturer', req.app.locals.config.portalAppUrl).toString();
+    return regenerateSession(req, result.userId, familyId).then(() => redirectAfterAuth(req, res, lecturerPortal, 'lecturer')).catch(next);
+  } catch (error) { return next(error); }
+}
+
 function asyncRegister(req, res, next) {
   if (req.currentUser) return redirectAfterAuth(req, res, req.body.next, req.currentUser.role_code);
 
@@ -166,11 +193,18 @@ function asyncLogin(req, res, next) {
     const db = req.app.locals.db;
     const user = getUserForAuthentication(db, email);
     const validPassword = verifyPassword(password, user ? user.password_hash : DUMMY_PASSWORD_HASH);
-    if (!user || !validPassword || user.status !== 'active') {
+    if (!user || !validPassword) {
       return renderLogin(res, {
         email,
         next: safeAuthNext(req.body.next, req.app.locals.config),
         error: 'Email hoặc mật khẩu chưa chính xác.'
+      });
+    }
+    if (user.status !== 'active') {
+      return renderLogin(res, {
+        email,
+        next: safeAuthNext(req.body.next, req.app.locals.config),
+        error: user.status === 'suspended' ? 'Tài khoản đang bị tạm khóa. Vui lòng liên hệ quản trị viên để biết thêm thông tin.' : 'Tài khoản hiện đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.'
       });
     }
 
@@ -232,7 +266,7 @@ function issuePortalHandoff(req, res, targetPath) {
     familyId: req.session.authFamilyId,
     targetPath
   });
-  res.set('Referrer-Policy', 'no-referrer');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   return res.render('auth/handoff', {
     title: 'Đang mở StudyHub Portal',
     consumeUrl: `${config.portalAppUrl}/auth/consume`,
@@ -291,6 +325,8 @@ function updateProfile(req, res, next) {
 
 module.exports = {
   showRegister,
+  showLecturerInvitation,
+  acceptLecturerInvitation,
   asyncRegister,
   showLogin,
   asyncLogin,

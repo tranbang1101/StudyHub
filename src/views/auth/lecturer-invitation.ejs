@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi"><head><%- include('../partials/head', { title }) %></head><body class="sh-public-page sh-auth-page">
+  <%- include('../partials/header-public') %>
+  <main id="main-content" class="sh-auth-main"><section class="sh-auth-card" aria-labelledby="invite-title">
+    <span class="sh-badge sh-badge--primary">Lời mời StudyHub</span><h1 id="invite-title" class="sh-h1">Tạo tài khoản giảng viên</h1>
+    <p class="sh-body-sm">Quản trị viên StudyHub mời <strong><%= invitation.full_name %></strong> tham gia với vai trò Lecturer.</p>
+    <% if(error){ %><div class="sh-alert sh-alert--danger" role="alert"><%= error %></div><% } %>
+    <dl><div><dt>Email tài khoản</dt><dd><%= invitation.email %></dd></div><div><dt>Hết hạn</dt><dd><time datetime="<%= invitation.expires_at %>"><%= invitation.expires_at %></time></dd></div></dl>
+    <form action="/lecturer-invitations/<%= encodeURIComponent(token) %>" method="post" class="sh-auth-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <label class="sh-label" for="invite-password">Mật khẩu mới</label><input class="sh-input" id="invite-password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required />
+      <label class="sh-label" for="invite-confirm-password">Nhập lại mật khẩu</label><input class="sh-input" id="invite-confirm-password" name="confirmPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required />
+      <p class="sh-auth-note">Mật khẩu cần từ 12 đến 72 ký tự. Sau khi xác nhận, tài khoản Lecturer sẽ được tạo và đăng nhập tự động.</p>
+      <button class="sh-btn sh-btn--primary sh-btn--lg" type="submit">Chấp nhận lời mời</button>
+    </form>
+  </section></main><%- include('../partials/footer-public') %>
+</body></html>

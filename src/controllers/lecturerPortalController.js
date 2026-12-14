@@ -1,4 +1,5 @@
 const portal = require('../services/lecturerPortalService');
+const learnerPortal = require('../services/learnerPortalService');
 const assessment = require('../services/assessmentService');
 
 function parseId(value) {
@@ -15,6 +16,24 @@ function renderDashboard(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+
+function renderNotifications(req, res, next) {
+  try {
+    return res.render('lecturer/notifications', {
+      title: 'Thông báo — StudyHub',
+      notifications: learnerPortal.getNotifications(req.app.locals.db, req.currentUser.id)
+    });
+  } catch (error) { return next(error); }
+}
+
+function markNotificationRead(req, res, next) {
+  const id = Number(req.params.notificationId);
+  if (!Number.isSafeInteger(id) || id < 1) return res.sendStatus(404);
+  try {
+    learnerPortal.markNotificationRead(req.app.locals.db, req.currentUser.id, id);
+    return res.redirect('/lecturer/notifications');
+  } catch (error) { return next(error); }
 }
 
 function renderNewCourse(req, res) {
@@ -153,6 +172,8 @@ function toggleAssessmentQuestion(req, res, next) {
 }
 
 module.exports = {
+  renderNotifications,
+  markNotificationRead,
   renderDashboard,
   renderNewCourse,
   createCourse,

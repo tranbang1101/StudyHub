@@ -1,6 +1,6 @@
 const PAGE_SIZE = 9;
 const SORTS = new Set(['newest', 'course-count', 'name-asc']);
-const LECTURER_QUERY_KEYS = new Set(['q', 'expertise', 'skill', 'sort', 'view', 'page', 'active', 'minCourses', 'upgradeRequested']);
+const LECTURER_QUERY_KEYS = new Set(['q', 'expertise', 'skill', 'sort', 'view', 'page', 'active', 'minCourses', 'upgradeRequested', 'upgradeError']);
 
 class LecturerQueryError extends Error {}
 
@@ -176,13 +176,59 @@ function setFollow(db, learnerId, lecturerId, follow) {
   })();
 }
 
-function submitLecturerUpgradeRequest(db, learnerId) {
-  return db.transaction(() => {
-    const learner = db.prepare(`SELECT u.id FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=? AND r.code='learner' AND u.status='active'`).get(learnerId);
-    if (!learner) return false;
-    db.prepare("INSERT OR IGNORE INTO lecturer_upgrade_requests(user_id,status) VALUES(?,'pending')").run(learnerId);
-    return true;
-  })();
+const UPGRADE_REQUEST_COOLDOWN_DAYS = 7;
+const UPGRADE_TEXT_LIMITS = { expertise: 500, shortBio: 1000, educationLevel: 250, experienceSummary: 2000, proposedCourse: 2000 };
+
+function getLecturerUpgradeRequestStatus(db, learnerId) {
+  const latest = db.prepare(`
+    SELECT id, status, submitted_at, reviewed_at, rejection_reason,
+      CASE WHEN status='rejected' AND reviewed_at IS NOT NULL
+        THEN datetime(reviewed_at, '+${UPGRADE_REQUEST_COOLDOWN_DAYS} days') ELSE NULL END AS cooldown_until,
+      CASE WHEN status='rejected' AND reviewed_at IS NOT NULL AND
+        datetime('now') < datetime(reviewed_at, '+${UPGRADE_REQUEST_COOLDOWN_DAYS} days')
+        THEN 1 ELSE 0 END AS cooling_down
+    FROM lecturer_upgrade_requests WHERE user_id=? ORDER BY id DESC LIMIT 1
+  `).get(learnerId);
+  return latest || null;
 }
 
-module.exports = { PAGE_SIZE, LecturerQueryError, getPublicCourse, getPreviewLesson, getLecturers, getLecturerProfile, setFollow, submitLecturerUpgradeRequest };
+function normalizeUpgradeApplication(input = {}) {
+  const fields = {};
+  for (const [key, maxLength] of Object.entries(UPGRADE_TEXT_LIMITS)) {
+    const value = typeof input[key] === 'string' ? input[key].trim() : '';
+    if (value.length < 2 || value.length > maxLength) return { ok: false, reason: 'invalid_application' };
+    fields[key] = value;
+  }
+  for (const key of ['portfolioUrl', 'cvUrl', 'certificatesUrl']) {
+    const value = typeof input[key] === 'string' ? input[key].trim() : '';
+    if (value.length > 500) return { ok: false, reason: 'invalid_application' };
+    if (value) {
+      try {
+        const url = new URL(value);
+        if (url.protocol !== 'https:' || !url.hostname.includes('.')) return { ok: false, reason: 'invalid_application' };
+      } catch { return { ok: false, reason: 'invalid_application' }; }
+    }
+    fields[key] = value || null;
+  }
+  return { ok: true, fields };
+}
+
+function submitLecturerUpgradeRequest(db, learnerId, input) {
+  const application = normalizeUpgradeApplication(input);
+  if (!application.ok) return application;
+  return db.transaction(() => {
+    const learner = db.prepare(`SELECT u.id FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=? AND r.code='learner' AND u.status='active'`).get(learnerId);
+    if (!learner) return { ok: false, reason: 'account_ineligible' };
+    const latest = getLecturerUpgradeRequestStatus(db, learnerId);
+    if (latest?.status === 'pending') return { ok: false, reason: 'pending' };
+    if (latest?.cooling_down) return { ok: false, reason: 'cooldown', cooldownUntil: latest.cooldown_until };
+    const f = application.fields;
+    db.prepare(`INSERT INTO lecturer_upgrade_requests
+      (user_id,status,expertise,short_bio,education_level,experience_summary,portfolio_url,cv_url,certificates_url,proposed_course)
+      VALUES(?,'pending',?,?,?,?,?,?,?,?)`).run(learnerId, f.expertise, f.shortBio, f.educationLevel,
+      f.experienceSummary, f.portfolioUrl, f.cvUrl, f.certificatesUrl, f.proposedCourse);
+    return { ok: true };
+  }).immediate();
+}
+
+module.exports = { PAGE_SIZE, LecturerQueryError, UPGRADE_REQUEST_COOLDOWN_DAYS, getPublicCourse, getPreviewLesson, getLecturers, getLecturerProfile, setFollow, getLecturerUpgradeRequestStatus, submitLecturerUpgradeRequest };

@@ -7,6 +7,7 @@ router.use(requireRole('admin'));
 
 router.get('/', controller.renderDashboard);
 router.get('/users', controller.renderUsers);
+router.post('/users/lecturer-invitations', verifyCsrfToken, controller.createLecturerInvitation);
 router.post('/users/:userId/access', verifyCsrfToken, controller.updateUserAccess);
 router.get('/courses', controller.renderCourses);
 router.post('/courses/:courseId/publication', verifyCsrfToken, controller.setCoursePublished);

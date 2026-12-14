@@ -28,8 +28,11 @@ function renderPreview(req, res, next) {
 
 function renderLecturers(req, res, next) {
   try {
-    const data = pages.getLecturers(req.app.locals.db, req.query);
-    return res.render('public/lecturers', { title: 'Khám phá giảng viên — StudyHub', metaDescription: 'Tìm kiếm giảng viên công khai, khám phá chuyên môn và các khóa học.', upgradeRequested: req.query.upgradeRequested === '1', ...data });
+    const db = req.app.locals.db;
+    const data = pages.getLecturers(db, req.query);
+    const requestStatus = req.currentUser?.role_code === 'learner' ? pages.getLecturerUpgradeRequestStatus(db, req.currentUser.id) : null;
+    const allowedUpgradeErrors = new Set(['invalid_application', 'pending', 'cooldown', 'account_ineligible']);
+    return res.render('public/lecturers', { title: 'Khám phá giảng viên — StudyHub', metaDescription: 'Tìm kiếm giảng viên công khai, khám phá chuyên môn và các khóa học.', upgradeRequested: req.query.upgradeRequested === '1', upgradeError: allowedUpgradeErrors.has(req.query.upgradeError) ? req.query.upgradeError : '', requestStatus, ...data });
   } catch (error) {
     if (error instanceof pages.LecturerQueryError) return res.status(400).render('error', { title: 'Bộ lọc không hợp lệ — StudyHub', statusCode: 400, heading: 'Bộ lọc không hợp lệ', message: error.message });
     return next(error);
@@ -37,10 +40,14 @@ function renderLecturers(req, res, next) {
 }
 
 function submitLecturerUpgradeRequest(req, res, next) {
-  if (!req.currentUser) return res.redirect(`/login?next=${encodeURIComponent('/lecturers#become-lecturer')}`);
+  if (!req.currentUser) return res.redirect('/login?next=' + encodeURIComponent('/lecturers#become-lecturer'));
   if (req.currentUser.role_code !== 'learner') return res.status(403).render('error', { title: 'Không đủ quyền — StudyHub', statusCode: 403, heading: 'Không thể gửi yêu cầu', message: 'Chỉ tài khoản người học có thể gửi yêu cầu trở thành giảng viên.' });
   try {
-    if (!pages.submitLecturerUpgradeRequest(req.app.locals.db, req.currentUser.id)) return res.status(403).render('error', { title: 'Không thể gửi yêu cầu — StudyHub', statusCode: 403, heading: 'Không thể gửi yêu cầu', message: 'Tài khoản hiện không đủ điều kiện gửi yêu cầu.' });
+    const result = pages.submitLecturerUpgradeRequest(req.app.locals.db, req.currentUser.id, req.body);
+    if (!result.ok) {
+      if (result.reason === 'account_ineligible') return res.status(403).render('error', { title: 'Không thể gửi yêu cầu — StudyHub', statusCode: 403, heading: 'Không thể gửi yêu cầu', message: 'Tài khoản hiện không đủ điều kiện gửi yêu cầu.' });
+      return res.redirect('/lecturers?upgradeError=' + encodeURIComponent(result.reason) + '#become-lecturer');
+    }
     return res.redirect('/lecturers?upgradeRequested=1#become-lecturer');
   } catch (error) { return next(error); }
 }

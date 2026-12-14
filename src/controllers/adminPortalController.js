@@ -17,16 +17,29 @@ function renderUsers(req, res, next) {
       title: 'User management - StudyHub',
       users: portal.listUsers(req.app.locals.db),
       notice: req.query.saved === '1' ? 'User access was updated.' : '',
-      error: req.query.error || ''
+      error: req.query.error || '',
+      inviteError: req.query.inviteError || ''
     });
   } catch (error) { next(error); }
+}
+
+function createLecturerInvitation(req, res, next) {
+  try {
+    const result = portal.createLecturerInvitation(req.app.locals.db, req.currentUser.id, req.body);
+    if (!result.ok) return res.redirect(`/admin/users?inviteError=${encodeURIComponent(result.reason)}`);
+    const inviteUrl = new URL(`/lecturer-invitations/${result.token}`, req.app.locals.config.publicAppUrl).toString();
+    res.set('Referrer-Policy', 'no-referrer');
+    return res.render('admin/lecturer-invitation-created', {
+      title: 'Lời mời giảng viên đã tạo — StudyHub', invitation: result, inviteUrl
+    });
+  } catch (error) { return next(error); }
 }
 
 function updateUserAccess(req, res, next) {
   const targetId = parseId(req.params.userId);
   if (!targetId) return res.sendStatus(404);
   try {
-    const result = portal.updateUserAccess(req.app.locals.db, req.currentUser.id, targetId, req.body.roleCode, req.body.status);
+    const result = portal.updateUserAccess(req.app.locals.db, req.currentUser.id, targetId, req.body.roleCode, req.body.status, req.body.reason);
     if (!result.ok) {
       if (result.reason === 'not_found') return res.sendStatus(404);
       return res.redirect(`/admin/users?error=${encodeURIComponent(result.reason)}`);
@@ -140,6 +153,7 @@ module.exports = {
   renderDashboard,
   renderUsers,
   updateUserAccess,
+  createLecturerInvitation,
   renderCourses,
   setCoursePublished,
   renderSettings,

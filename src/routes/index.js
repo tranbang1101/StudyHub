@@ -25,6 +25,8 @@ router.post('/lecturers/:slug/:action(follow|unfollow)', verifyCsrfToken, public
 router.get('/ai', publicWebsiteController.renderAi);
 router.get('/register', authController.showRegister);
 router.post('/register', verifyCsrfToken, authController.asyncRegister);
+router.get('/lecturer-invitations/:token', authController.showLecturerInvitation);
+router.post('/lecturer-invitations/:token', verifyCsrfToken, authController.acceptLecturerInvitation);
 router.get('/login', authController.showLogin);
 router.post('/login', verifyCsrfToken, authController.asyncLogin);
 router.get('/auth/portal', requireAuth, authController.openPortal);
