@@ -11,7 +11,7 @@
   document.querySelectorAll('[data-loading-form]').forEach((form) => {
     form.addEventListener('submit', () => {
       const button = form.querySelector('[data-loading-label]');
-      if (button) { button.disabled = true; button.textContent = button.dataset.loadingLabel; }
+      if (button) { button.disabled = true; button.textContent = window.studyHubI18n?.static(button.dataset.loadingLabel) || button.dataset.loadingLabel; }
     });
   });
 })();

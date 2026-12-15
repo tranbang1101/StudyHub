@@ -1,13 +1,13 @@
-<a href="#main-content" class="sh-skip-link">Skip navigation</a>
+<a href="#main-content" class="sh-skip-link" data-sh-i18n-static>Bỏ qua điều hướng</a>
 <header class="sh-portal-header">
   <div class="sh-container sh-portal-header-inner">
     <a href="/lecturer" class="sh-brand"><span class="sh-brand-mark" aria-hidden="true">S</span><span>StudyHub</span></a>
-    <nav aria-label="Lecturer navigation" class="sh-portal-nav">
-      <a href="/lecturer" class="<%= currentPath === '/lecturer' ? 'is-active' : '' %>">Overview</a>
-      <a href="/lecturer/courses" class="<%= currentPath.startsWith('/lecturer/courses') ? 'is-active' : '' %>">My courses</a>
-      <a href="/lecturer/notifications" class="<%= currentPath === '/lecturer/notifications' ? 'is-active' : '' %>">Notifications</a>
-      <a href="<%= publicUrl %>/">Public Website</a>
+    <nav aria-label="Lecturer navigation" class="sh-portal-nav" data-sh-i18n-aria-key="lecturer.nav">
+      <a href="/lecturer" class="<%= currentPath === '/lecturer' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/lecturer' ? 'page' : 'false' %>" data-sh-i18n-key="lecturer.overview">Overview</a>
+      <a href="/lecturer/courses" class="<%= currentPath.startsWith('/lecturer/courses') ? 'is-active' : '' %>" aria-current="<%= currentPath.startsWith('/lecturer/courses') ? 'page' : 'false' %>" data-sh-i18n-key="lecturer.courses">My courses</a>
+      <a href="/lecturer/notifications" class="<%= currentPath === '/lecturer/notifications' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/lecturer/notifications' ? 'page' : 'false' %>" data-sh-i18n-key="lecturer.notifications">Notifications</a>
+      <a href="<%= publicUrl %>/" data-sh-i18n-key="public.website">Public Website</a>
     </nav>
-    <div class="sh-portal-account"><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Sign out"><%- icon('log-out', { size: 17 }) %></button></form></div>
+    <div class="sh-portal-account"><%- include('./language-switcher') %><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Sign out" data-sh-i18n-aria-key="public.signOut"><%- icon('log-out', { size: 17 }) %></button></form></div>
   </div>
 </header>

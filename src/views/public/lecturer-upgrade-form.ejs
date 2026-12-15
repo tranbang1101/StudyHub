@@ -1,21 +1,21 @@
-<% if (upgradeRequested) { %><p class="sh-inline-notice" role="status">Yêu cầu đã được gửi kèm thông tin bạn vừa cung cấp.</p><% } %>
-<% if (upgradeError === 'invalid_application') { %><p class="sh-alert sh-alert--error" role="alert">Vui lòng hoàn thiện các trường bắt buộc và dùng liên kết HTTPS hợp lệ.</p><% } else if (upgradeError === 'pending') { %><p class="sh-inline-notice" role="status">Bạn đã có yêu cầu đang chờ xem xét.</p><% } else if (upgradeError === 'cooldown') { %><p class="sh-inline-notice" role="status">Yêu cầu mới có thể gửi sau thời gian chờ 7 ngày kể từ lần bị từ chối.</p><% } %>
+<% if (upgradeRequested) { %><p class="sh-inline-notice" role="status" data-sh-i18n-static><span>Yêu cầu đã được gửi kèm thông tin bạn vừa cung cấp.</span></p><% } %>
+<% if (upgradeError === 'invalid_application') { %><p class="sh-alert sh-alert--error" role="alert" data-sh-i18n-static><span>Vui lòng hoàn thiện các trường bắt buộc và dùng liên kết HTTPS hợp lệ.</span></p><% } else if (upgradeError === 'pending') { %><p class="sh-inline-notice" role="status" data-sh-i18n-static><span>Bạn đã có yêu cầu đang chờ xem xét.</span></p><% } else if (upgradeError === 'cooldown') { %><p class="sh-inline-notice" role="status" data-sh-i18n-static><span>Yêu cầu mới có thể gửi sau thời gian chờ 7 ngày kể từ lần bị từ chối.</span></p><% } %>
 <% if (requestStatus && requestStatus.status === 'pending') { %>
-  <p class="sh-inline-notice" role="status">Yêu cầu của bạn đang chờ quản trị viên xem xét.</p>
+  <p class="sh-inline-notice" role="status" data-sh-i18n-static><span>Yêu cầu của bạn đang chờ quản trị viên xem xét.</span></p>
 <% } else if (requestStatus && requestStatus.cooling_down) { %>
-  <p class="sh-inline-notice" role="status">Bạn có thể gửi lại yêu cầu sau <time datetime="<%= requestStatus.cooldown_until %>"><%= requestStatus.cooldown_until %></time>.</p>
+  <p class="sh-inline-notice" role="status"><span data-sh-i18n-key="copy.you-can-submit-a-new-request-after-206f1a3e">Bạn có thể gửi lại yêu cầu sau</span> <time datetime="<%= requestStatus.cooldown_until %>"><%= requestStatus.cooldown_until %></time>.</p>
 <% } else { %>
 <form action="/lecturer-upgrade-requests" method="post" class="sh-auth-form sh-lecturer-application-form">
   <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-  <label>Chuyên môn *<textarea class="sh-input" name="expertise" rows="2" maxlength="500" required minlength="2" placeholder="Lĩnh vực chuyên môn của bạn"></textarea></label>
-  <label>Giới thiệu ngắn *<textarea class="sh-input" name="shortBio" rows="3" maxlength="1000" required minlength="2" placeholder="Kinh nghiệm và cách bạn hỗ trợ người học"></textarea></label>
-  <label>Trình độ / bằng cấp *<textarea class="sh-input" name="educationLevel" rows="2" maxlength="250" required minlength="2" placeholder="Thông tin trình độ liên quan"></textarea></label>
-  <label>Kinh nghiệm giảng dạy hoặc chuyên môn *<textarea class="sh-input" name="experienceSummary" rows="3" maxlength="2000" required minlength="2"></textarea></label>
-  <label>Đường dẫn hồ sơ / portfolio (HTTPS)<input class="sh-input" type="url" name="portfolioUrl" maxlength="500" placeholder="https://..."></label>
-  <label>Đường dẫn CV (HTTPS)<input class="sh-input" type="url" name="cvUrl" maxlength="500" placeholder="https://..."></label>
-  <label>Đường dẫn chứng chỉ (HTTPS)<input class="sh-input" type="url" name="certificatesUrl" maxlength="500" placeholder="https://..."></label>
-  <label>Mô tả khóa học dự kiến *<textarea class="sh-input" name="proposedCourse" rows="4" maxlength="2000" required minlength="2" placeholder="Chủ đề, đối tượng học và nội dung dự kiến"></textarea></label>
-  <p class="sh-caption">Thông tin này được lưu thành bản chụp trong yêu cầu để quản trị viên xem xét, kể cả khi bạn cập nhật hồ sơ sau đó. Chỉ chia sẻ liên kết bạn có quyền cho phép xem.</p>
-  <button class="sh-btn sh-btn--primary" type="submit">Gửi hồ sơ giảng viên</button>
+  <label><span data-sh-i18n-key="copy.expertise-5cb4f730">Chuyên môn *</span><textarea class="sh-input" name="expertise" rows="2" maxlength="500" required minlength="2" placeholder="Lĩnh vực chuyên môn của bạn" data-sh-i18n-placeholder="Lĩnh vực chuyên môn của bạn"></textarea></label>
+  <label><span data-sh-i18n-key="copy.short-introduction-09b2b868">Giới thiệu ngắn *</span><textarea class="sh-input" name="shortBio" rows="3" maxlength="1000" required minlength="2" placeholder="Kinh nghiệm và cách bạn hỗ trợ người học" data-sh-i18n-placeholder="Kinh nghiệm và cách bạn hỗ trợ người học"></textarea></label>
+  <label><span data-sh-i18n-key="copy.education-qualifications-dadacae3">Trình độ / bằng cấp *</span><textarea class="sh-input" name="educationLevel" rows="2" maxlength="250" required minlength="2" placeholder="Thông tin trình độ liên quan" data-sh-i18n-placeholder="Thông tin trình độ liên quan"></textarea></label>
+  <label><span data-sh-i18n-key="copy.teaching-or-professional-experience-e63aa4e4">Kinh nghiệm giảng dạy hoặc chuyên môn *</span><textarea class="sh-input" name="experienceSummary" rows="3" maxlength="2000" required minlength="2"></textarea></label>
+  <label><span data-sh-i18n-key="copy.profile-portfolio-link-https-e4267e9e">Đường dẫn hồ sơ / portfolio (HTTPS)</span><input class="sh-input" type="url" name="portfolioUrl" maxlength="500" placeholder="https://..."></label>
+  <label><span data-sh-i18n-key="copy.cv-link-https-4a9539e2">Đường dẫn CV (HTTPS)</span><input class="sh-input" type="url" name="cvUrl" maxlength="500" placeholder="https://..."></label>
+  <label><span data-sh-i18n-key="copy.certificate-link-https-8142ff73">Đường dẫn chứng chỉ (HTTPS)</span><input class="sh-input" type="url" name="certificatesUrl" maxlength="500" placeholder="https://..."></label>
+  <label><span data-sh-i18n-key="copy.proposed-course-description-a511cb40">Mô tả khóa học dự kiến *</span><textarea class="sh-input" name="proposedCourse" rows="4" maxlength="2000" required minlength="2" placeholder="Chủ đề, đối tượng học và nội dung dự kiến" data-sh-i18n-placeholder="Chủ đề, đối tượng học và nội dung dự kiến"></textarea></label>
+  <p class="sh-caption" data-sh-i18n-key="copy.this-information-is-saved-as-a-snaps-1db06015">Thông tin này được lưu thành bản chụp trong yêu cầu để quản trị viên xem xét, kể cả khi bạn cập nhật hồ sơ sau đó. Chỉ chia sẻ liên kết bạn có quyền cho phép xem.</p>
+  <button class="sh-btn sh-btn--primary" type="submit" data-sh-i18n-static><span>Gửi hồ sơ giảng viên</span></button>
 </form>
 <% } %>

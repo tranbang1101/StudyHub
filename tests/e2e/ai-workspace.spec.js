@@ -32,14 +32,36 @@ test.describe('StudyHub AI Workspace', () => {
   test('sends, persists and retries a real backend response without duplicating the prompt', async ({ page }) => {
     test.skip(!mockEnabled, 'Requires test-runner.js and its isolated mock AI provider.');
     await createLearner(page);
+    const translationRequests = [];
+    page.on('request', (request) => {
+      if (/gtranslate|translate\.google/i.test(request.url())) translationRequests.push(request.url());
+    });
     await page.goto('/ai/workspace');
     await page.getByRole('button', { name: /cuộc trò chuyện mới/i }).click();
     await expect(page).toHaveURL(/\/ai\/workspace\/conversations\/\d+$/);
+    const languageSwitcher = page.locator('.sh-language-switcher:visible');
+    await languageSwitcher.locator('button[data-sh-language="en"]').click();
+    await expect(page.locator('.sh-ai-empty h2')).toHaveText('Learn more deeply together');
+    await languageSwitcher.locator('button[data-sh-language="vi"]').click();
+    await expect(page.locator('.sh-ai-empty h2')).toHaveText('Cùng học sâu hơn');
+    await expect(page.locator('.gtranslate_wrapper')).toHaveCount(0);
+    await expect(page.locator('script[src^="https://cdn.gtranslate.net/"]')).toHaveCount(0);
+    await expect(page.locator('.sh-language-switcher:visible')).toHaveCount(1);
+    await expect(page.locator('.sh-language-switcher:visible')).toHaveAttribute('data-translation-mode', 'local');
+    const deleteConversation = await page.locator('.sh-ai-conversation-item button[aria-label^="Xóa"]').first().boundingBox();
+    expect(deleteConversation?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(deleteConversation?.height ?? 0).toBeGreaterThanOrEqual(44);
 
     await page.locator('#ai-prompt').fill('Explain a database index briefly.');
     await page.locator('[data-ai-composer] button[type="submit"]').click();
     await expect(page.locator('[data-ai-message-list]')).toContainText('Phản hồi AI giả lập cho kiểm thử.');
     await expect(page.locator('[data-ai-message-list] [data-message-id]')).toHaveCount(2);
+    const englishButton = page.locator('.sh-language-switcher:visible button[data-sh-language="en"]');
+    await englishButton.click();
+    await expect(englishButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.sh-language-switcher:visible')).toContainText('Account, course and AI content remain unchanged and are not sent to a translation service.');
+    await expect(page.locator('[data-ai-message-list]')).toContainText('Explain a database index briefly.');
+    expect(translationRequests).toEqual([]);
 
     const prompt = `__mock_429__${Date.now()}`;
     await page.locator('#ai-prompt').fill(prompt);

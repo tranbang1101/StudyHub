@@ -4,44 +4,44 @@
 <body class="sh-portal-page sh-ai-workspace-page">
   <%- include('../partials/header-public') %>
   <main id="main-content" class="sh-ai-workspace sh-container">
-    <aside class="sh-ai-sidebar" aria-label="Các cuộc hội thoại AI">
+    <aside class="sh-ai-sidebar" aria-label="Các cuộc hội thoại AI" data-sh-i18n-aria="Các cuộc hội thoại AI">
       <div class="sh-row-between">
-        <div><span class="sh-eyebrow">STUDYHUB AI</span><h1 class="sh-h3">Không gian AI</h1></div>
-        <a class="sh-btn sh-btn--ghost sh-btn--sm" href="/ai">Giới thiệu</a>
+        <div><span class="sh-eyebrow">STUDYHUB AI</span><h1 class="sh-h3" data-sh-i18n-static><span>Không gian AI</span></h1></div>
+        <a class="sh-btn sh-btn--ghost sh-btn--sm" href="/ai" data-sh-i18n-static><span>Giới thiệu</span></a>
       </div>
       <form action="/ai/workspace/conversations" method="post">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-        <button class="sh-btn sh-btn--primary sh-btn--sm sh-ai-new-chat" type="submit"><%- icon('plus', { size: 16 }) %> Cuộc trò chuyện mới</button>
+        <button class="sh-btn sh-btn--primary sh-btn--sm sh-ai-new-chat" type="submit"><%- icon('plus', { size: 16 }) %> <span data-sh-i18n-key="copy.new-conversation-65700c6d">Cuộc trò chuyện mới</span></button>
       </form>
-      <nav class="sh-ai-conversation-list" aria-label="Lịch sử hội thoại">
+      <nav class="sh-ai-conversation-list" aria-label="Lịch sử hội thoại" data-sh-i18n-aria="Lịch sử hội thoại">
         <% if (conversations.length) { %>
           <% conversations.forEach(function(item) { %>
             <div class="sh-ai-conversation-item <%= conversation && conversation.id === item.id ? 'is-active' : '' %>">
-              <a href="/ai/workspace/conversations/<%= item.id %>"><span><%= item.title %></span><small><%= item.message_count %> tin nhắn</small></a>
+              <a href="/ai/workspace/conversations/<%= item.id %>"><span><%= item.title %></span><small><%= item.message_count %> <span data-sh-i18n-static>tin nhắn</span></small></a>
               <form action="/ai/workspace/conversations/<%= item.id %>/delete" method="post">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
                 <button type="submit" aria-label="Xóa <%= item.title %>"><%- icon('x', { size: 15 }) %></button>
               </form>
             </div>
           <% }); %>
-        <% } else { %><p class="sh-caption">Các cuộc trò chuyện của bạn sẽ hiện ở đây.</p><% } %>
+        <% } else { %><p class="sh-caption" data-sh-i18n-static><span>Các cuộc trò chuyện của bạn sẽ hiện ở đây.</span></p><% } %>
       </nav>
-      <p class="sh-ai-privacy-note"><%- icon('lock', { size: 14 }) %> Hội thoại chỉ thuộc tài khoản của bạn.</p>
+      <p class="sh-ai-privacy-note"><%- icon('lock', { size: 14 }) %> <span data-sh-i18n-key="copy.your-conversations-are-private-to-yo-a55bd2e1">Hội thoại chỉ thuộc tài khoản của bạn.</span></p>
     </aside>
 
-    <section class="sh-ai-main" aria-label="Hội thoại StudyHub AI" data-ai-workspace>
-      <section class="sh-ai-status-card" aria-label="Trạng thái StudyHub AI">
+    <section class="sh-ai-main" aria-label="Hội thoại StudyHub AI" data-sh-i18n-aria="Hội thoại StudyHub AI" data-ai-workspace>
+      <section class="sh-ai-status-card" aria-label="Trạng thái StudyHub AI" data-sh-i18n-aria="Trạng thái StudyHub AI">
         <% if (aiAvailable) { %>
-          <div class="sh-ai-status-copy"><span class="sh-badge sh-badge--success">Đã cấu hình</span><span><%= configStatus.provider %> · <%= configStatus.model %></span></div>
+          <div class="sh-ai-status-copy"><span class="sh-badge sh-badge--success" data-sh-i18n-static><span>Đã cấu hình</span></span><span><%= configStatus.provider %> · <%= configStatus.model %></span></div>
           <% if (currentUser && currentUser.role_code === 'admin') { %>
             <form action="/ai/workspace/connection-test" method="post" data-ai-connection-test>
               <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-              <button class="sh-btn sh-btn--outline sh-btn--sm" type="submit">Kiểm tra kết nối</button>
+              <button class="sh-btn sh-btn--outline sh-btn--sm" type="submit" data-sh-i18n-static><span>Kiểm tra kết nối</span></button>
             </form>
           <% } %>
         <% } else { %>
-          <div class="sh-ai-status-copy"><span class="sh-badge sh-badge--warning">Chưa sẵn sàng</span><span><%= configStatus.issue === 'missing_api_key' ? 'Cần thêm API key trong .env.' : 'Cần hoàn tất cấu hình provider trong .env.' %></span></div>
-          <span class="sh-caption">Hướng dẫn: docs/AI_SETUP_VI.md</span>
+          <div class="sh-ai-status-copy"><span class="sh-badge sh-badge--warning" data-sh-i18n-static><span>Chưa sẵn sàng</span></span><span data-sh-i18n-static><%= configStatus.issue === 'missing_api_key' ? 'Cần thêm API key trong .env.' : 'Cần hoàn tất cấu hình provider trong .env.' %></span></div>
+          <span class="sh-caption" data-sh-i18n-static><span>Hướng dẫn: docs/AI_SETUP_VI.md</span></span>
         <% } %>
       </section>
 
@@ -51,38 +51,38 @@
       <div class="sh-alert sh-alert--info" role="status" data-ai-feedback hidden></div>
 
       <% if (conversation) { %>
-        <header class="sh-ai-chat-heading"><div><span class="sh-eyebrow">HỘI THOẠI RIÊNG</span><h2 class="sh-h2"><%= conversation.title %></h2></div></header>
+        <header class="sh-ai-chat-heading"><div><span class="sh-eyebrow"><span data-sh-i18n-key="copy.private-conversation-96018f16">HỘI THOẠI RIÊNG</span></span><h2 class="sh-h2"><%= conversation.title %></h2></div></header>
         <div class="sh-ai-empty" data-ai-empty <%= conversation.messages.length ? 'hidden' : '' %>>
           <span class="sh-feature-icon"><%- icon('sparkles', { size: 22 }) %></span>
-          <h2 class="sh-h3">Cùng học sâu hơn</h2>
-          <p class="sh-body-sm">Đặt câu hỏi để bắt đầu. Nội dung hội thoại được lưu riêng trong tài khoản của bạn.</p>
+          <h2 class="sh-h3" data-sh-i18n-static><span>Cùng học sâu hơn</span></h2>
+          <p class="sh-body-sm" data-sh-i18n-static><span>Đặt câu hỏi để bắt đầu. Nội dung hội thoại được lưu riêng trong tài khoản của bạn.</span></p>
         </div>
         <div class="sh-ai-message-list" data-ai-message-list aria-live="polite" aria-relevant="additions text">
           <% conversation.messages.forEach(function(message) { %>
             <article class="sh-ai-message sh-ai-message--<%= message.role %>" data-message-id="<%= message.id %>">
-              <span class="sh-badge sh-badge--neutral"><%= message.role === 'user' ? 'Bạn' : 'StudyHub AI' %></span>
+              <span class="sh-badge sh-badge--neutral" data-sh-i18n-static><%= message.role === 'user' ? 'Bạn' : 'StudyHub AI' %></span>
               <p><%= message.content %></p>
               <time><%= message.created_at %></time>
               <% if (retryMessageId && retryMessageId === message.id && message.role === 'user') { %>
                 <form action="/ai/workspace/conversations/<%= conversation.id %>/retry" method="post" data-ai-retry-form>
                   <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
                   <input type="hidden" name="messageId" value="<%= message.id %>" />
-                  <button class="sh-btn sh-btn--outline sh-btn--sm" type="submit">Thử lại câu hỏi này</button>
+                  <button class="sh-btn sh-btn--outline sh-btn--sm" type="submit" data-sh-i18n-static><span>Thử lại câu hỏi này</span></button>
                 </form>
               <% } %>
             </article>
           <% }); %>
         </div>
-        <div class="sh-ai-pending" data-ai-pending role="status" hidden><span class="sh-ai-spinner" aria-hidden="true"></span>StudyHub AI đang xử lý…</div>
+        <div class="sh-ai-pending" data-ai-pending role="status" hidden><span class="sh-ai-spinner" aria-hidden="true"></span><span data-sh-i18n-key="copy.studyhub-ai-is-working-1935b840">StudyHub AI đang xử lý…</span></div>
         <form class="sh-ai-composer <%= aiAvailable ? '' : 'sh-ai-composer--disabled' %>" action="/ai/workspace/conversations/<%= conversation.id %>/messages" method="post" data-ai-composer>
           <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-          <label class="sh-sr-only" for="ai-prompt">Tin nhắn cho StudyHub AI</label>
-          <textarea id="ai-prompt" name="content" class="sh-textarea" rows="3" maxlength="8000" <%= aiAvailable ? 'required' : 'disabled' %> placeholder="<%= aiAvailable ? 'Nhập câu hỏi của bạn…' : 'Hoàn tất cấu hình AI trong .env để bắt đầu.' %>"></textarea>
-          <div class="sh-row-between"><span class="sh-caption">Provider có thể áp dụng quota hoặc chi phí riêng. Không gửi dữ liệu nhạy cảm.</span><button class="sh-btn sh-btn--primary" type="submit" <%= aiAvailable ? '' : 'disabled' %>>Gửi câu hỏi <%- icon('arrow-right', { size: 16 }) %></button></div>
+          <label class="sh-sr-only" for="ai-prompt" data-sh-i18n-key="copy.message-studyhub-ai-b40ff775">Tin nhắn cho StudyHub AI</label>
+          <textarea id="ai-prompt" name="content" class="sh-textarea" rows="3" maxlength="8000" <%= aiAvailable ? 'required' : 'disabled' %> placeholder="<%= aiAvailable ? 'Nhập câu hỏi của bạn…' : 'Hoàn tất cấu hình AI trong .env để bắt đầu.' %>" data-sh-i18n-placeholder="<%= aiAvailable ? 'Nhập câu hỏi của bạn…' : 'Hoàn tất cấu hình AI trong .env để bắt đầu.' %>"></textarea>
+          <div class="sh-row-between"><span class="sh-caption" data-sh-i18n-key="copy.providers-may-apply-their-own-quotas-5c949c56">Provider có thể áp dụng quota hoặc chi phí riêng. Không gửi dữ liệu nhạy cảm.</span><button class="sh-btn sh-btn--primary" type="submit" <%= aiAvailable ? '' : 'disabled' %>><span data-sh-i18n-key="copy.send-question-eed1f026">Gửi câu hỏi</span> <%- icon('arrow-right', { size: 16 }) %></button></div>
         </form>
       <% } else { %>
-        <div class="sh-ai-empty"><span class="sh-feature-icon"><%- icon('sparkles', { size: 22 }) %></span><h2 class="sh-h2">Học tập cùng StudyHub AI</h2><p class="sh-body">Tạo một cuộc trò chuyện riêng để bắt đầu đặt câu hỏi.</p></div>
-        <div class="sh-ai-composer sh-ai-composer--disabled"><textarea class="sh-textarea" rows="3" disabled placeholder="Tạo cuộc trò chuyện để bắt đầu."></textarea><button class="sh-btn sh-btn--primary" type="button" disabled>Gửi câu hỏi</button></div>
+        <div class="sh-ai-empty"><span class="sh-feature-icon"><%- icon('sparkles', { size: 22 }) %></span><h2 class="sh-h2" data-sh-i18n-static><span>Học tập cùng StudyHub AI</span></h2><p class="sh-body" data-sh-i18n-static><span>Tạo một cuộc trò chuyện riêng để bắt đầu đặt câu hỏi.</span></p></div>
+        <div class="sh-ai-composer sh-ai-composer--disabled"><textarea class="sh-textarea" rows="3" disabled placeholder="Tạo cuộc trò chuyện để bắt đầu." data-sh-i18n-placeholder="Tạo cuộc trò chuyện để bắt đầu."></textarea><button class="sh-btn sh-btn--primary" type="button" disabled data-sh-i18n-static><span>Gửi câu hỏi</span></button></div>
       <% } %>
     </section>
   </main>

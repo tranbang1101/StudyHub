@@ -1,16 +1,16 @@
-<a href="#main-content" class="sh-skip-link">Skip navigation</a>
+<a href="#main-content" class="sh-skip-link" data-sh-i18n-static>Bỏ qua điều hướng</a>
 <header class="sh-portal-header">
   <div class="sh-container sh-portal-header-inner">
     <a href="/admin" class="sh-brand"><span class="sh-brand-mark" aria-hidden="true">S</span><span>StudyHub</span></a>
-    <nav aria-label="Admin navigation" class="sh-portal-nav">
-      <a href="/admin" class="<%= currentPath === '/admin' ? 'is-active' : '' %>">Overview</a>
-      <a href="/admin/users" class="<%= currentPath.startsWith('/admin/users') ? 'is-active' : '' %>">Users</a>
-      <a href="/admin/courses" class="<%= currentPath === '/admin/courses' ? 'is-active' : '' %>">Courses</a>
-      <a href="/admin/lecturer-requests" class="<%= currentPath.startsWith('/admin/lecturer-requests') ? 'is-active' : '' %>">Lecturer requests</a>
-      <a href="/admin/settings" class="<%= currentPath === '/admin/settings' ? 'is-active' : '' %>">Settings</a>
-      <a href="/admin/audit" class="<%= currentPath === '/admin/audit' ? 'is-active' : '' %>">Audit log</a>
-      <a href="<%= publicUrl %>/">Public Website</a>
+    <nav aria-label="Admin navigation" class="sh-portal-nav" data-sh-i18n-aria-key="admin.nav">
+      <a href="/admin" class="<%= currentPath === '/admin' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/admin' ? 'page' : 'false' %>" data-sh-i18n-key="admin.overview">Overview</a>
+      <a href="/admin/users" class="<%= currentPath.startsWith('/admin/users') ? 'is-active' : '' %>" aria-current="<%= currentPath.startsWith('/admin/users') ? 'page' : 'false' %>" data-sh-i18n-key="admin.users">Users</a>
+      <a href="/admin/courses" class="<%= currentPath === '/admin/courses' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/admin/courses' ? 'page' : 'false' %>" data-sh-i18n-key="admin.courses">Courses</a>
+      <a href="/admin/lecturer-requests" class="<%= currentPath.startsWith('/admin/lecturer-requests') ? 'is-active' : '' %>" aria-current="<%= currentPath.startsWith('/admin/lecturer-requests') ? 'page' : 'false' %>" data-sh-i18n-key="admin.requests">Lecturer requests</a>
+      <a href="/admin/settings" class="<%= currentPath === '/admin/settings' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/admin/settings' ? 'page' : 'false' %>" data-sh-i18n-key="admin.settings">Settings</a>
+      <a href="/admin/audit" class="<%= currentPath === '/admin/audit' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/admin/audit' ? 'page' : 'false' %>" data-sh-i18n-key="admin.audit">Audit log</a>
+      <a href="<%= publicUrl %>/" data-sh-i18n-key="public.website">Public Website</a>
     </nav>
-    <div class="sh-portal-account"><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Sign out"><%- icon('log-out', { size: 17 }) %></button></form></div>
+    <div class="sh-portal-account"><%- include('./language-switcher') %><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Sign out" data-sh-i18n-aria-key="public.signOut"><%- icon('log-out', { size: 17 }) %></button></form></div>
   </div>
 </header>

@@ -11,7 +11,7 @@
   function showFeedback(message, kind = 'info') {
     if (!feedback) return;
     feedback.className = `sh-alert sh-alert--${kind}`;
-    feedback.textContent = message;
+    feedback.textContent = window.studyHubI18n?.static(message) || message;
     feedback.hidden = false;
   }
 
@@ -29,7 +29,7 @@
 
     const badge = document.createElement('span');
     badge.className = 'sh-badge sh-badge--neutral';
-    badge.textContent = message.role === 'assistant' ? 'StudyHub AI' : 'Bạn';
+    badge.textContent = message.role === 'assistant' ? 'StudyHub AI' : (window.studyHubI18n?.static('Bạn') || 'Bạn');
     const body = document.createElement('p');
     body.textContent = message.content;
     const time = document.createElement('time');
@@ -58,7 +58,7 @@
     const button = document.createElement('button');
     button.className = 'sh-btn sh-btn--outline sh-btn--sm';
     button.type = 'submit';
-    button.textContent = 'Thử lại câu hỏi này';
+    button.textContent = window.studyHubI18n?.static('Thử lại câu hỏi này') || 'Thử lại câu hỏi này';
     form.append(csrf, id, button);
     article.append(form);
   }

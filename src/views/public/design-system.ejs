@@ -11,7 +11,7 @@
       <!-- Header -->
       <section class="sh-stack">
         <nav class="sh-breadcrumbs" aria-label="Breadcrumb">
-          <a href="/">Trang chủ</a>
+          <a href="/" data-sh-i18n-static><span>Trang chủ</span></a>
           <span>/</span>
           <span aria-current="page">Design System</span>
         </nav>
@@ -29,7 +29,7 @@
       <section id="tokens" class="sh-card sh-stack-lg">
         <div class="sh-row-between">
           <h2 class="sh-h2">1. Màu sắc &amp; Typography</h2>
-          <span class="sh-caption">Spacing hệ 4px • Font: Be Vietnam Pro &amp; Inter</span>
+          <span class="sh-caption"><span data-sh-i18n-key="copy.4px-spacing-scale-fonts-be-vietnam-p-16f43e84">Spacing hệ 4px • Font: Be Vietnam Pro &amp; Inter</span></span>
         </div>
 
         <div class="sh-grid-4">
@@ -84,38 +84,38 @@
         <h2 class="sh-h2">3. Form Controls &amp; Validation States</h2>
         <form class="sh-grid-2" onsubmit="return false;">
           <div class="sh-field">
-            <label for="ds-input-default" class="sh-label">Họ và tên <span class="sh-label-req">*</span></label>
+            <label for="ds-input-default" class="sh-label"><span data-sh-i18n-key="copy.full-name-c5c88f32">Họ và tên</span> <span class="sh-label-req">*</span></label>
             <div class="sh-input-wrap">
               <span class="sh-input-icon"><%- icon('user', { size: 16 }) %></span>
-              <input id="ds-input-default" type="text" class="sh-input sh-input--has-icon" placeholder="Nhập họ tên người học" />
+              <input id="ds-input-default" type="text" class="sh-input sh-input--has-icon" placeholder="Nhập họ tên người học" data-sh-i18n-placeholder="Nhập họ tên người học" />
             </div>
             <span class="sh-hint">Ví dụ: Nguyễn Minh Anh</span>
           </div>
 
           <div class="sh-field is-error">
-            <label for="ds-input-error" class="sh-label">Email (Trạng thái lỗi)</label>
+            <label for="ds-input-error" class="sh-label" data-sh-i18n-key="copy.email-error-state-a0d629e8">Email (Trạng thái lỗi)</label>
             <input id="ds-input-error" type="email" class="sh-input" value="email-khong-hop-le" aria-invalid="true" />
-            <span class="sh-error-text"><%- icon('alert-circle', { size: 14 }) %> Vui lòng nhập địa chỉ email hợp lệ.</span>
+            <span class="sh-error-text"><%- icon('alert-circle', { size: 14 }) %> <span data-sh-i18n-key="copy.please-enter-a-valid-email-address-a663e20a">Vui lòng nhập địa chỉ email hợp lệ.</span></span>
           </div>
 
           <div class="sh-field is-success">
-            <label for="ds-input-success" class="sh-label">Tên tài khoản (Hợp lệ)</label>
+            <label for="ds-input-success" class="sh-label" data-sh-i18n-key="copy.account-name-valid-8abbcbcd">Tên tài khoản (Hợp lệ)</label>
             <input id="ds-input-success" type="text" class="sh-input" value="studyhub_learner" />
-            <span class="sh-success-text"><%- icon('check-circle', { size: 14 }) %> Tên tài khoản khả dụng.</span>
+            <span class="sh-success-text"><%- icon('check-circle', { size: 14 }) %> <span data-sh-i18n-key="copy.account-name-is-available-b5e9b867">Tên tài khoản khả dụng.</span></span>
           </div>
 
           <div class="sh-field">
-            <label for="ds-select" class="sh-label">Chọn vai trò (Select)</label>
+            <label for="ds-select" class="sh-label" data-sh-i18n-static><span>Chọn vai trò (Select)</span></label>
             <select id="ds-select" class="sh-select">
-              <option value="learner">Learner — Người học</option>
-              <option value="lecturer">Lecturer — Giảng viên</option>
-              <option value="admin" disabled>Admin — Quản trị viên (Nội bộ)</option>
+              <option value="learner" data-sh-i18n-key="copy.learner-nguoi-hoc-188f722e">Learner — Người học</option>
+              <option value="lecturer" data-sh-i18n-key="copy.lecturer-giang-vien-a3f6053b">Lecturer — Giảng viên</option>
+              <option value="admin" disabled data-sh-i18n-static>Admin — Quản trị viên (Nội bộ)</option>
             </select>
           </div>
 
           <div class="sh-field">
-            <label for="ds-textarea" class="sh-label">Ghi chú học tập (Textarea)</label>
-            <textarea id="ds-textarea" class="sh-textarea" placeholder="Nhập mục tiêu học tập của bạn..."></textarea>
+            <label for="ds-textarea" class="sh-label" data-sh-i18n-key="copy.learning-notes-textarea-65c3870b">Ghi chú học tập (Textarea)</label>
+            <textarea id="ds-textarea" class="sh-textarea" placeholder="Nhập mục tiêu học tập của bạn..." data-sh-i18n-placeholder="Nhập mục tiêu học tập của bạn..."></textarea>
           </div>
 
           <div class="sh-stack">
@@ -199,7 +199,7 @@
           </div>
           <div class="sh-alert sh-alert--danger" role="alert">
             <%- icon('alert-triangle', { size: 18 }) %>
-            <div><strong>Cảnh báo lỗi:</strong> Không thể kết nối dịch vụ khi chưa cấu hình API key.</div>
+            <div><strong data-sh-i18n-static><span>Cảnh báo lỗi:</span></strong> Không thể kết nối dịch vụ khi chưa cấu hình API key.</div>
           </div>
         </div>
       </section>
@@ -228,7 +228,7 @@
                 <div class="sh-stat-value">Mẫu UI</div>
                 <div class="sh-stat-label">Khóa học đang theo dõi (dữ liệu mẫu)</div>
                 <div class="sh-progress">
-                  <div class="sh-progress-header"><span>Tiến độ mẫu</span><span>65%</span></div>
+                  <div class="sh-progress-header"><span data-sh-i18n-static><span>Tiến độ mẫu</span></span><span>65%</span></div>
                   <div class="sh-progress-track" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ học tập mẫu">
                     <div class="sh-progress-fill" style="width: 65%;"></div>
                   </div>
@@ -240,7 +240,7 @@
                 <div class="sh-stat-value">Mẫu UI</div>
                 <div class="sh-stat-label">Bài học hoàn thành (dữ liệu mẫu)</div>
                 <div class="sh-progress">
-                  <div class="sh-progress-header"><span>Hoàn thành</span><span>100%</span></div>
+                  <div class="sh-progress-header"><span data-sh-i18n-static><span>Hoàn thành</span></span><span>100%</span></div>
                   <div class="sh-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Bài học hoàn thành mẫu">
                     <div class="sh-progress-fill sh-progress-fill--success" style="width: 100%;"></div>
                   </div>
@@ -249,10 +249,10 @@
 
               <article class="sh-card sh-card--interactive sh-stat-card">
                 <span class="sh-stat-icon"><%- icon('sparkles', { size: 20 }) %></span>
-                <div class="sh-stat-value">Chưa cấu hình</div>
-                <div class="sh-stat-label">Hạn mức AI hiển thị khi có dữ liệu thực</div>
+                <div class="sh-stat-value"><span data-sh-i18n-key="copy.not-configured-203d84a2">Chưa cấu hình</span></div>
+                <div class="sh-stat-label"><span data-sh-i18n-key="copy.ai-limits-appear-when-real-data-is-a-39fd2b62">Hạn mức AI hiển thị khi có dữ liệu thực</span></div>
                 <div class="sh-progress">
-                  <div class="sh-progress-header"><span>Trạng thái</span><span>Giai đoạn 7</span></div>
+                  <div class="sh-progress-header"><span data-sh-i18n-static><span>Trạng thái</span></span><span>Giai đoạn 7</span></div>
                   <div class="sh-progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Hạn mức AI">
                     <div class="sh-progress-fill sh-progress-fill--accent" style="width: 0%;"></div>
                   </div>
@@ -266,23 +266,23 @@
               <table class="sh-table sh-table--responsive">
                 <thead>
                   <tr>
-                    <th>Tài liệu mẫu</th>
-                    <th>Định dạng</th>
-                    <th>Quyền truy cập</th>
-                    <th>Trạng thái</th>
+                    <th data-sh-i18n-static><span>Tài liệu mẫu</span></th>
+                    <th data-sh-i18n-static><span>Định dạng</span></th>
+                    <th data-sh-i18n-static><span>Quyền truy cập</span></th>
+                    <th data-sh-i18n-static><span>Trạng thái</span></th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td data-label="Tài liệu mẫu">Tổng quan Cấu trúc dữ liệu</td>
                     <td data-label="Định dạng"><span class="sh-badge sh-badge--info">PDF</span></td>
-                    <td data-label="Quyền truy cập">Riêng tư</td>
-                    <td data-label="Trạng thái"><span class="sh-badge sh-badge--success">Sẵn sàng</span></td>
+                    <td data-label="Quyền truy cập" data-sh-i18n-static><span>Riêng tư</span></td>
+                    <td data-label="Trạng thái"><span class="sh-badge sh-badge--success" data-sh-i18n-static><span>Sẵn sàng</span></span></td>
                   </tr>
                   <tr>
                     <td data-label="Tài liệu mẫu">Slide Bài giảng Tuần 1</td>
                     <td data-label="Định dạng"><span class="sh-badge sh-badge--warning">PPTX</span></td>
-                    <td data-label="Quyền truy cập">Nhóm học tập</td>
+                    <td data-label="Quyền truy cập" data-sh-i18n-static><span>Nhóm học tập</span></td>
                     <td data-label="Trạng thái"><span class="sh-badge sh-badge--primary">Mẫu UI</span></td>
                   </tr>
                 </tbody>
@@ -333,7 +333,7 @@
               </a>
               <a href="#portal-shell" class="sh-nav-link">
                 <%- icon('book-open', { size: 18 }) %>
-                <span class="sh-sidebar-label">Khóa học</span>
+                <span class="sh-sidebar-label" data-sh-i18n-static><span>Khóa học</span></span>
               </a>
               <a href="#portal-shell" class="sh-nav-link">
                 <%- icon('sparkles', { size: 18 }) %>
@@ -362,13 +362,13 @@
                 <span>Thu gọn Sidebar</span>
               </button>
               <div class="sh-row">
-                <span class="sh-badge sh-badge--neutral"><%- icon('bell', { size: 14 }) %> Thông báo</span>
+                <span class="sh-badge sh-badge--neutral"><%- icon('bell', { size: 14 }) %> <span data-sh-i18n-key="copy.notifications-622e1e6b">Thông báo</span></span>
               </div>
             </div>
 
             <div class="sh-portal-workspace sh-portal-workspace--with-panel">
               <div class="sh-portal-content sh-stack">
-                <div class="sh-h3">Khu vực làm việc chính</div>
+                <div class="sh-h3"><span data-sh-i18n-key="copy.main-workspace-012fe7a3">Khu vực làm việc chính</span></div>
                 <p class="sh-body-sm" style="margin: 0;">
                   Sidebar tự co giãn từ 248px xuống 72px trên Tablet/Desktop và ẩn thành menu điều hướng trên Mobile.
                 </p>
@@ -390,7 +390,7 @@
           <div class="sh-upload" data-sh-upload>
             <div class="sh-upload-dropzone" data-sh-upload-dropzone tabindex="0" role="button" aria-label="Chọn hoặc kéo thả tài liệu PDF, Word, PowerPoint">
               <span class="sh-stat-icon"><%- icon('upload-cloud', { size: 20 }) %></span>
-              <strong>Chọn hoặc kéo thả tài liệu</strong>
+              <strong data-sh-i18n-static><span>Chọn hoặc kéo thả tài liệu</span></strong>
               <span class="sh-caption">Hỗ trợ PDF, DOC, DOCX, PPT, PPTX (tối đa 10MB)</span>
               <input type="file" class="sr-only" accept=".pdf,.doc,.docx,.ppt,.pptx" />
             </div>
@@ -431,14 +431,14 @@
             <div class="sh-ai-msg sh-ai-msg--assistant sh-stack-sm">
               <div class="sh-row-between">
                 <span class="sh-badge sh-badge--accent"><%- icon('sparkles', { size: 12 }) %> AI Assistant Preview</span>
-                <span class="sh-caption">Chưa kết nối API</span>
+                <span class="sh-caption" data-sh-i18n-static><span>Chưa kết nối API</span></span>
               </div>
               <p style="margin: 0;">Đây là khung hiển thị hội thoại mẫu. Module AI thực tế sẽ được tích hợp ở Giai đoạn 7 khi API provider được cấu hình.</p>
             </div>
           </div>
 
           <div class="sh-ai-composer">
-            <label for="ds-ai-input" class="sr-only">Nhập câu hỏi cho StudyHub AI</label>
+            <label for="ds-ai-input" class="sr-only" data-sh-i18n-static><span>Nhập câu hỏi cho StudyHub AI</span></label>
             <textarea id="ds-ai-input" class="sh-textarea" style="min-height: 64px;" placeholder="Nhập câu hỏi học tập hoặc đính kèm tài liệu..."></textarea>
             <div class="sh-row-between">
               <span class="sh-caption">AI có thể đưa ra thông tin cần kiểm chứng lại.</span>
@@ -468,7 +468,7 @@
         </p>
       </div>
       <div class="sh-modal-footer">
-        <button type="button" class="sh-btn sh-btn--outline" data-sh-modal-close="sh-demo-modal">Hủy</button>
+        <button type="button" class="sh-btn sh-btn--outline" data-sh-modal-close="sh-demo-modal" data-sh-i18n-static><span>Hủy</span></button>
         <button
           type="button"
           class="sh-btn sh-btn--primary"
@@ -477,8 +477,8 @@
           data-sh-toast-type="info"
           data-sh-toast-title="Đã xác nhận"
           data-sh-toast-message="Modal đã đóng và trả focus đúng vị trí."
-        >
-          Xác nhận
+         data-sh-i18n-static>
+          <span>Xác nhận</span>
         </button>
       </div>
     </div>

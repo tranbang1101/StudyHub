@@ -65,9 +65,10 @@ test.describe('Admin lecturer upgrade approvals', () => {
     await expect(page.getByText('Chờ xử lý')).toBeVisible();
     await page.getByRole('button', { name: 'Phê duyệt' }).click();
     await expect(page.getByRole('dialog', { name: 'Xác nhận phê duyệt' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toContainText('Vai trò tài khoản sẽ được đổi sang Lecturer.');
     await page.getByRole('dialog').getByRole('button', { name: 'Xác nhận phê duyệt' }).click();
     await expect(page).toHaveURL(new RegExp(`/admin/lecturer-requests/${requestId}\\?saved=approved`));
-    await expect(page.getByRole('status')).toContainText('Đã phê duyệt');
+    await expect(page.locator('.sh-alert[role="status"]')).toContainText('Đã phê duyệt');
     await page.goto('/admin/lecturer-requests?status=approved');
     await expect(page.getByText(learner.email)).toBeVisible();
     const role = await page.request.get(`/health`);
@@ -114,11 +115,17 @@ test.describe('Admin lecturer upgrade approvals', () => {
     const inviteEmail = `trusted-${Date.now()}@example.test`;
     await login(page, admin.email);
     await page.goto('/admin/users');
+    const userTable = page.getByRole('region', { name: 'Tài khoản người dùng. Cuộn ngang để xem thêm cột.' });
+    await expect(userTable).toHaveAttribute('tabindex', '0');
+    await userTable.focus();
+    await expect(userTable).toBeFocused();
+    await expect(page.locator('.sh-portal-nav a[aria-current="page"]')).toHaveText('Người dùng');
+    await expect(page.locator('.sh-admin-access-form label[for^="role-"]').first()).toContainText('Vai trò của');
     const inviteForm = page.locator('form[action="/admin/users/lecturer-invitations"]');
     await inviteForm.locator('[name="fullName"]').fill('Trusted Guest Lecturer');
     await inviteForm.locator('[name="email"]').fill(inviteEmail);
-    await inviteForm.getByRole('button', { name: 'Create invitation' }).click();
-    await expect(page.getByRole('heading', { name: 'Invitation link created' })).toBeVisible();
+    await inviteForm.getByRole('button', { name: 'Tạo lời mời' }).click();
+    await expect(page.getByRole('heading', { name: 'Đã tạo liên kết lời mời' })).toBeVisible();
     const inviteUrl = await page.locator('#lecturer-invite-url').inputValue();
     const invitedContext = await page.context().browser().newContext();
     const invitedPage = await invitedContext.newPage();
@@ -128,7 +135,7 @@ test.describe('Admin lecturer upgrade approvals', () => {
     await invitedPage.locator('#invite-confirm-password').fill('trusted-lecturer-password');
     await invitedPage.getByRole('button', { name: 'Chấp nhận lời mời' }).click();
     await expect(invitedPage).toHaveURL(/\/lecturer$/);
-    await expect(invitedPage.getByRole('heading', { name: 'Welcome, Trusted Guest Lecturer' })).toBeVisible();
+    await expect(invitedPage.getByRole('heading', { name: /Trusted Guest Lecturer/ })).toBeVisible();
     withDb((db) => {
       const account = db.prepare('SELECT u.id,r.code AS role_code,i.accepted_at FROM users u JOIN roles r ON r.id=u.role_id JOIN lecturer_invitations i ON i.accepted_user_id=u.id WHERE u.email=?').get(inviteEmail);
       expect(account.role_code).toBe('lecturer');

@@ -5,18 +5,18 @@
   <%- include('../partials/header-public') %>
   <main id="main-content" class="sh-auth-main">
     <section class="sh-auth-card sh-profile-card" aria-labelledby="profile-title">
-      <span class="sh-badge sh-badge--primary">Hồ sơ cá nhân</span>
-      <h1 id="profile-title" class="sh-h1">Thông tin của bạn</h1>
-      <p class="sh-body-sm">Quản lý thông tin cơ bản của tài khoản StudyHub.</p>
-      <% if (saved) { %><div class="sh-alert sh-alert--success" role="status">Thông tin hồ sơ đã được cập nhật.</div><% } %>
+      <span class="sh-badge sh-badge--primary" data-sh-i18n-static><span>Hồ sơ cá nhân</span></span>
+      <h1 id="profile-title" class="sh-h1" data-sh-i18n-static><span>Thông tin của bạn</span></h1>
+      <p class="sh-body-sm" data-sh-i18n-static><span>Quản lý thông tin cơ bản của tài khoản StudyHub.</span></p>
+      <% if (saved) { %><div class="sh-alert sh-alert--success" role="status"><span data-sh-i18n-key="copy.profile-information-has-been-updated-1d724296">Thông tin hồ sơ đã được cập nhật.</span></div><% } %>
       <form action="/profile" method="post" class="sh-auth-form">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-        <div class="sh-field <%= errors && errors.fullName ? 'is-error' : '' %>"><label class="sh-label" for="profile-full-name">Họ và tên</label><input class="sh-input" id="profile-full-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="100" required value="<%= user.full_name %>" /><% if (errors && errors.fullName) { %><span class="sh-error-text"><%= errors.fullName %></span><% } %></div>
-        <div class="sh-field"><label class="sh-label" for="profile-email">Email</label><input class="sh-input" id="profile-email" type="email" value="<%= user.email %>" readonly /><span class="sh-hint">Email hiện chưa thể thay đổi từ hồ sơ.</span></div>
-        <div class="sh-field"><label class="sh-label" for="profile-role">Vai trò</label><input class="sh-input" id="profile-role" value="<%= user.role_name %>" readonly /><span class="sh-hint">Vai trò được quản lý phía máy chủ.</span></div>
-        <div class="sh-field <%= errors && errors.bio ? 'is-error' : '' %>"><label class="sh-label" for="profile-bio">Giới thiệu</label><textarea class="sh-textarea" id="profile-bio" name="bio" maxlength="500" aria-describedby="profile-bio-hint"><%= user.bio || '' %></textarea><span class="sh-hint" id="profile-bio-hint">Tối đa 500 ký tự.</span><% if (errors && errors.bio) { %><span class="sh-error-text"><%= errors.bio %></span><% } %></div>
-        <div class="sh-profile-summary"><span class="sh-badge sh-badge--neutral">Gói <%= user.tier_name %></span><span class="sh-caption">Tạo tài khoản: <%= user.created_at || '' %></span></div>
-        <button type="submit" class="sh-btn sh-btn--primary sh-btn--lg">Lưu thay đổi</button>
+        <div class="sh-field <%= errors && errors.fullName ? 'is-error' : '' %>"><label class="sh-label" for="profile-full-name" data-sh-i18n-static><span>Họ và tên</span></label><input class="sh-input" id="profile-full-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="100" required value="<%= user.full_name %>" /><% if (errors && errors.fullName) { %><span class="sh-error-text"><%= errors.fullName %></span><% } %></div>
+        <div class="sh-field"><label class="sh-label" for="profile-email">Email</label><input class="sh-input" id="profile-email" type="email" value="<%= user.email %>" readonly /><span class="sh-hint" data-sh-i18n-static><span>Email hiện chưa thể thay đổi từ hồ sơ.</span></span></div>
+        <div class="sh-field"><label class="sh-label" for="profile-role" data-sh-i18n-static><span>Vai trò</span></label><input class="sh-input" id="profile-role" value="<%= user.role_name %>" readonly /><span class="sh-hint" data-sh-i18n-static><span>Vai trò được quản lý phía máy chủ.</span></span></div>
+        <div class="sh-field <%= errors && errors.bio ? 'is-error' : '' %>"><label class="sh-label" for="profile-bio" data-sh-i18n-static><span>Giới thiệu</span></label><textarea class="sh-textarea" id="profile-bio" name="bio" maxlength="500" aria-describedby="profile-bio-hint"><%= user.bio || '' %></textarea><span class="sh-hint" id="profile-bio-hint" data-sh-i18n-key="copy.maximum-500-characters-b06cb68e">Tối đa 500 ký tự.</span><% if (errors && errors.bio) { %><span class="sh-error-text"><%= errors.bio %></span><% } %></div>
+        <div class="sh-profile-summary"><span class="sh-badge sh-badge--neutral" data-sh-i18n-static>Gói <%= user.tier_name %></span><span class="sh-caption"><span data-sh-i18n-static>Tạo tài khoản:</span> <%= user.created_at || '' %></span></div>
+        <button type="submit" class="sh-btn sh-btn--primary sh-btn--lg" data-sh-i18n-static><span>Lưu thay đổi</span></button>
       </form>
     </section>
   </main>

@@ -1,17 +1,17 @@
-<a href="#main-content" class="sh-skip-link">Bỏ qua điều hướng</a>
+<a href="#main-content" class="sh-skip-link" data-sh-i18n-static>Bỏ qua điều hướng</a>
 <header class="sh-portal-header">
   <div class="sh-container sh-portal-header-inner">
     <a href="/portal" class="sh-brand"><span class="sh-brand-mark" aria-hidden="true">S</span><span>StudyHub</span></a>
-    <nav aria-label="Điều hướng không gian học tập" class="sh-portal-nav">
-      <a href="/portal" class="<%= currentPath === '/portal' ? 'is-active' : '' %>">Tổng quan</a>
-      <a href="/portal/courses" class="<%= currentPath.startsWith('/portal/courses') ? 'is-active' : '' %>">Khóa học</a>
-      <a href="/portal/courses" class="<%= currentPath.startsWith('/portal/assessment') ? 'is-active' : '' %>">Đánh giá miễn phí</a>
-      <a href="/portal/library" class="<%= currentPath === '/portal/library' ? 'is-active' : '' %>">Thư viện</a>
-      <a href="/portal/groups" class="<%= currentPath === '/portal/groups' ? 'is-active' : '' %>">Nhóm học</a>
-      <a href="/portal/notifications" class="<%= currentPath === '/portal/notifications' ? 'is-active' : '' %>">Thông báo</a>
-      <a href="/ai/workspace" class="<%= currentPath.startsWith('/ai/workspace') ? 'is-active' : '' %>">AI Workspace</a>
-      <a href="<%= publicUrl %>/">Website StudyHub</a>
+    <nav aria-label="Điều hướng không gian học tập" class="sh-portal-nav" data-sh-i18n-aria-key="learner.nav">
+      <a href="/portal" class="<%= currentPath === '/portal' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/portal' ? 'page' : 'false' %>" data-sh-i18n-key="learner.overview">Tổng quan</a>
+      <a href="/portal/courses" class="<%= currentPath.startsWith('/portal/courses') ? 'is-active' : '' %>" aria-current="<%= currentPath.startsWith('/portal/courses') ? 'page' : 'false' %>" data-sh-i18n-key="learner.courses">Khóa học</a>
+      <a href="/portal/courses" class="<%= currentPath.startsWith('/portal/assessment') ? 'is-active' : '' %>" aria-current="<%= currentPath.startsWith('/portal/assessment') ? 'page' : 'false' %>" data-sh-i18n-key="learner.assessment">Đánh giá miễn phí</a>
+      <a href="/portal/library" class="<%= currentPath === '/portal/library' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/portal/library' ? 'page' : 'false' %>" data-sh-i18n-key="learner.library">Thư viện</a>
+      <a href="/portal/groups" class="<%= currentPath === '/portal/groups' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/portal/groups' ? 'page' : 'false' %>" data-sh-i18n-key="learner.groups">Nhóm học</a>
+      <a href="/portal/notifications" class="<%= currentPath === '/portal/notifications' ? 'is-active' : '' %>" aria-current="<%= currentPath === '/portal/notifications' ? 'page' : 'false' %>" data-sh-i18n-key="learner.notifications">Thông báo</a>
+      <a href="/ai/workspace" class="<%= currentPath.startsWith('/ai/workspace') ? 'is-active' : '' %>" aria-current="<%= currentPath.startsWith('/ai/workspace') ? 'page' : 'false' %>" data-sh-i18n-key="public.aiWorkspace">AI Workspace</a>
+      <a href="<%= publicUrl %>/" data-sh-i18n-key="learner.website">Website StudyHub</a>
     </nav>
-    <div class="sh-portal-account"><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Đăng xuất"><%- icon('log-out', { size: 17 }) %></button></form></div>
+    <div class="sh-portal-account"><%- include('./language-switcher') %><a href="/profile"><%- icon('user', { size: 16 }) %><span><%= currentUser.full_name %></span></a><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<%= csrfToken %>" /><button type="submit" aria-label="Đăng xuất" data-sh-i18n-aria-key="public.signOut"><%- icon('log-out', { size: 17 }) %></button></form></div>
   </div>
 </header>

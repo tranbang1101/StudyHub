@@ -24,8 +24,9 @@
   function showToast(options) {
     const opts = typeof options === 'string' ? { message: options } : options || {};
     const type = opts.type || 'info';
-    const title = opts.title || '';
-    const message = opts.message || '';
+    const localize = (value) => window.studyHubI18n?.static(value) || value;
+    const title = localize(opts.title || '');
+    const message = localize(opts.message || '');
     const duration = typeof opts.duration === 'number' ? opts.duration : 4500;
 
     const region = ensureToastRegion();
@@ -47,7 +48,7 @@
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'sh-btn sh-btn--ghost sh-btn--sm';
-    closeBtn.setAttribute('aria-label', 'Đóng thông báo');
+    closeBtn.setAttribute('aria-label', localize('Đóng thông báo'));
     closeBtn.textContent = '×';
     closeBtn.addEventListener('click', () => toast.remove());
 
@@ -271,14 +272,14 @@
         if (!validExt) {
           dropzone.classList.add('is-error');
           errorBox.hidden = false;
-          errorBox.textContent = 'Định dạng không hỗ trợ. Chỉ chấp nhận PDF, DOC, DOCX, PPT, PPTX.';
+          errorBox.textContent = window.studyHubI18n?.static('Định dạng không hỗ trợ. Chỉ chấp nhận PDF, DOC, DOCX, PPT, PPTX.') || 'Định dạng không hỗ trợ. Chỉ chấp nhận PDF, DOC, DOCX, PPT, PPTX.';
           return;
         }
 
         if (file.size > MAX_FILE_BYTES) {
           dropzone.classList.add('is-error');
           errorBox.hidden = false;
-          errorBox.textContent = 'Dung lượng tệp vượt quá giới hạn 10MB.';
+          errorBox.textContent = window.studyHubI18n?.static('Dung lượng tệp vượt quá giới hạn 10MB.') || 'Dung lượng tệp vượt quá giới hạn 10MB.';
           return;
         }
 
@@ -290,14 +291,15 @@
         nameEl.textContent = file.name;
         const sizeEl = document.createElement('div');
         sizeEl.className = 'sh-caption';
-        sizeEl.textContent = `${Math.max(1, Math.round(file.size / 1024))} KB • Sẵn sàng tải lên`;
+        const readyLabel = window.studyHubI18n?.static('Sẵn sàng tải lên') || 'Sẵn sàng tải lên';
+        sizeEl.textContent = `${Math.max(1, Math.round(file.size / 1024))} KB • ${readyLabel}`;
         meta.appendChild(nameEl);
         meta.appendChild(sizeEl);
 
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'sh-btn sh-btn--ghost sh-btn--sm';
-        removeBtn.textContent = 'Xóa';
+        removeBtn.textContent = window.studyHubI18n?.static('Xóa') || 'Xóa';
         removeBtn.addEventListener('click', () => {
           input.value = '';
           preview.innerHTML = '';

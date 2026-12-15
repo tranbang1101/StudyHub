@@ -10,53 +10,53 @@
 <body class="sh-public-page sh-course-detail-page sh-detail-refresh">
   <%- include('../partials/header-public') %>
   <main id="main-content" class="sh-container sh-detail-container">
-    <nav class="sh-breadcrumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span>/</span><a href="/courses">Khám phá khóa học</a><span>/</span><span aria-current="page"><%= course.title %></span></nav>
+    <nav class="sh-breadcrumbs" aria-label="Đường dẫn" data-sh-i18n-aria="Đường dẫn"><a href="/" data-sh-i18n-static><span>Trang chủ</span></a><span>/</span><a href="/courses" data-sh-i18n-static><span>Khám phá khóa học</span></a><span>/</span><span aria-current="page"><%= course.title %></span></nav>
     <% if (notice) { %><p class="sh-inline-notice" role="status"><%= notice %></p><% } %>
     <header class="sh-detail-hero">
-      <div class="sh-detail-cover sh-detail-cover--illustrated" role="img" aria-label="Đồ họa nhận diện cho khóa học <%= course.category_name || 'StudyHub' %>"><span class="sh-detail-art-orbit sh-detail-art-orbit--one" aria-hidden="true"></span><span class="sh-detail-art-orbit sh-detail-art-orbit--two" aria-hidden="true"></span><span class="sh-detail-art-sticker"><%- icon('sparkles', { size: 18 }) %> HỌC TẬP CÓ ĐỊNH HƯỚNG</span><span class="sh-detail-art-book"><%- icon('book-open-check', { size: 42 }) %></span><span class="sh-detail-art-category"><small>CHỦ ĐỀ</small><b><%= course.category_name || 'Khóa học' %></b></span><span class="sh-detail-art-caption">STUDYHUB · COURSE</span></div>
+      <div class="sh-detail-cover sh-detail-cover--illustrated" role="img" aria-label="Đồ họa nhận diện cho khóa học <%= course.category_name || 'StudyHub' %>"><span class="sh-detail-art-orbit sh-detail-art-orbit--one" aria-hidden="true"></span><span class="sh-detail-art-orbit sh-detail-art-orbit--two" aria-hidden="true"></span><span class="sh-detail-art-sticker"><%- icon('sparkles', { size: 18 }) %> <span data-sh-i18n-key="copy.purposeful-learning-30650d5c">HỌC TẬP CÓ ĐỊNH HƯỚNG</span></span><span class="sh-detail-art-book"><%- icon('book-open-check', { size: 42 }) %></span><span class="sh-detail-art-category"><small data-sh-i18n-key="copy.topic-48f8bc4d">CHỦ ĐỀ</small><b><%= course.category_name || 'Khóa học' %></b></span><span class="sh-detail-art-caption">STUDYHUB · COURSE</span></div>
       <div class="sh-detail-heading">
         <span class="sh-badge sh-badge--primary"><%= course.category_name || 'Khóa học' %></span>
         <h1 class="sh-display"><%= course.title %></h1>
         <p class="sh-public-lead"><%= course.description %></p>
-        <div class="sh-detail-facts"><span><%- icon('layers', { size: 16 }) %><%= course.lesson_count %> bài học</span><span><%- icon('signal', { size: 16 }) %><%= course.level === 'all' ? 'Mọi trình độ' : course.level %></span><span class="sh-badge sh-badge--success">Miễn phí</span></div>
-        <% if (course.lecturer_slug) { %><a class="sh-detail-instructor" href="/lecturers/<%= encodeURIComponent(course.lecturer_slug) %>"><% if (course.lecturer_avatar) { %><img src="<%= course.lecturer_avatar %>" alt=""><% } %><span><b><%= course.lecturer_name %></b><small><%= course.lecturer_headline %></small></span><%- icon('arrow-up-right', { size: 16 }) %></a><% } else if (course.lecturer_id) { %><p class="sh-caption">Giảng viên: <%= course.lecturer_name %></p><% } %>
+        <div class="sh-detail-facts"><span><%- icon('layers', { size: 16 }) %><%= course.lesson_count %> <span data-sh-i18n-key="copy.lessons-defaabf7">bài học</span></span><span><%- icon('signal', { size: 16 }) %><% if (course.level === 'all') { %><span data-sh-i18n-key="copy.all-levels-4e4bb92c">Mọi trình độ</span><% } else { %><%= course.level %><% } %></span><span class="sh-badge sh-badge--success" data-sh-i18n-static><span>Miễn phí</span></span></div>
+        <% if (course.lecturer_slug) { %><a class="sh-detail-instructor" href="/lecturers/<%= encodeURIComponent(course.lecturer_slug) %>"><% if (course.lecturer_avatar) { %><img src="<%= course.lecturer_avatar %>" alt=""><% } %><span><b><%= course.lecturer_name %></b><small><%= course.lecturer_headline %></small></span><%- icon('arrow-up-right', { size: 16 }) %></a><% } else if (course.lecturer_id) { %><p class="sh-caption"><span data-sh-i18n-key="copy.instructor-930ad0a1">Giảng viên:</span> <%= course.lecturer_name %></p><% } %>
       </div>
     </header>
 
     <div class="sh-detail-layout">
       <div class="sh-detail-main">
-        <section class="sh-public-section sh-detail-section"><h2 class="sh-h2">Giới thiệu khóa học</h2><p><%= course.description %></p></section>
+        <section class="sh-public-section sh-detail-section"><h2 class="sh-h2" data-sh-i18n-static><span>Giới thiệu khóa học</span></h2><p><%= course.description %></p></section>
         <section class="sh-public-section sh-detail-section" id="curriculum">
-          <h2 class="sh-h2">Nội dung khóa học</h2>
+          <h2 class="sh-h2" data-sh-i18n-static><span>Nội dung khóa học</span></h2>
           <% if (course.modules.length) { %>
             <div class="sh-curriculum"><% course.modules.forEach((module, index) => { %>
               <details class="sh-curriculum-module" <%= index === 0 ? 'open' : '' %>>
-                <summary><span><b>Chương <%= index + 1 %>: <%= module.title %></b><small><%= module.lesson_count %> bài học</small></span><%- icon('chevron-down', { size: 18 }) %></summary>
+                <summary><span><b><span data-sh-i18n-key="copy.chapter-859496fc">Chương</span> <%= index + 1 %>: <%= module.title %></b><small><%= module.lesson_count %> <span data-sh-i18n-key="copy.lessons-defaabf7">bài học</span></small></span><%- icon('chevron-down', { size: 18 }) %></summary>
                 <ol><% module.lessons.forEach((lesson) => { %>
                   <li><span class="sh-curriculum-lesson"><%- icon(lesson.is_preview ? 'play-circle' : 'lock', { size: 16 }) %><span><b><%= lesson.title %></b><% if (lesson.summary) { %><small><%= lesson.summary %></small><% } %></span></span>
-                    <% if (lesson.is_preview) { %><a class="sh-btn sh-btn--ghost sh-btn--sm" href="/courses/<%= encodeURIComponent(course.slug) %>/lessons/<%= lesson.id %>/preview">Xem trước</a><% } else { %><span class="sh-badge">Xem trong Portal</span><% } %>
+                    <% if (lesson.is_preview) { %><a class="sh-btn sh-btn--ghost sh-btn--sm" href="/courses/<%= encodeURIComponent(course.slug) %>/lessons/<%= lesson.id %>/preview" data-sh-i18n-static>Xem trước</a><% } else { %><span class="sh-badge" data-sh-i18n-static><span>Xem trong Portal</span></span><% } %>
                   </li>
                 <% }) %></ol>
               </details>
             <% }) %></div>
-          <% } else { %><div class="sh-course-state sh-course-state--empty"><h3 class="sh-h3">Nội dung đang được cập nhật</h3><p>Chương trình học chưa có bài học công khai.</p></div><% } %>
+          <% } else { %><div class="sh-course-state sh-course-state--empty"><h3 class="sh-h3" data-sh-i18n-static><span>Nội dung đang được cập nhật</span></h3><p data-sh-i18n-static><span>Chương trình học chưa có bài học công khai.</span></p></div><% } %>
         </section>
-        <% if (course.previewMaterials.length) { %><section class="sh-public-section sh-detail-section" aria-labelledby="course-materials-heading"><h2 class="sh-h2" id="course-materials-heading">Học liệu và nguồn tham khảo</h2><p class="sh-body-sm">Tài liệu gắn với bài học xem trước được mở để bạn kiểm tra nội dung và nguồn trước khi tham gia.</p><ul class="sh-course-preview-materials"><% course.previewMaterials.forEach((material) => { %><li><span><b><%= material.title %></b><small><%= material.description %></small></span><a class="sh-btn sh-btn--outline sh-btn--sm" href="<%= material.resource_url %>" target="_blank" rel="noopener noreferrer">Mở tài liệu <%- icon('arrow-up-right', { size: 15 }) %></a></li><% }) %></ul></section><% } %>
-        <% if (course.lecturer_slug) { %><section class="sh-public-section sh-detail-section"><h2 class="sh-h2">Giảng viên</h2><a class="sh-detail-instructor sh-detail-instructor--large" href="/lecturers/<%= encodeURIComponent(course.lecturer_slug) %>"><% if (course.lecturer_avatar) { %><img src="<%= course.lecturer_avatar %>" alt=""><% } else { %><span class="sh-avatar-placeholder"><%- icon('user', { size: 22 }) %></span><% } %><span><b><%= course.lecturer_name %></b><small><%= course.lecturer_short_bio || course.lecturer_headline %></small></span><span class="sh-btn sh-btn--outline sh-btn--sm">Hồ sơ giảng viên</span></a></section><% } %>
-        <section class="sh-public-section sh-detail-section"><h2 class="sh-h2">Đánh giá khóa học</h2><div class="sh-course-state sh-course-state--empty"><%- icon('message-circle', { size: 22 }) %><h3 class="sh-h3">Chưa có đánh giá</h3><p>Đánh giá sẽ xuất hiện khi có dữ liệu hợp lệ.</p></div></section>
-        <% if (course.relatedCourses.length) { %><section class="sh-public-section sh-detail-section"><h2 class="sh-h2">Khóa học liên quan</h2><div class="sh-discovery-grid"><% course.relatedCourses.forEach((relatedCourse) => { %><%- include('../partials/course-card', { course: relatedCourse, state: { view: 'grid' } }) %><% }) %></div></section><% } %>
+        <% if (course.previewMaterials.length) { %><section class="sh-public-section sh-detail-section" aria-labelledby="course-materials-heading"><h2 class="sh-h2" id="course-materials-heading" data-sh-i18n-static><span>Học liệu và nguồn tham khảo</span></h2><p class="sh-body-sm" data-sh-i18n-key="copy.resources-attached-to-preview-lesson-54ad68c6">Tài liệu gắn với bài học xem trước được mở để bạn kiểm tra nội dung và nguồn trước khi tham gia.</p><ul class="sh-course-preview-materials"><% course.previewMaterials.forEach((material) => { %><li><span><b><%= material.title %></b><small><%= material.description %></small></span><a class="sh-btn sh-btn--outline sh-btn--sm" href="<%= material.resource_url %>" target="_blank" rel="noopener noreferrer"><span data-sh-i18n-key="copy.open-resource-c5d26fa9">Mở tài liệu</span> <%- icon('arrow-up-right', { size: 15 }) %></a></li><% }) %></ul></section><% } %>
+        <% if (course.lecturer_slug) { %><section class="sh-public-section sh-detail-section"><h2 class="sh-h2" data-sh-i18n-key="copy.instructor-dc3ad138">Giảng viên</h2><a class="sh-detail-instructor sh-detail-instructor--large" href="/lecturers/<%= encodeURIComponent(course.lecturer_slug) %>"><% if (course.lecturer_avatar) { %><img src="<%= course.lecturer_avatar %>" alt=""><% } else { %><span class="sh-avatar-placeholder"><%- icon('user', { size: 22 }) %></span><% } %><span><b><%= course.lecturer_name %></b><small><%= course.lecturer_short_bio || course.lecturer_headline %></small></span><span class="sh-btn sh-btn--outline sh-btn--sm" data-sh-i18n-static><span>Hồ sơ giảng viên</span></span></a></section><% } %>
+        <section class="sh-public-section sh-detail-section"><h2 class="sh-h2" data-sh-i18n-static><span>Đánh giá khóa học</span></h2><div class="sh-course-state sh-course-state--empty"><%- icon('message-circle', { size: 22 }) %><h3 class="sh-h3" data-sh-i18n-static><span>Chưa có đánh giá</span></h3><p data-sh-i18n-static><span>Đánh giá sẽ xuất hiện khi có dữ liệu hợp lệ.</span></p></div></section>
+        <% if (course.relatedCourses.length) { %><section class="sh-public-section sh-detail-section"><h2 class="sh-h2" data-sh-i18n-static><span>Khóa học liên quan</span></h2><div class="sh-discovery-grid"><% course.relatedCourses.forEach((relatedCourse) => { %><%- include('../partials/course-card', { course: relatedCourse, state: { view: 'grid' } }) %><% }) %></div></section><% } %>
       </div>
 
       <aside class="sh-enrollment-card">
         <div class="sh-enrollment-cover"><%- icon('book-open', { size: 32 }) %></div>
-        <span class="sh-badge sh-badge--success">Miễn phí</span>
+        <span class="sh-badge sh-badge--success" data-sh-i18n-static><span>Miễn phí</span></span>
         <h2 class="sh-h3"><%= course.title %></h2>
-        <ul><li><%- icon('layers', { size: 16 }) %><%= course.lesson_count %> bài học</li><li><%- icon('user', { size: 16 }) %><%= course.lecturer_name || 'StudyHub' %></li></ul>
-        <a class="sh-btn sh-btn--primary sh-btn--full" href="<%= portalUrl %>/portal/courses/<%= encodeURIComponent(course.slug) %>">Mở khóa học trong Portal <%- icon('arrow-right', { size: 16 }) %></a>
-        <p class="sh-caption">Đăng ký và học tập được thực hiện trong Portal. Khóa học miễn phí, không cần thanh toán.</p>
+        <ul><li><%- icon('layers', { size: 16 }) %><%= course.lesson_count %> <span data-sh-i18n-key="copy.lessons-defaabf7">bài học</span></li><li><%- icon('user', { size: 16 }) %><%= course.lecturer_name || 'StudyHub' %></li></ul>
+        <a class="sh-btn sh-btn--primary sh-btn--full" href="<%= portalUrl %>/portal/courses/<%= encodeURIComponent(course.slug) %>"><span data-sh-i18n-key="copy.open-course-in-the-portal-45c4e3d4">Mở khóa học trong Portal</span> <%- icon('arrow-right', { size: 16 }) %></a>
+        <p class="sh-caption" data-sh-i18n-static><span>Đăng ký và học tập được thực hiện trong Portal. Khóa học miễn phí, không cần thanh toán.</span></p>
       </aside>
     </div>
-    <div class="sh-mobile-enroll"><a class="sh-btn sh-btn--primary sh-btn--full" href="<%= portalUrl %>/portal/courses/<%= encodeURIComponent(course.slug) %>">Mở khóa học trong Portal</a></div>
+    <div class="sh-mobile-enroll"><a class="sh-btn sh-btn--primary sh-btn--full" href="<%= portalUrl %>/portal/courses/<%= encodeURIComponent(course.slug) %>" data-sh-i18n-static>Mở khóa học trong Portal</a></div>
   </main>
   <%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
 </body>

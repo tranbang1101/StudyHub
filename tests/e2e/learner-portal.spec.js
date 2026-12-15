@@ -42,7 +42,7 @@ test.describe('Phase 4 Learner Portal', () => {
     await page.getByRole('link', { name: /Chu trình học có chủ đích/ }).click();
     await expect(page.getByRole('heading', { name: 'Chu trình học có chủ đích' })).toBeVisible();
     await page.getByRole('button', { name: /Đánh dấu hoàn thành/ }).click();
-    await expect(page.getByRole('status')).toContainText('Đã ghi nhận bài học hoàn thành');
+    await expect(page.locator('.sh-alert[role="status"]')).toContainText('Đã ghi nhận bài học hoàn thành');
 
     await page.goto('/portal/courses/hoc-tap-chu-dong');
     const goalSheet = page.locator('.sh-material-row').filter({ hasText: 'Cẩm nang học tập chủ động' });
@@ -53,7 +53,7 @@ test.describe('Phase 4 Learner Portal', () => {
 
     await page.goto('/portal/groups');
     await page.getByRole('button', { name: 'Tham gia nhóm' }).first().click();
-    await expect(page.getByRole('status')).toContainText('Bạn đã tham gia nhóm học');
+    await expect(page.locator('.sh-alert[role="status"]')).toContainText('Bạn đã tham gia nhóm học');
     await expect(page.getByText('Nhóm minh họa').first()).toBeVisible();
 
     await page.goto('/portal/notifications');
@@ -76,6 +76,13 @@ test.describe('Phase 4 Learner Portal', () => {
     await createLearner(page);
     await page.goto('/portal');
     await expect(page.locator('.sh-dashboard-welcome')).toBeVisible();
+    const activeNav = page.locator('.sh-portal-nav a[aria-current="page"]');
+    await expect(activeNav).toHaveCount(1);
+    const navTarget = await activeNav.boundingBox();
+    expect(navTarget?.height ?? 0).toBeGreaterThanOrEqual(44);
+    const signOut = await page.getByRole('button', { name: 'Đăng xuất' }).boundingBox();
+    expect(signOut?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(signOut?.height ?? 0).toBeGreaterThanOrEqual(44);
     await expectNoHorizontalOverflow(page);
   });
 

@@ -58,13 +58,83 @@ test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
   test('shows the redesigned home hero and database-backed public course section', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#home-title')).toBeVisible();
-    await expect(page.locator('.sh-home-photo-frame img')).toHaveAttribute('fetchpriority', 'high');
+    await expect(page.locator('.sh-home-photo-frame img').first()).toHaveAttribute('fetchpriority', 'high');
     await expect(page.locator('.sh-home-course-grid .sh-discovery-card').first()).toBeVisible();
     await expect(page.locator('.sh-ai-card-head').getByText('Minh họa giao diện', { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const mobileMenu = page.getByRole('button', { name: 'Mở menu điều hướng' });
+    if (await mobileMenu.isVisible()) {
+      const menuTarget = await mobileMenu.boundingBox();
+      expect(menuTarget?.width ?? 0).toBeGreaterThanOrEqual(44);
+      expect(menuTarget?.height ?? 0).toBeGreaterThanOrEqual(44);
+    }
+  });
+
+  test('uses local navigation translation on data pages and GTranslate only on static public pages', async ({ page }) => {
+    await page.route('https://cdn.gtranslate.net/**', (route) => route.abort());
+    await page.addInitScript(() => {
+      window.__gtranslateCalls = [];
+      window.doGTranslate = (languagePair) => window.__gtranslateCalls.push(languagePair);
+    });
+    await page.goto('/');
+
+    const languageGroup = page.locator('.sh-language-switcher:visible').first();
+    const englishButton = languageGroup.locator('button[data-sh-language="en"]');
+    await expect(languageGroup).toHaveAttribute('data-translation-mode', 'local');
+    await expect(page.locator('.gtranslate_wrapper')).toHaveCount(0);
+    await expect(page.locator('script[src^="https://cdn.gtranslate.net/"]')).toHaveCount(0);
+    await expect(englishButton).toHaveAttribute('aria-disabled', 'false');
+    await expect(englishButton).toBeVisible();
+    await expect(languageGroup.getByRole('button', { name: 'Chuyển sang Tiếng Việt' })).toHaveAttribute('aria-pressed', 'true');
+    await englishButton.click();
+    await expect(englishButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.sh-nav-desktop')).toContainText('Home');
+    await expect.poll(() => page.evaluate(() => window.__gtranslateCalls.length)).toBe(0);
+
+    const backToTop = page.getByRole('button', { name: 'Về đầu trang' });
+    const arrowPaths = await page.locator('[data-sh-back-to-top]').evaluate((button) =>
+      Array.from(button.querySelectorAll('svg path'), (path) => path.getAttribute('d'))
+    );
+    expect(arrowPaths).toEqual(['M12 19V5', 'm5 12 7-7 7 7']);
+    await expect(backToTop).toBeHidden();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(backToTop).toBeVisible();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const backToTopSize = await backToTop.boundingBox();
+    expect(backToTopSize?.width ?? 0).toBeGreaterThanOrEqual(44);
+    expect(backToTopSize?.height ?? 0).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+    await backToTop.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(8);
+
+    await page.goto('/about');
+    await expect(page.locator('.sh-language-switcher:visible').first()).toHaveAttribute('data-translation-mode', 'gtranslate');
+    await expect(page.locator('.gtranslate_wrapper')).toHaveCount(1);
+    await expect(page.locator('script[src="https://cdn.gtranslate.net/widgets/latest/float.js"]')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => window.gtranslateSettings)).toMatchObject({
+      default_language: 'vi',
+      languages: ['vi', 'en']
+    });
+    await page.locator('.sh-language-switcher:visible').first().locator('button[data-sh-language="en"]').click();
+    await expect.poll(() => page.evaluate(() => window.__gtranslateCalls.at(-1))).toBe('vi|en');
+
+    await page.goto('/login');
+    await expect(page.locator('.gtranslate_wrapper')).toHaveCount(0);
+    const loginSwitcher = page.locator('.sh-language-switcher:visible').first();
+    await expect(loginSwitcher).toHaveAttribute('data-translation-mode', 'local');
+    const loginEnglish = loginSwitcher.locator('button[data-sh-language="en"]');
+    await expect(loginEnglish).toHaveAttribute('aria-disabled', 'false');
+    await loginEnglish.click();
+    await expect(loginEnglish).toHaveAttribute('aria-pressed', 'true');
+    await expect(loginSwitcher).toContainText('Account, course and AI content remain unchanged and are not sent to a translation service.');
+    await expect.poll(() => page.evaluate(() => window.__gtranslateCalls.length)).toBe(0);
+    await expect(page.locator('[data-sh-back-to-top]')).toHaveCount(1);
   });
 
   test('renders public course details and allows only explicitly enabled preview content', async ({ page }) => {
     await page.goto(`/courses/${fixture.courseSlug}`);
+    await expect(page.locator('.gtranslate_wrapper')).toHaveCount(0);
+    await expect(page.locator('script[src^="https://cdn.gtranslate.net/"]')).toHaveCount(0);
     await expect(page.locator('h1').getByText('Public course fixture')).toBeVisible();
     await expect(page.getByText('Public course overview fixture.').first()).toBeVisible();
     await expect(page.getByText('Locked lesson fixture')).toBeVisible();
@@ -75,6 +145,8 @@ test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
     await expect(page.getByRole('link', { name: 'Xem trước' })).toBeVisible();
     await expect(page.getByRole('link', { name: /Public Instructor/ }).first()).toHaveAttribute('href', new RegExp(`/lecturers/profile-${fixture.suffix}`));
     await page.getByRole('link', { name: 'Xem trước' }).click();
+    await expect(page.locator('#main-content')).toBeVisible();
+    await expect(page.locator('.sh-skip-link')).toHaveAttribute('href', '#main-content');
     await expect(page.getByText('Public preview content.')).toBeVisible();
     await expect(page.getByText('Secret locked content.')).toHaveCount(0);
     const denied = await page.request.get(`/courses/${fixture.courseSlug}/lessons/999999/preview`);
@@ -108,6 +180,11 @@ test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
     await expect(page.getByRole('heading', { name: 'Public Instructor' })).toBeVisible();
     await expect(page.getByText('A longer public biography.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Khóa học công khai' })).toBeVisible();
+    await page.locator('.sh-language-switcher:visible button[data-sh-language="en"]').click();
+    await expect(page.getByRole('heading', { name: 'Published courses' })).toBeVisible();
+    await expect(page.locator('.sh-profile-stat small')).toContainText('published courses');
+    await expect(page.getByRole('heading', { name: 'Public Instructor' })).toBeVisible();
+    await expect(page.getByText('A longer public biography.')).toBeVisible();
     await expect(page.getByText('Draft course fixture')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Public course fixture', exact: true })).toHaveAttribute('href', `/courses/${fixture.courseSlug}`);
     const hidden = await page.request.get(`/lecturers/hidden-${fixture.suffix}`);
