@@ -597,20 +597,24 @@
   .sh-discovery-count-card { width: min(248px, calc(100% - 36px)); padding: 13px; }
   .sh-discovery-parent-note { margin-top: 12px; }
   .sh-discovery-refresh .sh-course-search { grid-template-columns: 23px minmax(0,1fr); gap: 7px; padding: 10px 12px; border-radius: 14px; }
-  .sh-discovery-refresh .sh-course-search input[type="search"] { font-size: 13px; }
+  .sh-discovery-refresh .sh-course-search input[type="search"] { min-height: 44px; font-size: 16px; }
   .sh-discovery-refresh .sh-course-search button[type="submit"] { grid-column: 1 / -1; width: 100%; }
   .sh-discovery-refresh .sh-course-search .sh-btn--ghost { grid-column: 1 / -1; justify-content: center; }
   .sh-discovery-source-note { margin-top: -7px; font-size: 10px; }
   .sh-discovery-refresh .sh-course-discovery-results { padding-block: 23px 40px; }
   .sh-discovery-refresh .sh-course-results-toolbar { align-items: flex-start; flex-direction: column; gap: 12px; }
-  .sh-discovery-refresh .sh-course-results-controls { display: grid; width: 100%; grid-template-columns: auto minmax(0,1fr) auto; gap: 7px; }
-  .sh-discovery-refresh .sh-course-sort-form { min-width: 0; }
+  .sh-discovery-refresh .sh-course-results-controls { display: flex; width: 100%; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .sh-discovery-refresh .sh-course-mobile-filter { min-height: 44px; flex: 0 1 auto; justify-content: center; }
+  .sh-discovery-refresh .sh-course-sort-form { min-width: 0; flex: 1 1 145px; }
   .sh-discovery-refresh .sh-course-sort-form label { display: none; }
-  .sh-discovery-refresh .sh-course-sort-form select { width: 100%; min-width: 0; }
+  .sh-discovery-refresh .sh-course-sort-form select { width: 100%; min-width: 0; min-height: 44px; }
   .sh-discovery-refresh .sh-course-view-toggle { flex: 0 0 auto; }
+  .sh-discovery-refresh .sh-course-view-button { width: 44px; height: 44px; }
   .sh-discovery-refresh .sh-discovery-card-cover { min-height: 125px; }
   .sh-discovery-refresh .sh-discovery-card-body { min-height: 0; }
-  .sh-discovery-refresh .sh-discovery-description { -webkit-line-clamp: 2; }
+  .sh-discovery-refresh .sh-discovery-description { -webkit-line-clamp: 2; font-size: 12px; }
+  .sh-discovery-refresh .sh-discovery-card-meta,
+  .sh-discovery-refresh .sh-discovery-course-facts { font-size: 12px; }
   .sh-detail-refresh .sh-detail-container { padding-top: 13px; padding-bottom: 32px; }
   .sh-detail-refresh .sh-detail-hero { grid-template-columns: 1fr; gap: 21px; padding-block: 19px 28px; }
   .sh-detail-refresh .sh-detail-cover--illustrated { min-height: 230px; border-radius: 21px 21px 21px 7px; }
