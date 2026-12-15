@@ -141,7 +141,7 @@
 .sh-discovery-refresh .sh-discovery-cover-caption { color: #536984; font-size: 8px; letter-spacing: .15em; }
 .sh-discovery-refresh .sh-discovery-card-body { display: flex; min-height: 238px; flex-direction: column; }
 .sh-discovery-refresh .sh-discovery-card-body h2 { margin: 11px 0 0; font-size: 16px; line-height: 1.45; }
-.sh-discovery-refresh .sh-discovery-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.sh-discovery-refresh .sh-discovery-description { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; line-clamp: 3; -webkit-line-clamp: 3; }
 .sh-discovery-refresh .sh-discovery-course-facts { margin-top: auto; }
 .sh-discovery-refresh .sh-discovery-detail-link { margin-top: 14px; }
 
@@ -616,7 +616,7 @@
   .sh-discovery-refresh .sh-course-view-button { width: 44px; height: 44px; }
   .sh-discovery-refresh .sh-discovery-card-cover { min-height: 125px; }
   .sh-discovery-refresh .sh-discovery-card-body { min-height: 0; }
-  .sh-discovery-refresh .sh-discovery-description { -webkit-line-clamp: 2; font-size: 12px; }
+  .sh-discovery-refresh .sh-discovery-description { line-clamp: 2; -webkit-line-clamp: 2; font-size: 12px; }
   .sh-discovery-refresh .sh-discovery-card-meta,
   .sh-discovery-refresh .sh-discovery-course-facts { font-size: 12px; }
   .sh-detail-refresh .sh-detail-container { padding-top: 13px; padding-bottom: 32px; }
