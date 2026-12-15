@@ -1,9 +1,11 @@
 <% const courseHref = `/courses/${encodeURIComponent(course.slug)}`; %>
 <article class="sh-discovery-card <%= state.view === 'list' ? 'sh-discovery-card--list' : '' %>">
-  <a class="sh-discovery-card-cover" href="<%= courseHref %>" aria-label="Xem khóa học <%= course.title %>">
+  <a class="sh-discovery-card-cover" data-course-category="<%= course.category_slug || 'general' %>" href="<%= courseHref %>" aria-label="Xem khóa học <%= course.title %>">
+    <span class="sh-discovery-cover-grid" aria-hidden="true"></span>
     <span class="sh-discovery-cover-mark" aria-hidden="true"><%- icon('book-open', { size: 30 }) %></span>
+    <span class="sh-discovery-cover-label"><%= course.category_name || 'Khóa học' %></span>
     <span class="sh-discovery-cover-caption" aria-hidden="true">STUDYHUB · LEARNING</span>
-    <span class="sh-sr-only">Ảnh bìa khóa học chưa được cung cấp</span>
+    <span class="sh-sr-only">Đồ họa nhận diện khóa học; ảnh bìa riêng chưa được cung cấp</span>
     <% if (course.is_demo) { %><span class="sh-badge sh-badge--warning">Nội dung minh họa</span><% } %>
   </a>
   <div class="sh-discovery-card-body">

@@ -179,3 +179,13 @@ npm run test:all
 - Vitest covers application snapshot persistence, HTTPS link validation, the seven-day rejection cooldown, direct admin role grants, session revocation, notifications, and single-use invitation provisioning.
 - Targeted Playwright verification covers account-access updates, application submission and reviewer display, invite link acceptance, rejection, and access control. Admin-created invitation links are single use and expire after seven days; outbound email delivery remains unconfigured.
 - Verified 2026-12-14: `npm.cmd test` passed Vitest 66/66. Targeted Playwright run passed 7/7 Desktop Chromium tests. `npm.cmd run db:init` applied migration 015 to the local development database without running seeds.
+
+## UI/UX redesign prototype (2026-12-15)
+
+- Added a separate Playwright viewport project for redesign checks at laptop `1024×768`; the existing full-suite projects remain Desktop `1440×900`, Tablet `768×1024`, and Mobile `390×844`.
+- Final full regression after drawer focus management: `npm.cmd run test:all` ran Vitest **66/66 passed** and Playwright **141 passed, 3 skipped, 0 failed** (144 total) across Desktop, Tablet, Laptop checks and Mobile. The three skips are the expected AI-unconfigured states in tests that run with a mock provider.
+- Focused responsive E2E checks passed **36/36** across Desktop, Tablet, Laptop and Mobile. These cover all seven Public Website pages, Learner Portal routes, Lecturer workspace routes, Admin pages, and layout/overflow checks.
+- Focused accessibility/responsive checks passed **18/18** across the four projects. They verify accessible names and image alt attributes on public pages, keyboard skip-link focus, reduced-motion behavior, Portal labels/overflow, mobile drawer focus trapping, and focus restoration. The design-system modal also passed a targeted mobile keyboard test after adding the same focus trap and return-focus behavior.
+- The Admin mobile regression initially exposed horizontal overflow on `/admin/users` caused by the generic 690px table minimum width overriding the responsive account-card layout. A scoped mobile rule now resets that table to `min-width: 0`; both the route smoke check and role-update workflow pass on mobile and tablet.
+- The Admin user-access view can contain many accumulated E2E accounts, so the accessibility helper excludes its full table scan to avoid creating a test-only performance bottleneck. Its responsive layout is checked, the first-page interactions remain covered by workflow tests, and the template associates role/status/reason controls with labels.
+- Playwright uses `data/studyhub.e2e.db`; no development database or user accounts are used for these checks.

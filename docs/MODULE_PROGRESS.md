@@ -4,7 +4,7 @@
 |---|---|---|---|
 | **Giai đoạn 0** | Khởi tạo dự án & hạ tầng | **Hoàn thành (đã push `develop`)** | Express, EJS, SQLite, môi trường và tài liệu nền |
 | **Giai đoạn 1** | Design Foundation | **Hoàn thành (đã push `develop`)** | Tokens, font cục bộ, component library, UI interactions, `/design-system` |
-| **Giai đoạn 2** | Public Website (WEB-01, WEB-02, WEB-03, WEB-07) | **Hoàn thành WEB-01, WEB-02, WEB-03, WEB-07 trên `feature/phase-8-hardening`** | Home có 13 section; About Us, StudyHub AI; Course Discovery có tìm kiếm/lọc/sắp xếp/phân trang backend; 35 unit và 78 E2E pass |
+| **Giai đoạn 2** | Public Website (WEB-01, WEB-02, WEB-03, WEB-07) | **Hoàn thành WEB-01, WEB-02, WEB-03, WEB-07 trên `feature/phase-8-hardening`** | Home có 14 section sau prototype khóa học nổi bật; About Us, StudyHub AI; Course Discovery có tìm kiếm/lọc/sắp xếp/phân trang backend; 35 unit và 78 E2E pass trước đợt redesign |
 | **Giai đoạn 3** | Authentication & RBAC | **Hoàn thành trên `feature/phase-3-auth-rbac`** | Đăng ký, đăng nhập/đăng xuất, hồ sơ, session, CSRF và kiểm tra vai trò phía server |
 | **Phase 4** | Learner Portal | **Complete on `feature/phase-4-learner-portal`** | Dashboard, course enrollment and lessons, progress, sample materials and library, study groups, notifications; 19 unit tests and 42 E2E tests pass |
 | **Phase 5** | Lecturer Portal | **Complete on `feature/phase-5-lecturer-portal`** | Course ownership, drafts/publication, modules, lessons, video/resource URLs and enrolled learner roster; 20 unit tests and 48 E2E tests pass |
@@ -14,7 +14,7 @@
 
 ## Giai đoạn 2 — Public Website
 
-- [x] Thay trang xác minh hệ thống `/` bằng trang giới thiệu StudyHub gồm 13 section.
+- [x] Thay trang xác minh hệ thống `/` bằng trang giới thiệu StudyHub; prototype redesign thêm section khóa học DB-backed, hiện có 14 section.
 - [x] Tạo trang giới thiệu `/about`.
 - [x] Tạo trang giới thiệu StudyHub AI `/ai`.
 - [x] Cập nhật điều hướng desktop, mega menu, mobile drawer và footer.
@@ -97,6 +97,19 @@
 - [x] Learners can create one pending lecturer-upgrade request; role remains Learner until Admin approval. Lecturer profile editing remains unavailable.
 - [ ] Reviews, ratings, outcomes, requirements, audience, course durations, and achievements are not represented because no source data/schema exists; pages show empty states or omit them.
 - Verification: Vitest 39/39; Playwright 87/87 including WEB-04–06 at desktop, tablet and mobile.
+
+## UI/UX redesign prototype — 2026-12-15
+
+- [x] Added scoped visual prototype styles/tokens and refreshed Home, Course Discovery, Course Detail and Learner Dashboard.
+- [x] Home featured courses come from the existing Published/Public discovery service; course rating/enrollment claims remain omitted. AI conversation preview and generated course covers are labeled as illustrative.
+- [x] Added one locally stored, credited Unsplash education image; no third-party runtime image request.
+- [x] Added Playwright laptop project at 1024×768, scoped to redesign checks; desktop/tablet/mobile checks cover the same sample pages.
+- [x] Full regression after drawer focus changes: Vitest 66/66; Playwright 141 passed, 3 expected AI-configuration skips, 0 failed. Focused accessibility/responsive E2E: 18/18 across Desktop, Tablet, Laptop and Mobile; modal focus loop passed separately on mobile after its update. Details: `docs/TESTING.md`.
+- [x] Redesigned all seven Public Website pages in the current roadmap sample: Home, About, Course Discovery, Course Detail, Lecturer Directory, Lecturer Profile and StudyHub AI Introduction.
+- [x] Applied the portal visual layer to all existing Learner views: Dashboard, course catalog/detail, lesson, assessment/result, library, groups and notifications.
+- [x] Added shared visual layers and responsive route checks for existing Lecturer/Admin views.
+- [x] Added keyboard focus trapping and return focus for mobile navigation drawers and modals; checked accessible names/alt, skip-link focus and reduced motion.
+- [ ] Full WCAG 2.2 AA audit, screenshot comparison, and Portal-specific interaction polish remain; full product redesign is not complete.
 
 ## Admin Portal — Lecturer upgrade approval
 

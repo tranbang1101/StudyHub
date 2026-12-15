@@ -1,5 +1,7 @@
 # Định hướng Thiết kế UI/UX (UI/UX DESIGN)
 
+> **Cập nhật visual refresh (15/12/2026):** Hướng đã duyệt là Product-led EdTech rực rỡ với bố cục module/hình học; xanh StudyHub làm neo, thêm teal cho tiến độ, indigo cho AI, amber làm điểm nhấn. Visual refresh bước đầu đã áp dụng cho cả 7 trang Public Website và các view Learner, Lecturer, Admin hiện có. Đã kiểm tra labels/alt, keyboard focus, reduced motion và focus trap của drawer/modal; rà soát WCAG 2.2 AA và visual polish chi tiết vẫn tiếp tục theo [UI/UX redesign audit](UI_UX_REDESIGN_AUDIT.md).
+
 ## 1. Phong cách chủ đạo
 
 **Hybrid Modern Interactive EdTech** — hiện đại, chuyên nghiệp, thân thiện, trực quan, có tính tương tác, cân bằng giữa thẩm mỹ và khả năng sử dụng, không lạm dụng gradient hoặc hiệu ứng trang trí.
@@ -38,7 +40,7 @@
 
 ## 6. Public Website (Giai đoạn 2)
 
-- Trang chủ `/` có 13 section: hero, định hướng, hệ sinh thái, khóa học, StudyHub AI, thư viện tri thức, Study Groups, các bước bắt đầu, đối tượng sử dụng, gói tài khoản, cam kết minh bạch, FAQ và CTA cuối trang.
+- Trang chủ `/` hiện có 14 section: hero, định hướng, khóa học công khai từ DB, hệ sinh thái, StudyHub AI, thư viện tri thức, Study Groups, các bước bắt đầu, đối tượng sử dụng, gói tài khoản, cam kết minh bạch, FAQ và CTA cuối trang.
 - Trang `/about` giới thiệu định hướng, nguyên tắc, hệ sinh thái và lộ trình dự án. Các mốc lộ trình được ghi là thông tin dự án, không phải thống kê vận hành.
 - Trang `/ai` giải thích vai trò trợ lý, các hình thức hỗ trợ, nguyên tắc kiểm chứng và thông tin hạn mức chưa được công bố.
 - Mega menu và mobile drawer liên kết đến các trang và section hiện có; footer dùng chung trên các trang công khai.

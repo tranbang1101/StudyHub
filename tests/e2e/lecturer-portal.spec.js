@@ -2,6 +2,7 @@
 const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 const { test, expect } = require('@playwright/test');
+const { getAccessibilityIssues } = require('./accessibility-helper');
 
 const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
 const testPassword = 'studyhub-lecturer-e2e-password';
@@ -41,6 +42,19 @@ async function login(page, email) {
 }
 
 test.describe('Phase 5 Lecturer Portal', () => {
+  test('keeps lecturer workspace screens within the target viewport', async ({ page }) => {
+    const lecturer = createAccount('lecturer', 'lecturer-layout');
+    await login(page, lecturer.email);
+    for (const route of ['/lecturer', '/lecturer/courses', '/lecturer/courses/new', '/lecturer/notifications']) {
+      await page.goto(route);
+      await expect(page.locator('main')).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      const issues = await getAccessibilityIssues(page);
+      expect(issues.unnamedControls, `${route} has unlabeled controls`).toEqual([]);
+      expect(issues.imagesWithoutAlt, `${route} has images without an alt attribute`).toEqual([]);
+    }
+  });
+
   test('creates and publishes an owned course with lessons, resource links and a learner roster', async ({ page }) => {
     const lecturer = createAccount('lecturer', 'lecturer');
     const learner = createAccount('learner', 'learner');

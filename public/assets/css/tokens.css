@@ -13,6 +13,17 @@
   --sh-accent-hover: #5346bc;
   --sh-accent-soft: #efebfd;
 
+  /* StudyHub redesign prototype accents */
+  --sh-teal: #0f766e;
+  --sh-teal-soft: #e6f5f2;
+  --sh-amber: #b45309;
+  --sh-amber-soft: #fff3df;
+  --sh-coral: #cf5538;
+  --sh-coral-soft: #fff0eb;
+  --sh-canvas-warm: #fbf8f1;
+  --sh-ink: #132746;
+  --sh-line-strong: #d7dfeb;
+
   --sh-bg: #f5f7fb;
   --sh-navy: #172b4d;
   --sh-white: #ffffff;

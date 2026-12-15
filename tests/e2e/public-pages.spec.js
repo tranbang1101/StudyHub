@@ -55,6 +55,14 @@ test.describe('WEB-04 Course Detail and WEB-05/06 Lecturer pages', () => {
   test.beforeEach(() => seed());
   test.afterEach(() => cleanup());
 
+  test('shows the redesigned home hero and database-backed public course section', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#home-title')).toBeVisible();
+    await expect(page.locator('.sh-home-photo-frame img')).toHaveAttribute('fetchpriority', 'high');
+    await expect(page.locator('.sh-home-course-grid .sh-discovery-card').first()).toBeVisible();
+    await expect(page.locator('.sh-ai-card-head').getByText('Minh họa giao diện', { exact: true })).toBeVisible();
+  });
+
   test('renders public course details and allows only explicitly enabled preview content', async ({ page }) => {
     await page.goto(`/courses/${fixture.courseSlug}`);
     await expect(page.locator('h1').getByText('Public course fixture')).toBeVisible();

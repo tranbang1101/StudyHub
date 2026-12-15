@@ -7,13 +7,13 @@
   <meta property="og:title" content="<%= course.title %> — StudyHub">
   <meta property="og:description" content="<%= metaDescription %>">
 </head>
-<body class="sh-public-page sh-course-detail-page">
+<body class="sh-public-page sh-course-detail-page sh-detail-refresh">
   <%- include('../partials/header-public') %>
   <main id="main-content" class="sh-container sh-detail-container">
     <nav class="sh-breadcrumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a><span>/</span><a href="/courses">Khám phá khóa học</a><span>/</span><span aria-current="page"><%= course.title %></span></nav>
     <% if (notice) { %><p class="sh-inline-notice" role="status"><%= notice %></p><% } %>
     <header class="sh-detail-hero">
-      <div class="sh-detail-cover" aria-label="Ảnh bìa khóa học chưa được cung cấp"><%- icon('book-open', { size: 42 }) %><span>Khóa học miễn phí</span></div>
+      <div class="sh-detail-cover sh-detail-cover--illustrated" role="img" aria-label="Đồ họa nhận diện cho khóa học <%= course.category_name || 'StudyHub' %>"><span class="sh-detail-art-orbit sh-detail-art-orbit--one" aria-hidden="true"></span><span class="sh-detail-art-orbit sh-detail-art-orbit--two" aria-hidden="true"></span><span class="sh-detail-art-sticker"><%- icon('sparkles', { size: 18 }) %> HỌC TẬP CÓ ĐỊNH HƯỚNG</span><span class="sh-detail-art-book"><%- icon('book-open-check', { size: 42 }) %></span><span class="sh-detail-art-category"><small>CHỦ ĐỀ</small><b><%= course.category_name || 'Khóa học' %></b></span><span class="sh-detail-art-caption">STUDYHUB · COURSE</span></div>
       <div class="sh-detail-heading">
         <span class="sh-badge sh-badge--primary"><%= course.category_name || 'Khóa học' %></span>
         <h1 class="sh-display"><%= course.title %></h1>

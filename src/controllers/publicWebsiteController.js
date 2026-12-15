@@ -1,4 +1,5 @@
 const tagline = 'Kết nối tri thức, kiến tạo hành trình học tập.';
+const courseDiscovery = require('../services/courseDiscoveryService');
 
 const plans = [
   {
@@ -18,9 +19,11 @@ const plans = [
 ];
 
 function renderHome(req, res) {
+  const publishedCourses = courseDiscovery.getCourses(req.app.locals.db, { sort: 'newest', page: '1' }).courses;
   res.render('public/index', {
     title: 'StudyHub — Nền tảng học tập kết nối tri thức',
     tagline,
+    featuredCourses: publishedCourses.slice(0, 3),
     plans
   });
 }

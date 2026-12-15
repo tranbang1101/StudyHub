@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { getAccessibilityIssues } = require('./accessibility-helper');
 
 async function expectNoHorizontalOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
@@ -69,6 +70,25 @@ test.describe('Phase 4 Learner Portal', () => {
     const response = await page.goto('/portal');
     expect(response.status()).toBe(200);
     await expect(page).toHaveURL(/\/login\?next=/);
+  });
+
+  test('keeps the redesigned learner dashboard within every target viewport', async ({ page }) => {
+    await createLearner(page);
+    await page.goto('/portal');
+    await expect(page.locator('.sh-dashboard-welcome')).toBeVisible();
+    await expectNoHorizontalOverflow(page);
+  });
+
+  test('keeps learner portal screens within the target viewport', async ({ page }) => {
+    await createLearner(page);
+    for (const route of ['/portal', '/portal/courses', '/portal/courses/hoc-tap-chu-dong', '/portal/courses/hoc-tap-chu-dong/assessment', '/portal/library', '/portal/groups', '/portal/notifications']) {
+      await page.goto(route);
+      await expect(page.locator('main')).toBeVisible();
+      await expectNoHorizontalOverflow(page);
+      const issues = await getAccessibilityIssues(page);
+      expect(issues.unnamedControls, `${route} has unlabeled controls`).toEqual([]);
+      expect(issues.imagesWithoutAlt, `${route} has images without an alt attribute`).toEqual([]);
+    }
   });
 
   test('shows sourced course content and linked materials in the catalog', async ({ page }) => {

@@ -102,6 +102,7 @@
   function openDrawer(id) {
     const drawer = document.getElementById(id);
     if (!drawer) return;
+    drawer._returnFocusElement = document.activeElement;
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     const closeBtn = drawer.querySelector('[data-sh-drawer-close]');
@@ -113,6 +114,9 @@
     if (!drawer) return;
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
+    const returnFocusElement = drawer._returnFocusElement;
+    drawer._returnFocusElement = null;
+    if (returnFocusElement && returnFocusElement.isConnected) returnFocusElement.focus();
   }
 
   function initDropdowns() {
@@ -172,6 +176,27 @@
     });
 
     document.addEventListener('keydown', (event) => {
+      if (event.key === 'Tab') {
+        const overlay = document.querySelector('.sh-drawer-backdrop.is-open,.sh-modal-backdrop.is-open');
+        if (overlay) {
+          const focusable = [...overlay.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+            .filter((element) => element.getClientRects().length > 0);
+          if (focusable.length) {
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) {
+              event.preventDefault();
+              first.focus();
+            }
+          } else {
+            event.preventDefault();
+          }
+          return;
+        }
+      }
       if (event.key !== 'Escape') return;
       closeAllDropdowns(null);
       document.querySelectorAll('.sh-modal-backdrop.is-open').forEach((m) => closeModal(m));

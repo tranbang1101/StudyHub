@@ -27,6 +27,15 @@ module.exports = defineConfig({
       }
     },
     {
+      name: 'laptop-chromium',
+      testMatch: ['public-pages.spec.js', 'learner-portal.spec.js', 'lecturer-portal.spec.js', 'admin-portal.spec.js', 'smoke.spec.js'],
+      grep: /shows the redesigned home hero|keeps the redesigned learner dashboard|keeps learner portal screens|keeps lecturer workspace screens|keeps admin screens|renders public course details|keeps course, directory and profile layouts|About and AI public pages render and link back into the ecosystem|all public pages avoid horizontal overflow/,
+      use: {
+        browserName: 'chromium',
+        viewport: { width: 1024, height: 768 }
+      }
+    },
+    {
       name: 'mobile-chromium',
       use: {
         browserName: 'chromium',

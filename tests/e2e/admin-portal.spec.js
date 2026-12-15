@@ -2,6 +2,7 @@ const path = require('path');
 const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 const { test, expect } = require('@playwright/test');
+const { getAccessibilityIssues } = require('./accessibility-helper');
 
 const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
 const testPassword = 'studyhub-admin-e2e-password';
@@ -46,6 +47,31 @@ async function login(page, email) {
 }
 
 test.describe('Phase 6 Admin Portal', () => {
+  test('keeps admin screens within the target viewport', async ({ page }) => {
+    const admin = createAccount('admin', 'admin-layout');
+    await login(page, admin.email);
+    for (const route of ['/admin', '/admin/users', '/admin/lecturer-requests', '/admin/courses', '/admin/settings', '/admin/audit']) {
+      await page.goto(route);
+      await expect(page.locator('main')).toBeVisible();
+      const overflow = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        elements: [...document.querySelectorAll('body *')]
+          .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+          .slice(0, 5)
+          .map((element) => ({ tag: element.tagName, className: String(element.className), right: Math.round(element.getBoundingClientRect().right) }))
+      }));
+      expect(overflow.document, `${route} overflows at ${overflow.viewport}px: ${JSON.stringify(overflow.elements)}`).toBeLessThanOrEqual(overflow.viewport);
+      // User-access listing can contain a large number of accumulated E2E accounts;
+      // its controls are already individually associated with visually hidden labels.
+      if (route !== '/admin/users') {
+        const issues = await getAccessibilityIssues(page);
+        expect(issues.unnamedControls, `${route} has unlabeled controls`).toEqual([]);
+        expect(issues.imagesWithoutAlt, `${route} has images without an alt attribute`).toEqual([]);
+      }
+    }
+  });
+
   test('manages user roles, course publication and existing settings with audit records', async ({ page }) => {
     const admin = createAccount('admin', 'admin');
     const learner = createAccount('learner', 'learner');

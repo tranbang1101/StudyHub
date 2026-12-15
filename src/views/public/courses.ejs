@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><%- include('../partials/head', { title, metaDescription }) %></head>
-<body class="sh-public-page sh-course-discovery-page">
+<body class="sh-public-page sh-course-discovery-page sh-discovery-refresh">
   <%- include('../partials/header-public') %>
   <main id="main-content" class="sh-course-discovery">
     <section class="sh-course-discovery-hero">
@@ -9,13 +9,18 @@
         <nav class="sh-breadcrumbs" aria-label="Đường dẫn">
           <a href="/">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Khám phá khóa học</span>
         </nav>
-        <div class="sh-course-discovery-intro">
+        <div class="sh-course-discovery-intro sh-discovery-refresh-intro">
           <div>
-            <span class="sh-badge sh-badge--primary">Học tập miễn phí</span>
+            <span class="sh-home-kicker"><span aria-hidden="true"></span> Danh mục khóa học công khai</span>
             <h1 class="sh-display">Khám phá khóa học</h1>
             <p class="sh-public-lead">Tìm kiếm kiến thức mới và xây dựng hành trình học tập phù hợp với mục tiêu của bạn.</p>
+            <p class="sh-discovery-parent-note"><%- icon('users', { size: 18 }) %><span><b>Đang tìm khóa học cho con?</b> Xem trình độ, nội dung và tài liệu công khai trên trang chi tiết.</span></p>
           </div>
-          <p class="sh-course-catalog-count"><strong><%= catalogTotal %></strong><span>khóa học công khai</span></p>
+          <div class="sh-discovery-visual" aria-label="<%= catalogTotal %> khóa học đang được công khai">
+            <span class="sh-discovery-visual-orbit sh-discovery-visual-orbit--one" aria-hidden="true"></span><span class="sh-discovery-visual-orbit sh-discovery-visual-orbit--two" aria-hidden="true"></span>
+            <div class="sh-discovery-count-card"><span class="sh-discovery-count-icon"><%- icon('book-open-check', { size: 24 }) %></span><strong><%= catalogTotal %></strong><span>khóa học công khai</span><small>Nội dung được công bố để bạn xem trước</small></div>
+            <span class="sh-discovery-shape sh-discovery-shape--square" aria-hidden="true"></span><span class="sh-discovery-shape sh-discovery-shape--circle" aria-hidden="true"></span>
+          </div>
         </div>
         <form class="sh-course-search" action="/courses" method="get" data-course-query>
           <label for="course-search-input"><%- icon('search', { size: 19 }) %><span class="sh-sr-only">Tìm khóa học</span></label>
@@ -26,6 +31,7 @@
           <button class="sh-btn sh-btn--primary" type="submit">Tìm kiếm</button>
           <% if (state.q) { %><a class="sh-btn sh-btn--ghost sh-btn--sm" href="<%= buildDiscoveryUrl(state, { q: '', page: 1 }) %>">Xóa từ khóa</a><% } %>
         </form>
+        <p class="sh-discovery-source-note">Các khóa học hiện được công bố miễn phí. Bộ lọc chỉ dựa trên danh mục có dữ liệu.</p>
       </div>
     </section>
 

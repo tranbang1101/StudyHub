@@ -1,33 +1,45 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><%- include('../partials/head', { title }) %></head>
-<body class="sh-public-page">
+<body class="sh-public-page sh-home-refresh">
   <%- include('../partials/header-public') %>
   <main id="main-content">
-    <section class="sh-public-hero" aria-labelledby="home-title">
-      <div class="sh-container sh-public-hero-grid">
-        <div class="sh-public-hero-copy">
-          <span class="sh-badge sh-badge--primary">Không gian học tập trực tuyến</span>
-          <h1 id="home-title" class="sh-display">Học điều bạn cần.<br><span class="sh-text-primary">Tiến xa theo cách của bạn.</span></h1>
-          <p class="sh-body sh-public-lead"><%= tagline %> Khóa học, tài liệu và công cụ AI cùng hiện diện trong một hành trình học tập liền mạch.</p>
-          <div class="sh-row">
-            <a class="sh-btn sh-btn--primary sh-btn--lg" href="#kham-pha">Khám phá StudyHub <%- icon('arrow-right', { size: 18 }) %></a>
-            <a class="sh-btn sh-btn--outline sh-btn--lg" href="/about">Tìm hiểu về chúng tôi</a>
+    <section class="sh-public-hero sh-home-hero" aria-labelledby="home-title">
+      <div class="sh-home-hero-shape sh-home-hero-shape--one" aria-hidden="true"></div>
+      <div class="sh-home-hero-shape sh-home-hero-shape--two" aria-hidden="true"></div>
+      <div class="sh-container sh-home-hero-grid">
+        <div class="sh-home-hero-copy">
+          <span class="sh-home-kicker"><span aria-hidden="true"></span> Một hành trình học tập rõ ràng hơn</span>
+          <h1 id="home-title" class="sh-display">Chọn đúng điều cần học.<br><span>Vững bước đường dài.</span></h1>
+          <p class="sh-body sh-public-lead">Dù bạn đang tìm khóa học cho con hay tự học một kỹ năng mới, StudyHub giúp khám phá nội dung, giảng viên và tài liệu trong một nơi.</p>
+          <div class="sh-home-hero-actions">
+            <a class="sh-btn sh-btn--primary sh-btn--lg" href="/courses">Tìm khóa học phù hợp <%- icon('arrow-right', { size: 18 }) %></a>
+            <a class="sh-home-text-link" href="/about">Tìm hiểu StudyHub <%- icon('arrow-up-right', { size: 17 }) %></a>
           </div>
-          <p class="sh-caption">Đăng ký miễn phí · Các khóa học hiện có đều miễn phí</p>
+          <div class="sh-home-audience-links" aria-label="Chọn hành trình của bạn">
+            <a href="/courses"><span class="sh-home-audience-icon sh-home-audience-icon--amber"><%- icon('users', { size: 18 }) %></span><span><b>Tìm cho con</b><small>Xem nội dung và trình độ công khai</small></span><%- icon('arrow-up-right', { size: 16 }) %></a>
+            <a href="/courses"><span class="sh-home-audience-icon sh-home-audience-icon--teal"><%- icon('graduation-cap', { size: 18 }) %></span><span><b>Học cho mình</b><small>Khám phá chủ đề đang quan tâm</small></span><%- icon('arrow-up-right', { size: 16 }) %></a>
+          </div>
+          <p class="sh-home-free-note"><%- icon('badge-check', { size: 16 }) %> Các khóa học hiện được công bố miễn phí</p>
         </div>
-        <div class="sh-hero-art" aria-label="Minh họa không gian học tập StudyHub" role="img">
-          <div class="sh-hero-orbit sh-hero-orbit--one"></div><div class="sh-hero-orbit sh-hero-orbit--two"></div>
-          <div class="sh-hero-note sh-hero-note--top"><span class="sh-stat-icon"><%- icon('book-open', { size: 20 }) %></span><span><strong>Học theo nhịp của bạn</strong><small>Khóa học và tài liệu tập trung</small></span></div>
-          <div class="sh-hero-board"><div class="sh-hero-board-top"><span class="sh-brand-mark">S</span><span>Không gian học tập</span><span class="sh-hero-dot"></span></div><div class="sh-hero-board-content"><span class="sh-hero-kicker">HÔM NAY BẠN MUỐN HỌC GÌ?</span><strong>Tri thức mở ra<br>những khả năng mới.</strong><span class="sh-hero-progress"><i></i></span><small>Mỗi bước nhỏ tạo nên tiến bộ.</small></div><div class="sh-hero-board-footer"><span>Khóa học</span><span>Tài liệu</span><span>StudyHub AI</span></div></div>
-          <div class="sh-hero-note sh-hero-note--bottom"><span class="sh-ai-orb"><%- icon('sparkles', { size: 20 }) %></span><span><strong>StudyHub AI</strong><small>Trợ lý học tập theo ngữ cảnh</small></span></div>
-        </div>
+        <figure class="sh-home-hero-visual">
+          <div class="sh-home-photo-frame"><img src="/assets/images/studyhub-learning-collaboration.webp" alt="Nhóm người học cùng trao đổi quanh bàn học" width="1400" height="933" fetchpriority="high" /></div>
+          <figcaption class="sh-home-photo-caption"><span><%- icon('book-open-check', { size: 18 }) %></span><span><b>Khám phá trước khi bắt đầu</b><small>Đọc nội dung, trình độ và nguồn học liệu</small></span></figcaption>
+          <span class="sh-home-photo-index" aria-hidden="true">HỌC TẬP · KẾT NỐI · TIẾN BỘ</span>
+          <span class="sh-home-image-note">Ảnh minh họa · Unsplash</span>
+        </figure>
       </div>
     </section>
 
     <section class="sh-public-proof sh-public-section" aria-label="Định hướng của StudyHub">
       <div class="sh-container sh-proof-row"><span>Học tập có định hướng</span><span>Tri thức được kết nối</span><span>Công cụ đồng hành</span><span>Tiến bộ theo cách riêng</span></div>
     </section>
+
+    <section id="khoa-hoc" class="sh-home-courses sh-public-section" aria-labelledby="home-courses-title"><div class="sh-container sh-stack-lg">
+      <div class="sh-home-section-heading"><div><span class="sh-eyebrow">KHÓA HỌC CÔNG KHAI</span><h2 class="sh-h1" id="home-courses-title">Bắt đầu từ điều bạn muốn hiểu</h2><p class="sh-body">Xem nội dung và trình độ được công bố trước khi chọn bước tiếp theo.</p></div><a class="sh-btn sh-btn--outline" href="/courses">Tất cả khóa học <%- icon('arrow-right', { size: 16 }) %></a></div>
+      <% if (featuredCourses.length) { %><div class="sh-home-course-grid"><% featuredCourses.forEach((course) => { %><%- include('../partials/course-card', { course, state: { view: 'grid' } }) %><% }); %></div><% } else { %><div class="sh-home-course-empty"><span class="sh-feature-icon"><%- icon('book-open', { size: 22 }) %></span><p>Chưa có khóa học công khai để hiển thị.</p><a href="/courses">Mở danh mục khóa học</a></div><% } %>
+      <p class="sh-home-course-trust"><%- icon('shield-check', { size: 17 }) %> Chỉ hiển thị khóa học đã được công khai. Đánh giá chỉ xuất hiện khi có dữ liệu thực.</p>
+    </div></section>
 
     <section id="kham-pha" class="sh-public-section"><div class="sh-container sh-stack-lg">
       <div class="sh-section-heading"><span class="sh-eyebrow">MỘT NƠI CHO HÀNH TRÌNH HỌC TẬP</span><h2 class="sh-h1">Từ khám phá đến thực hành</h2><p class="sh-body">StudyHub kết nối những công cụ hữu ích quanh việc học, để bạn tập trung vào điều muốn đạt được.</p></div>
@@ -38,13 +50,13 @@
       </div>
     </div></section>
 
-    <section id="khoa-hoc" class="sh-public-section sh-public-section--tint"><div class="sh-container sh-split-section">
+    <section id="hanh-trinh-hoc" class="sh-public-section sh-public-section--tint"><div class="sh-container sh-split-section">
       <div class="sh-section-heading"><span class="sh-eyebrow">HỌC THEO LỘ TRÌNH</span><h2 class="sh-h1">Kiến thức được sắp xếp để bạn dễ bắt đầu</h2><p class="sh-body">Theo dõi bài học qua video và tài liệu khóa học. Nội dung được giảng viên tổ chức để bạn có thể học từng bước và quay lại khi cần.</p><a class="sh-text-link" href="/about">Tìm hiểu cách StudyHub hoạt động <%- icon('arrow-right', { size: 16 }) %></a></div>
       <div class="sh-learning-preview"><div class="sh-preview-window"><div class="sh-preview-bar"><i></i><i></i><i></i><span>Hành trình học tập</span></div><div class="sh-preview-body"><div class="sh-preview-sidebar"><b></b><i></i><i></i><i></i><i></i></div><div class="sh-preview-main"><span class="sh-preview-label">KHÓA HỌC</span><b>Học tập theo từng chặng</b><div class="sh-preview-lesson"><span class="sh-preview-play"><%- icon('play', { size: 14 }) %></span><span><b>Bài học video</b><small>Nội dung do giảng viên cung cấp</small></span><%- icon('check-circle', { size: 17 }) %></div><div class="sh-preview-lesson"><span class="sh-preview-file"><%- icon('file-text', { size: 17 }) %></span><span><b>Tài liệu học tập</b><small>Đọc và lưu lại điều quan trọng</small></span><%- icon('chevron-right', { size: 17 }) %></div></div></div></div></div>
     </div></section>
 
     <section id="studyhub-ai" class="sh-public-section"><div class="sh-container sh-split-section sh-split-section--reverse">
-      <div class="sh-ai-preview"><div class="sh-ai-card"><div class="sh-ai-card-head"><span class="sh-ai-orb"><%- icon('sparkles', { size: 19 }) %></span><span><b>StudyHub AI</b><small>Trợ lý học tập</small></span><span class="sh-badge sh-badge--success">Sẵn sàng hỗ trợ</span></div><div class="sh-ai-context"><span class="sh-context-mark"><%- icon('file-text', { size: 17 }) %></span><span><small>ĐANG HỌC TỪ</small><b>Tài liệu trong hành trình của bạn</b></span><%- icon('chevron-right', { size: 16 }) %></div><div class="sh-ai-bubble">Bạn có thể giải thích lại ý chính của phần này theo cách dễ hiểu hơn không?</div><div class="sh-ai-reply"><span class="sh-ai-orb sh-ai-orb--small"><%- icon('sparkles', { size: 15 }) %></span><p>Hãy bắt đầu từ khái niệm cốt lõi, sau đó kết nối với ví dụ trong tài liệu. Bạn muốn xem lại phần nào trước?</p></div><div class="sh-ai-input">Đặt câu hỏi về nội dung đang học <span><%- icon('arrow-right', { size: 16 }) %></span></div></div></div>
+      <div class="sh-ai-preview"><div class="sh-ai-card"><div class="sh-ai-card-head"><span class="sh-ai-orb"><%- icon('sparkles', { size: 19 }) %></span><span><b>StudyHub AI</b><small>Trợ lý học tập</small></span><span class="sh-badge sh-badge--neutral">Minh họa giao diện</span></div><div class="sh-ai-context"><span class="sh-context-mark"><%- icon('file-text', { size: 17 }) %></span><span><small>NGỮ CẢNH MINH HỌA</small><b>Tài liệu trong hành trình của bạn</b></span><%- icon('chevron-right', { size: 16 }) %></div><div class="sh-ai-bubble">Bạn có thể giải thích lại ý chính của phần này theo cách dễ hiểu hơn không?</div><div class="sh-ai-reply"><span class="sh-ai-orb sh-ai-orb--small"><%- icon('sparkles', { size: 15 }) %></span><p>Ví dụ phản hồi minh họa — câu trả lời thực tế phụ thuộc vào cấu hình AI và ngữ cảnh được phép truy cập.</p></div><div class="sh-ai-input">Đặt câu hỏi về nội dung đang học <span><%- icon('arrow-right', { size: 16 }) %></span></div></div></div>
       <div class="sh-section-heading"><span class="sh-eyebrow">TRỢ LÝ HỌC TẬP AI</span><h2 class="sh-h1">Hỏi để hiểu sâu hơn</h2><p class="sh-body">StudyHub AI được thiết kế để hỗ trợ việc học theo ngữ cảnh, giúp bạn làm rõ khái niệm và tiếp tục khám phá nội dung đang học.</p><ul class="sh-check-list"><li><%- icon('check-circle', { size: 18 }) %> Gợi mở cách tiếp cận một chủ đề</li><li><%- icon('check-circle', { size: 18 }) %> Hỗ trợ diễn giải nội dung học tập</li><li><%- icon('check-circle', { size: 18 }) %> Tìm hiểu về AI trên StudyHub</li></ul><a class="sh-btn sh-btn--secondary" href="/ai">Khám phá StudyHub AI <%- icon('arrow-right', { size: 16 }) %></a></div>
     </div></section>
 

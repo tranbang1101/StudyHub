@@ -27,13 +27,13 @@ describe('Express Application Public Website', () => {
     if (db && db.open) db.close();
   });
 
-  it('renders the 13-section public home page without unconfirmed prices or quotas', async () => {
+  it('renders the home page with a database-backed course section without unconfirmed prices or quotas', async () => {
     const res = await fetch(`${baseUrl}/`);
     const html = await res.text();
     expect(res.status).toBe(200);
     expect(html).toContain('StudyHub');
     expect(html).toContain('Kết nối tri thức, kiến tạo hành trình học tập.');
-    expect((html.match(/<section\b/g) || []).length).toBe(13);
+    expect((html.match(/<section\b/g) || []).length).toBe(14);
     expect(html).toContain('Giá đang được cập nhật');
     expect(html).toContain('StudyHub chưa công bố giá Premium');
     expect(html).not.toMatch(/\d+\s*(?:đ|₫|lượt AI)/i);

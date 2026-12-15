@@ -31,11 +31,19 @@ test.describe('Phase 1 Design Foundation Verification', () => {
     await page.goto('/design-system');
 
     // 1. Modal open & Escape close
-    await page.getByRole('button', { name: 'Mở Modal xác nhận' }).click();
+    const modalTrigger = page.getByRole('button', { name: 'Mở Modal xác nhận' });
+    await modalTrigger.click();
     const modal = page.locator('#sh-demo-modal');
     await expect(modal).toHaveClass(/is-open/);
+    const modalButtons = modal.getByRole('button');
+    await expect(page.getByRole('button', { name: 'Đóng hộp thoại' })).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(modalButtons.last()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(modalButtons.first()).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(modal).not.toHaveClass(/is-open/);
+    await expect(modalTrigger).toBeFocused();
 
     // 2. Toast trigger
     await page.getByRole('button', { name: 'Kích hoạt Toast Success' }).click();
