@@ -1,22 +1,22 @@
 <% const courseHref = `/courses/${encodeURIComponent(course.slug)}`; %>
 <article class="sh-discovery-card <%= state.view === 'list' ? 'sh-discovery-card--list' : '' %>">
-  <a class="sh-discovery-card-cover" data-course-category="<%= course.category_slug || 'general' %>" href="<%= courseHref %>" aria-label="Xem khóa học <%= course.title %>">
+  <a class="sh-discovery-card-cover" data-course-category="<%= course.category_slug || 'general' %>" href="<%= courseHref %>" aria-label="Xem khóa học <%= course.title %>" data-sh-i18n-aria-prefix="Xem khóa học ">
     <span class="sh-discovery-cover-grid" aria-hidden="true"></span>
     <span class="sh-discovery-cover-mark" aria-hidden="true"><%- icon('book-open', { size: 30 }) %></span>
-    <span class="sh-discovery-cover-label"><%= course.category_name || 'Khóa học' %></span>
+    <span class="sh-discovery-cover-label"><% if (course.category_name) { %><%= course.category_name %><% } else { %><span data-sh-i18n-key="courseCard.fallbackCategory">Khóa học</span><% } %></span>
     <span class="sh-discovery-cover-caption" aria-hidden="true">STUDYHUB · LEARNING</span>
     <span class="sh-sr-only" data-sh-i18n-static>Đồ họa nhận diện khóa học; ảnh bìa riêng chưa được cung cấp</span>
     <% if (course.is_demo) { %><span class="sh-badge sh-badge--warning" data-sh-i18n-static><span>Nội dung minh họa</span></span><% } %>
   </a>
   <div class="sh-discovery-card-body">
     <div class="sh-discovery-card-meta">
-      <span class="sh-discovery-category"><%= course.category_name || 'Chưa phân loại' %></span>
+      <span class="sh-discovery-category"><% if (course.category_name) { %><%= course.category_name %><% } else { %><span data-sh-i18n-static>Chưa phân loại</span><% } %></span>
       <span class="sh-badge sh-badge--success" data-sh-i18n-static><span>Miễn phí</span></span>
     </div>
-    <h2 class="sh-h3"><a href="<%= courseHref %>"><%= course.title %></a></h2>
-    <p class="sh-discovery-description"><%= course.description %></p>
+    <h2 class="sh-h3"><a href="<%= courseHref %>" translate="no" data-user-content><%= course.title %></a></h2>
+    <p class="sh-discovery-description" translate="no" data-user-content><%= course.description %></p>
     <div class="sh-discovery-course-facts">
-      <span><%- icon('user', { size: 15 }) %><%= course.instructor_name || 'Chưa cập nhật giảng viên' %></span>
+      <span><%- icon('user', { size: 15 }) %><% if (course.instructor_name) { %><span translate="no" data-user-content><%= course.instructor_name %></span><% } else { %><span data-sh-i18n-static>Chưa cập nhật giảng viên</span><% } %></span>
       <% if (course.lesson_count > 0) { %><span><%- icon('video', { size: 15 }) %><%= course.lesson_count %> <span data-sh-i18n-static>bài học</span></span><% } %>
     </div>
     <a class="sh-btn sh-btn--outline sh-btn--sm sh-discovery-detail-link" href="<%= courseHref %>"><span data-sh-i18n-static>Xem chi tiết</span> <%- icon('arrow-right', { size: 15 }) %></a>

@@ -66,7 +66,7 @@ test.describe('StudyHub AI Workspace', () => {
     const prompt = `__mock_429__${Date.now()}`;
     await page.locator('#ai-prompt').fill(prompt);
     await page.locator('[data-ai-composer] button[type="submit"]').click();
-    await expect(page.locator('[data-ai-feedback]')).toContainText(/giới hạn/i);
+    await expect(page.locator('[data-ai-feedback]')).toContainText(/giới hạn|rate[- ]limiting/i);
     await expect(page.locator('[data-ai-message-list] [data-message-id]')).toHaveCount(3);
     await page.locator('[data-ai-retry-form] button[type="submit"]').click();
     await expect(page.locator('[data-ai-message-list] [data-message-id]')).toHaveCount(4);

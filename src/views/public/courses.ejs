@@ -16,7 +16,7 @@
             <p class="sh-public-lead" data-sh-i18n-static><span>Tìm kiếm kiến thức mới và xây dựng hành trình học tập phù hợp với mục tiêu của bạn.</span></p>
             <p class="sh-discovery-parent-note"><%- icon('users', { size: 18 }) %><span><b data-sh-i18n-static><span>Đang tìm khóa học cho con?</span></b> <span data-sh-i18n-key="copy.review-the-level-content-and-public--2d287c37">Xem trình độ, nội dung và tài liệu công khai trên trang chi tiết.</span></span></p>
           </div>
-          <div class="sh-discovery-visual" aria-label="<%= catalogTotal %> khóa học đang được công khai">
+          <div class="sh-discovery-visual" aria-label="<%= catalogTotal %> khóa học đang được công khai" data-sh-i18n-aria="<%= catalogTotal %> khóa học đang được công khai">
             <span class="sh-discovery-visual-orbit sh-discovery-visual-orbit--one" aria-hidden="true"></span><span class="sh-discovery-visual-orbit sh-discovery-visual-orbit--two" aria-hidden="true"></span>
             <div class="sh-discovery-count-card"><span class="sh-discovery-count-icon"><%- icon('book-open-check', { size: 24 }) %></span><strong><%= catalogTotal %></strong><span data-sh-i18n-key="copy.published-courses-1952e89d">khóa học công khai</span><small data-sh-i18n-static><span>Nội dung được công bố để bạn xem trước</span></small></div>
             <span class="sh-discovery-shape sh-discovery-shape--square" aria-hidden="true"></span><span class="sh-discovery-shape sh-discovery-shape--circle" aria-hidden="true"></span>
@@ -58,7 +58,7 @@
           <div class="sh-course-results-toolbar">
             <p class="sh-course-results-count"><% if (total) { %><span data-sh-i18n-key="copy.showing-c853d5c2">Hiển thị</span> <strong><%= firstResult %>–<%= lastResult %></strong> <span data-sh-i18n-key="copy.of-59e77307">trong</span> <strong><%= total %></strong> <span data-sh-i18n-key="copy.courses-0ad2bd03">khóa học</span><% } else { %><span data-sh-i18n-key="copy.no-matching-courses-9daef3a8">Không có khóa học phù hợp</span><% } %></p>
             <div class="sh-course-results-controls">
-              <button type="button" class="sh-btn sh-btn--outline sh-btn--sm sh-course-mobile-filter" data-course-filter-open aria-haspopup="dialog"><%- icon('sliders-horizontal', { size: 16 }) %> <span data-sh-i18n-key="copy.filters-4a0b9772">Bộ lọc</span><% if (state.category) { %><span class="sh-course-filter-dot" aria-label="Đang lọc"></span><% } %></button>
+              <button type="button" class="sh-btn sh-btn--outline sh-btn--sm sh-course-mobile-filter" data-course-filter-open aria-haspopup="dialog"><%- icon('sliders-horizontal', { size: 16 }) %> <span data-sh-i18n-key="copy.filters-4a0b9772">Bộ lọc</span><% if (state.category) { %><span class="sh-course-filter-dot" aria-label="Đang lọc" data-sh-i18n-aria="Đang lọc"></span><% } %></button>
               <form class="sh-course-sort-form" action="/courses" method="get" data-course-query>
                 <% if (state.q) { %><input type="hidden" name="q" value="<%= state.q %>" /><% } %>
                 <% if (state.category) { %><input type="hidden" name="category" value="<%= state.category %>" /><% } %>
@@ -67,7 +67,7 @@
                 <select class="sh-select" id="course-sort" name="sort" aria-label="Sắp xếp khóa học" data-sh-i18n-aria="Sắp xếp khóa học">
                   <option value="newest" data-sh-i18n-static <%= state.sort === 'newest' ? 'selected' : '' %>>Mới nhất</option>
                   <option value="oldest" data-sh-i18n-static <%= state.sort === 'oldest' ? 'selected' : '' %>>Cũ nhất</option>
-                  <option value="title-asc" data-sh-i18n-static <%= state.sort === 'title-asc' ? 'selected' : '' %>>Tên A–Z</option>
+                  <option value="title-asc" data-sh-i18n-key="courses.sort.titleAsc" <%= state.sort === 'title-asc' ? 'selected' : '' %>>Tên A–Z</option>
                   <option value="title-desc" data-sh-i18n-static <%= state.sort === 'title-desc' ? 'selected' : '' %>>Tên Z–A</option>
                 </select>
                 <button class="sh-sr-only" type="submit" data-sh-i18n-static><span>Áp dụng sắp xếp</span></button>

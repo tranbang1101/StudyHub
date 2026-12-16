@@ -4,7 +4,7 @@
   <main id="main-content" class="sh-auth-main"><section class="sh-auth-card" aria-labelledby="invite-title">
     <span class="sh-badge sh-badge--primary" data-sh-i18n-key="copy.studyhub-invitation-278c76ef">Lời mời StudyHub</span><h1 id="invite-title" class="sh-h1" data-sh-i18n-static><span>Tạo tài khoản giảng viên</span></h1>
     <p class="sh-body-sm"><span data-sh-i18n-key="copy.studyhub-administrator-invites-faa2a9ca">Quản trị viên StudyHub mời</span> <strong><%= invitation.full_name %></strong> <span data-sh-i18n-key="copy.to-join-as-a-lecturer-945e9625">tham gia với vai trò Lecturer.</span></p>
-    <% if(error){ %><div class="sh-alert sh-alert--danger" role="alert"><%= error %></div><% } %>
+    <% if(error){ %><div class="sh-alert sh-alert--danger" role="alert" data-sh-i18n-static><%= error %></div><% } %>
     <dl><div><dt data-sh-i18n-static><span>Email tài khoản</span></dt><dd><%= invitation.email %></dd></div><div><dt data-sh-i18n-key="copy.expires-241e2d07">Hết hạn</dt><dd><time datetime="<%= invitation.expires_at %>"><%= invitation.expires_at %></time></dd></div></dl>
     <form action="/lecturer-invitations/<%= encodeURIComponent(token) %>" method="post" class="sh-auth-form">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>" />

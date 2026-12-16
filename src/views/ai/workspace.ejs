@@ -20,7 +20,7 @@
               <a href="/ai/workspace/conversations/<%= item.id %>"><span><%= item.title %></span><small><%= item.message_count %> <span data-sh-i18n-static>tin nhắn</span></small></a>
               <form action="/ai/workspace/conversations/<%= item.id %>/delete" method="post">
                 <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
-                <button type="submit" aria-label="Xóa <%= item.title %>"><%- icon('x', { size: 15 }) %></button>
+                <button type="submit" aria-label="Xóa <%= item.title %>" data-sh-i18n-aria-prefix="Xóa "><%- icon('x', { size: 15 }) %></button>
               </form>
             </div>
           <% }); %>
@@ -46,7 +46,7 @@
       </section>
 
       <% if (sendError) { %>
-        <div class="sh-alert sh-alert--danger" role="alert"><%- icon('alert-circle', { size: 18 }) %><span><%= sendError %></span></div>
+        <div class="sh-alert sh-alert--danger" role="alert"><%- icon('alert-circle', { size: 18 }) %><span data-sh-i18n-static><%= sendError %></span></div>
       <% } %>
       <div class="sh-alert sh-alert--info" role="status" data-ai-feedback hidden></div>
 
@@ -61,7 +61,7 @@
           <% conversation.messages.forEach(function(message) { %>
             <article class="sh-ai-message sh-ai-message--<%= message.role %>" data-message-id="<%= message.id %>">
               <span class="sh-badge sh-badge--neutral" data-sh-i18n-static><%= message.role === 'user' ? 'Bạn' : 'StudyHub AI' %></span>
-              <p><%= message.content %></p>
+              <p translate="no" data-ai-message><%= message.content %></p>
               <time><%= message.created_at %></time>
               <% if (retryMessageId && retryMessageId === message.id && message.role === 'user') { %>
                 <form action="/ai/workspace/conversations/<%= conversation.id %>/retry" method="post" data-ai-retry-form>

@@ -11,6 +11,8 @@
   function showFeedback(message, kind = 'info') {
     if (!feedback) return;
     feedback.className = `sh-alert sh-alert--${kind}`;
+    delete feedback.dataset.shI18nOriginal;
+    feedback.setAttribute('data-sh-i18n-static', '');
     feedback.textContent = window.studyHubI18n?.static(message) || message;
     feedback.hidden = false;
   }
@@ -18,6 +20,7 @@
   function clearFeedback() {
     if (!feedback) return;
     feedback.hidden = true;
+    delete feedback.dataset.shI18nOriginal;
     feedback.textContent = '';
   }
 
@@ -29,8 +32,15 @@
 
     const badge = document.createElement('span');
     badge.className = 'sh-badge sh-badge--neutral';
-    badge.textContent = message.role === 'assistant' ? 'StudyHub AI' : (window.studyHubI18n?.static('Bạn') || 'Bạn');
+    if (message.role === 'assistant') {
+      badge.textContent = 'StudyHub AI';
+    } else {
+      badge.setAttribute('data-sh-i18n-static', '');
+      badge.textContent = window.studyHubI18n?.static('Bạn') || 'Bạn';
+    }
     const body = document.createElement('p');
+    body.setAttribute('translate', 'no');
+    body.setAttribute('data-ai-message', '');
     body.textContent = message.content;
     const time = document.createElement('time');
     time.textContent = message.created_at || '';
@@ -58,6 +68,7 @@
     const button = document.createElement('button');
     button.className = 'sh-btn sh-btn--outline sh-btn--sm';
     button.type = 'submit';
+    button.setAttribute('data-sh-i18n-static', '');
     button.textContent = window.studyHubI18n?.static('Thử lại câu hỏi này') || 'Thử lại câu hỏi này';
     form.append(csrf, id, button);
     article.append(form);

@@ -11,7 +11,7 @@
   <%- include('../partials/header-public') %>
   <main id="main-content" class="sh-container sh-detail-container">
     <nav class="sh-breadcrumbs" aria-label="Đường dẫn" data-sh-i18n-aria="Đường dẫn"><a href="/" data-sh-i18n-static><span>Trang chủ</span></a><span>/</span><a href="/courses" data-sh-i18n-static><span>Khám phá khóa học</span></a><span>/</span><span aria-current="page"><%= course.title %></span></nav>
-    <% if (notice) { %><p class="sh-inline-notice" role="status"><%= notice %></p><% } %>
+    <% if (notice) { %><p class="sh-inline-notice" role="status" data-sh-i18n-static><%= notice %></p><% } %>
     <header class="sh-detail-hero">
       <div class="sh-detail-cover sh-detail-cover--illustrated" role="img" aria-label="Đồ họa nhận diện cho khóa học <%= course.category_name || 'StudyHub' %>"><span class="sh-detail-art-orbit sh-detail-art-orbit--one" aria-hidden="true"></span><span class="sh-detail-art-orbit sh-detail-art-orbit--two" aria-hidden="true"></span><span class="sh-detail-art-sticker"><%- icon('sparkles', { size: 18 }) %> <span data-sh-i18n-key="copy.purposeful-learning-30650d5c">HỌC TẬP CÓ ĐỊNH HƯỚNG</span></span><span class="sh-detail-art-book"><%- icon('book-open-check', { size: 42 }) %></span><span class="sh-detail-art-category"><small data-sh-i18n-key="copy.topic-48f8bc4d">CHỦ ĐỀ</small><b><%= course.category_name || 'Khóa học' %></b></span><span class="sh-detail-art-caption">STUDYHUB · COURSE</span></div>
       <div class="sh-detail-heading">

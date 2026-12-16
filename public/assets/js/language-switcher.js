@@ -1,12 +1,11 @@
 (function () {
   const switchers = Array.from(document.querySelectorAll('[data-sh-language-switcher]'));
-  if (!switchers.length) return;
 
   const buttons = switchers.flatMap((switcher) => Array.from(switcher.querySelectorAll('[data-sh-language]')));
   const staticTranslations = window.studyHubStaticTranslations || {};
   const staticKeyTranslations = window.studyHubStaticKeyTranslations || {};
-  const ignoredContent = '[translate="no"], .notranslate, [data-user-content], [data-ai-message], .sh-ai-message, .sh-ai-bubble, .sh-ai-reply, .sh-lesson-content, .sh-material-preview';
-  const normalizeStaticText = (text) => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const ignoredContent = '[translate="no"], .notranslate, [data-user-content], [data-ai-message], .sh-ai-bubble, .sh-ai-reply, .sh-reading-body, .sh-material-preview';
+  const normalizeStaticText = (text) => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
   const hasDiacritics = (text) => /[\u00c0-\u024f\u1e00-\u1eff]/i.test(text);
   const staticTranslationsNormalized = new Map();
   const staticTranslationsViNormalized = new Map();
@@ -30,15 +29,52 @@
     const pairs = [
       [' — Khóa học miễn phí | StudyHub', ' — Free course | StudyHub'],
       [' — Bài học xem trước | StudyHub', ' — Preview lesson | StudyHub'],
+      [' — Bản xem trước', ' — Preview'],
       [' — Giảng viên StudyHub', ' — StudyHub Instructor'],
       ['Đánh giá đầu vào · ', 'Assessment · '],
       ['Kết quả đánh giá — ', 'Assessment results — '],
-      [' - Không gian giảng viên', ' - Lecturer workspace']
+      [' - Không gian giảng viên', ' - Lecturer workspace'],
+      [' - Lecturer workspace', ' — Không gian giảng viên'],
+      [' — Khởi tạo hệ thống', ' — System setup']
     ];
     for (const [viPart, enPart] of pairs) {
       if (language === 'en' && result.includes(viPart)) result = result.replace(viPart, enPart);
       else if (language === 'vi' && result.includes(enPart)) result = result.replace(enPart, viPart);
     }
+
+    const patternPairs = [
+      [/^Lecturer request (\d+) - StudyHub$/, /^Yêu cầu giảng viên (\d+) — StudyHub$/, (_, id) => `Yêu cầu giảng viên ${id} — StudyHub`, (_, id) => `Lecturer request ${id} - StudyHub`],
+      [/^(\d{3}) — Lỗi hệ thống$/, /^(\d{3}) — System error$/, (_, code) => `${code} — System error`, (_, code) => `${code} — Lỗi hệ thống`],
+      [/^(\d+) khóa học đang được công khai$/, /^(\d+) published courses$/, (_, n) => `${n} published courses`, (_, n) => `${n} khóa học đang được công khai`],
+      [/^Hồ sơ giảng viên (.+) trên StudyHub\.$/, /^Instructor profile for (.+) on StudyHub\.$/, (_, n) => `Instructor profile for ${n} on StudyHub.`, (_, n) => `Hồ sơ giảng viên ${n} trên StudyHub.`],
+      [/^Tham số “(.+)” không hợp lệ\.$/, /^Parameter “(.+)” is invalid\.$/, (_, k) => `Parameter “${k}” is invalid.`, (_, k) => `Tham số “${k}” không hợp lệ.`],
+      [/^Tham số “(.+)” không được hỗ trợ\.$/, /^Parameter “(.+)” is not supported\.$/, (_, k) => `Parameter “${k}” is not supported.`, (_, k) => `Tham số “${k}” không được hỗ trợ.`],
+      [/^Nội dung tối đa (\d+) ký tự\.$/, /^Content may not exceed (\d+) characters\.$/, (_, n) => `Content may not exceed ${n} characters.`, (_, n) => `Nội dung tối đa ${n} ký tự.`],
+      [/^Bạn đã tham gia khóa học “(.+)”\.$/, /^You enrolled in “(.+)”\.$/, (_, t) => `You enrolled in “${t}”.`, (_, t) => `Bạn đã tham gia khóa học “${t}”.`],
+      [/^Bạn đã hoàn thành “(.+)”\.$/, /^You completed “(.+)”\.$/, (_, t) => `You completed “${t}”.`, (_, t) => `Bạn đã hoàn thành “${t}”.`],
+      [/^Bạn đã tham gia nhóm “(.+)”\.$/, /^You joined study group “(.+)”\.$/, (_, t) => `You joined study group “${t}”.`, (_, t) => `Bạn đã tham gia nhóm “${t}”.`],
+      [/^Yêu cầu giảng viên đã bị từ chối\. Lý do: (.+)$/, /^Lecturer upgrade request rejected\. Reason: (.+)$/, (_, r) => `Lecturer upgrade request rejected. Reason: ${r}`, (_, r) => `Yêu cầu giảng viên đã bị từ chối. Lý do: ${r}`],
+      [/^(.+?) Lý do: (.+)$/, /^(.+?) Reason: (.+)$/, (_, base, r) => `${translateStatic(base, 'en')} Reason: ${r}`, (_, base, r) => `${translateStatic(base, 'vi')} Lý do: ${r}`],
+      [/^Kết nối thành công với (.+) · (.+)\.$/, /^Connected successfully to (.+) · (.+)\.$/, (_, p, m) => `Connected successfully to ${p} · ${m}.`, (_, p, m) => `Kết nối thành công với ${p} · ${m}.`],
+      [/^(.+?) Có thể thử lại sau (\d+) giây\.$/, /^(.+?) You can try again in (\d+) seconds\.$/, (_, msg, s) => `${translateStatic(msg, 'en')} You can try again in ${s} seconds.`, (_, msg, s) => `${translateStatic(msg, 'vi')} Có thể thử lại sau ${s} giây.`],
+      [/^Gói (.+)$/, /^(.+) plan$/, (_, tier) => `${tier} plan`, (_, tier) => `Gói ${tier}`]
+    ];
+    for (const [viRe, enRe, toEn, toVi] of patternPairs) {
+      if (language === 'en') {
+        const m = result.match(viRe);
+        if (m) {
+          result = toEn(...m);
+          break;
+        }
+      } else {
+        const m = result.match(enRe);
+        if (m) {
+          result = toVi(...m);
+          break;
+        }
+      }
+    }
+
     return result !== source ? raw.replace(raw.trim(), result) : raw;
   };
   const translations = {
@@ -116,10 +152,49 @@
     'lecturer.profile.follow': { vi: 'Theo dõi', en: 'Follow' },
     'learner.notifications.empty': { vi: 'Bạn đã cập nhật', en: 'You are all caught up' },
     'hero.pause': { vi: 'Tạm dừng trình chiếu', en: 'Pause slideshow' },
-    'hero.play': { vi: 'Tiếp tục trình chiếu', en: 'Resume slideshow' }
+    'hero.play': { vi: 'Tiếp tục trình chiếu', en: 'Resume slideshow' },
+    'courses.sort.titleAsc': { vi: 'Tên A–Z', en: 'Title A–Z' },
+    'lecturers.sort.nameAsc': { vi: 'Tên A–Z', en: 'Name A–Z' },
+    'courseCard.fallbackCategory': { vi: 'Khóa học', en: 'Course' }
   };
-  const localMode = true;
-  let activeLanguage = window.localStorage.getItem('studyhub-language') === 'en' ? 'en' : 'vi';
+  const LANGUAGE_KEY = 'studyhub-language';
+  function getCookieDomain() {
+    const host = (window.location.hostname || '').toLowerCase();
+    if (!host || host === 'localhost' || /^\d+\.\d+\.\d+\.\d+$/.test(host) || host.includes(':')) return '';
+    const parts = host.split('.').filter(Boolean);
+    if (parts.length < 2) return '';
+    return `.${parts.slice(-2).join('.')}`;
+  }
+  function readLanguageCookie() {
+    const match = document.cookie.match(/(?:^|;\s*)studyhub-language=(vi|en)(?:;|$)/);
+    return match ? match[1] : null;
+  }
+  function writeLanguagePreference(language) {
+    try {
+      window.localStorage.setItem(LANGUAGE_KEY, language);
+    } catch {}
+    const secure = window.location.protocol === 'https:' ? '; secure' : '';
+    const base = `${LANGUAGE_KEY}=${language}; path=/; max-age=31536000; samesite=lax${secure}`;
+    document.cookie = base;
+    const domain = getCookieDomain();
+    if (domain) document.cookie = `${base}; domain=${domain}`;
+  }
+  const cookieLang = readLanguageCookie();
+  const storedLang = (() => {
+    try {
+      return window.localStorage.getItem(LANGUAGE_KEY);
+    } catch {
+      return null;
+    }
+  })();
+  let activeLanguage = (cookieLang === 'en' || cookieLang === 'vi')
+    ? cookieLang
+    : (storedLang === 'en' ? 'en' : 'vi');
+  if (cookieLang && cookieLang !== storedLang) {
+    try {
+      window.localStorage.setItem(LANGUAGE_KEY, cookieLang);
+    } catch {}
+  }
 
   function translateKey(key, language, sourceText = '') {
     const direct = translations[key]?.[language] || staticKeyTranslations[key]?.[language];
@@ -156,7 +231,7 @@
     activeLanguage = language;
     document.documentElement.lang = language;
     selectWithin(scope, '[data-sh-i18n-static]').forEach((element) => {
-      if (element.closest(ignoredContent) || element.querySelector('[data-sh-i18n-key]')) return;
+      if (element.closest(ignoredContent) || element.querySelector('[data-sh-i18n-static], [data-sh-i18n-key]')) return;
       const originalText = element.dataset.shI18nOriginal || element.textContent;
       element.dataset.shI18nOriginal = originalText;
       const source = normalizeStaticText(originalText.trim());
@@ -164,7 +239,7 @@
       let translated = language === 'en'
         ? english || source
         : staticTranslationsViNormalized.get(source) || source;
-      if (translated === source && element.tagName === 'TITLE') {
+      if (translated === source) {
         translated = translateStatic(source, language).trim();
       }
       element.textContent = originalText.replace(originalText.trim(), translated);
@@ -174,9 +249,9 @@
     selectWithin(scope, '[data-sh-i18n-placeholder]').forEach((element) => {
       if (element.closest(ignoredContent)) return;
       const source = normalizeStaticText(element.dataset.shI18nPlaceholder || '');
-      const translated = language === 'en'
-        ? staticTranslationsNormalized.get(source) || source
-        : staticTranslationsViNormalized.get(source) || source;
+      const translated = (language === 'en'
+        ? staticTranslationsNormalized.get(source)
+        : staticTranslationsViNormalized.get(source)) || translateStatic(source, language).trim() || source;
       element.setAttribute('placeholder', translated);
       element.lang = language;
     });
@@ -184,15 +259,31 @@
     selectWithin(scope, '[data-sh-i18n-aria]').forEach((element) => {
       if (element.closest(ignoredContent)) return;
       const source = normalizeStaticText(element.dataset.shI18nAria || '');
-      const translated = language === 'en'
-        ? staticTranslationsNormalized.get(source) || source
-        : staticTranslationsViNormalized.get(source) || source;
+      const translated = (language === 'en'
+        ? staticTranslationsNormalized.get(source)
+        : staticTranslationsViNormalized.get(source)) || translateStatic(source, language).trim() || source;
       element.setAttribute('aria-label', translated);
       element.lang = language;
     });
 
+    selectWithin(scope, '[data-sh-i18n-aria-prefix]').forEach((element) => {
+      if (element.closest(ignoredContent)) return;
+      const originalAria = element.dataset.shI18nAriaOriginal || element.getAttribute('aria-label') || '';
+      element.dataset.shI18nAriaOriginal = originalAria;
+      const prefix = normalizeStaticText(element.dataset.shI18nAriaPrefix || '');
+      if (!prefix) return;
+      const translatedPrefix = language === 'en'
+        ? (staticTranslationsNormalized.get(prefix) || prefix)
+        : (staticTranslationsViNormalized.get(prefix) || prefix);
+      if (originalAria.startsWith(prefix)) {
+        const suffix = originalAria.slice(prefix.length);
+        element.setAttribute('aria-label', `${translatedPrefix}${translatedPrefix.endsWith(' ') ? '' : ' '}${suffix.trimStart()}`);
+        element.lang = language;
+      }
+    });
+
     selectWithin(scope, '[data-sh-i18n-key]').forEach((element) => {
-      if (element.closest(ignoredContent) || element.querySelector('[data-sh-i18n-key]')) return;
+      if (element.closest(ignoredContent) || element.querySelector('[data-sh-i18n-static], [data-sh-i18n-key]')) return;
       const key = element.dataset.shI18nKey;
       const originalText = element.dataset.shI18nOriginal || element.textContent;
       element.dataset.shI18nOriginal = originalText;
@@ -243,7 +334,7 @@
   const observer = new MutationObserver((records) => {
     records.forEach((record) => record.addedNodes.forEach((node) => {
       if (node.nodeType !== Node.ELEMENT_NODE || node.closest(ignoredContent)) return;
-      if (node.matches('[data-sh-i18n-static], [data-sh-i18n-key], [data-sh-i18n-placeholder], [data-sh-i18n-aria], [data-sh-i18n-aria-key], [data-sh-i18n-title]') || node.querySelector('[data-sh-i18n-static], [data-sh-i18n-key], [data-sh-i18n-placeholder], [data-sh-i18n-aria], [data-sh-i18n-aria-key], [data-sh-i18n-title]')) pendingRoots.add(node);
+      if (node.matches('[data-sh-i18n-static], [data-sh-i18n-key], [data-sh-i18n-placeholder], [data-sh-i18n-aria], [data-sh-i18n-aria-prefix], [data-sh-i18n-aria-key], [data-sh-i18n-title]') || node.querySelector('[data-sh-i18n-static], [data-sh-i18n-key], [data-sh-i18n-placeholder], [data-sh-i18n-aria], [data-sh-i18n-aria-prefix], [data-sh-i18n-aria-key], [data-sh-i18n-title]')) pendingRoots.add(node);
     }));
     if (pendingRoots.size && !observerQueued) {
       observerQueued = true;
@@ -261,15 +352,11 @@
       const language = button.dataset.shLanguage;
       if (language !== 'vi' && language !== 'en') return;
 
-      if (localMode) {
-        window.localStorage.setItem('studyhub-language', language);
-        applyLocalLanguage(language);
-        announce(language === 'en'
-          ? 'Navigation and interface controls are now in English. Account, course and AI content remain unchanged and are not sent to a translation service.'
-          : 'Nhãn điều hướng và nút giao diện đã chuyển sang Tiếng Việt. Nội dung tài khoản, khóa học và AI không thay đổi và không được gửi tới dịch vụ dịch.');
-        return;
-      }
-
+      writeLanguagePreference(language);
+      applyLocalLanguage(language);
+      announce(language === 'en'
+        ? 'Navigation and interface controls are now in English. Account, course and AI content remain unchanged and are not sent to a translation service.'
+        : 'Nhãn điều hướng và nút giao diện đã chuyển sang Tiếng Việt. Nội dung tài khoản, khóa học và AI không thay đổi và không được gửi tới dịch vụ dịch.');
     });
   });
   window.studyHubI18n = Object.freeze({

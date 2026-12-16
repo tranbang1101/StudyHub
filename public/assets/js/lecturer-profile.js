@@ -5,7 +5,7 @@
     const url = new URL(share.dataset.url, window.location.origin).href;
     try {
       if (navigator.share) await navigator.share({ title: document.title, url });
-      else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); if (feedback) feedback.textContent = window.studyHubI18n?.static('Đã sao chép liên kết hồ sơ.') || 'Đã sao chép liên kết hồ sơ.'; }
+      else if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); if (feedback) { delete feedback.dataset.shI18nOriginal; feedback.setAttribute('data-sh-i18n-static', ''); feedback.textContent = window.studyHubI18n?.static('Đã sao chép liên kết hồ sơ.') || 'Đã sao chép liên kết hồ sơ.'; } }
       else {
         const field = document.createElement('textarea');
         field.value = url; field.setAttribute('readonly', '');
@@ -15,7 +15,7 @@
         if (feedback) feedback.textContent = copied ? (window.studyHubI18n?.static('Đã sao chép liên kết hồ sơ.') || 'Đã sao chép liên kết hồ sơ.') : `${window.studyHubI18n?.static('Liên kết hồ sơ:') || 'Liên kết hồ sơ:'} ${url}`;
       }
     } catch (error) {
-      if (error.name !== 'AbortError' && feedback) feedback.textContent = window.studyHubI18n?.static('Không thể chia sẻ lúc này. Hãy sao chép địa chỉ trang.') || 'Không thể chia sẻ lúc này. Hãy sao chép địa chỉ trang.';
+      if (error.name !== 'AbortError' && feedback) { delete feedback.dataset.shI18nOriginal; feedback.setAttribute('data-sh-i18n-static', ''); feedback.textContent = window.studyHubI18n?.static('Không thể chia sẻ lúc này. Hãy sao chép địa chỉ trang.') || 'Không thể chia sẻ lúc này. Hãy sao chép địa chỉ trang.'; }
     }
   });
   const bio = document.querySelector('[data-profile-bio]');
@@ -24,11 +24,13 @@
     const text = bio.textContent.trim();
     if (text.length > 520) {
       bio.classList.add('is-collapsed'); toggle.hidden = false;
+      toggle.setAttribute('data-sh-i18n-static', '');
       toggle.textContent = window.studyHubI18n?.static('Xem thêm') || 'Xem thêm';
       toggle.addEventListener('click', () => {
         const expanded = bio.classList.toggle('is-expanded');
         bio.classList.toggle('is-collapsed', !expanded);
         const label = expanded ? 'Thu gọn' : 'Xem thêm';
+        delete toggle.dataset.shI18nOriginal;
         toggle.textContent = window.studyHubI18n?.static(label) || label;
       });
     }

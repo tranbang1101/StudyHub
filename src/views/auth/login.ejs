@@ -9,7 +9,7 @@
       <span class="sh-badge sh-badge--primary" data-sh-i18n-static><span>Chào mừng trở lại</span></span>
       <h1 id="login-title" class="sh-h1" data-sh-i18n-static><span>Đăng nhập</span></h1>
       <p class="sh-body-sm" data-sh-i18n-static><span>Tiếp tục hành trình học tập của bạn.</span></p>
-      <% if (error) { %><div class="sh-alert sh-alert--danger" role="alert"><%- icon('alert-circle', { size: 18 }) %><span><%= error %></span></div><% } %>
+      <% if (error) { %><div class="sh-alert sh-alert--danger" role="alert"><%- icon('alert-circle', { size: 18 }) %><span data-sh-i18n-static><%= error %></span></div><% } %>
       <form action="/login" method="post" class="sh-auth-form">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
         <input type="hidden" name="next" value="<%= next %>" />

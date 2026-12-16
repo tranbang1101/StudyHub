@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><%= title %></title>
   <link rel="stylesheet" href="/assets/css/base.css" />
+  <script src="/assets/js/language-dictionary.js" defer></script>
+  <script src="/assets/js/language-switcher.js" defer></script>
 </head>
 <body>
   <header class="sh-header">
     <div class="sh-container sh-header-inner">
-      <a href="/" class="sh-brand" aria-label="StudyHub Trang chủ">
+      <a href="/" class="sh-brand" aria-label="StudyHub Trang chủ" data-sh-i18n-aria="StudyHub Trang chủ">
         <span class="sh-brand-mark" aria-hidden="true">S</span>
         <span class="sh-brand-text">StudyHub</span>
       </a>
-      <nav class="sh-nav" aria-label="Điều hướng chính">
+      <nav class="sh-nav" aria-label="Điều hướng chính" data-sh-i18n-aria="Điều hướng chính">
         <a href="/" class="sh-nav-link" data-sh-i18n-static><span>Trạng thái hệ thống</span></a>
-        <a href="/health" class="sh-nav-link">Health Check</a>
+        <a href="/health" class="sh-nav-link" data-sh-i18n-static><span>Health Check</span></a>
       </nav>
     </div>
   </header>
@@ -26,8 +28,8 @@
 
   <footer class="sh-footer">
     <div class="sh-container sh-footer-inner">
-      <p>StudyHub — Kết nối tri thức, kiến tạo hành trình học tập.</p>
-      <p class="sh-caption">Giai đoạn 0: Khởi tạo dự án &amp; Kiểm chứng hạ tầng kỹ thuật</p>
+      <p data-sh-i18n-static><span>StudyHub — Kết nối tri thức, kiến tạo hành trình học tập.</span></p>
+      <p class="sh-caption" data-sh-i18n-static><span>Giai đoạn 0: Khởi tạo dự án &amp; Kiểm chứng hạ tầng kỹ thuật</span></p>
     </div>
   </footer>
 </body>

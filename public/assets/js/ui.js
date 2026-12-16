@@ -48,6 +48,7 @@
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'sh-btn sh-btn--ghost sh-btn--sm';
+    closeBtn.setAttribute('data-sh-i18n-aria', 'Đóng thông báo');
     closeBtn.setAttribute('aria-label', localize('Đóng thông báo'));
     closeBtn.textContent = '×';
     closeBtn.addEventListener('click', () => toast.remove());
@@ -299,6 +300,7 @@
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'sh-btn sh-btn--ghost sh-btn--sm';
+        removeBtn.setAttribute('data-sh-i18n-static', '');
         removeBtn.textContent = window.studyHubI18n?.static('Xóa') || 'Xóa';
         removeBtn.addEventListener('click', () => {
           input.value = '';
@@ -352,7 +354,48 @@
     });
   }
 
+  function initSectionReveals() {
+    if (typeof window.IntersectionObserver !== 'function') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sections = Array.from(document.querySelectorAll('.sh-public-section:not(.sh-public-proof), .sh-portal-section'));
+    if (!sections.length) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+
+    sections.forEach((section) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        section.classList.add('is-revealed');
+      } else {
+        section.classList.add('sh-reveal-pending');
+        observer.observe(section);
+      }
+    });
+  }
+
+  function initDynamicStyles() {
+    document.querySelectorAll('[data-sh-progress-width]').forEach((element) => {
+      const value = Number(element.getAttribute('data-sh-progress-width'));
+      if (Number.isFinite(value)) {
+        element.style.width = `${Math.max(0, Math.min(100, value))}%`;
+      }
+    });
+    document.querySelectorAll('[data-sh-swatch-color]').forEach((element) => {
+      const color = element.getAttribute('data-sh-swatch-color');
+      if (color) {
+        element.style.backgroundColor = color;
+      }
+    });
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
+    initDynamicStyles();
     initDropdowns();
     initModalsAndDrawers();
     initTabs();
@@ -360,6 +403,7 @@
     initSidebarToggle();
     initUploadDemo();
     initToastTriggers();
+    initSectionReveals();
   });
 
   window.StudyHubUI = {

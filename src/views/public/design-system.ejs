@@ -16,26 +16,23 @@
           <span aria-current="page">Design System</span>
         </nav>
         <div>
-          <span class="sh-badge sh-badge--accent"><%- icon('layers', { size: 14 }) %> Giai đoạn 1 — Design Foundation</span>
+          <span class="sh-badge sh-badge--accent"><%- icon('layers', { size: 14 }) %> <span data-sh-i18n-static>Giai đoạn 1 — Design Foundation</span></span>
         </div>
         <h1 class="sh-display">StudyHub Component Library</h1>
-        <p class="sh-body" style="max-width: 740px; margin: 0;">
-          Hệ thống Design Tokens và UI Component dùng chung theo phong cách <strong>Hybrid Modern Interactive EdTech</strong>.
-          Các dữ liệu minh họa trong trang này chỉ phục vụ kiểm chứng giao diện thành phần (UI Preview).
-        </p>
+        <p class="sh-body" style="max-width: 740px; margin: 0;" data-sh-i18n-static>Hệ thống Design Tokens và UI Component dùng chung theo phong cách Hybrid Modern Interactive EdTech. Các dữ liệu minh họa trong trang này chỉ phục vụ kiểm chứng giao diện thành phần (UI Preview).</p>
       </section>
 
       <!-- 1. Brand Colors & Typography -->
       <section id="tokens" class="sh-card sh-stack-lg">
         <div class="sh-row-between">
-          <h2 class="sh-h2">1. Màu sắc &amp; Typography</h2>
+          <h2 class="sh-h2" data-sh-i18n-static>1. Màu sắc &amp; Typography</h2>
           <span class="sh-caption"><span data-sh-i18n-key="copy.4px-spacing-scale-fonts-be-vietnam-p-16f43e84">Spacing hệ 4px • Font: Be Vietnam Pro &amp; Inter</span></span>
         </div>
 
         <div class="sh-grid-4">
           <% colorTokens.forEach(function(item) { %>
             <div class="sh-card" style="padding: 12px;">
-              <div style="height: 56px; border-radius: 8px; background: <%= item.hex %>; border: 1px solid var(--sh-gray-200); margin-bottom: 10px;"></div>
+              <div style="height: 56px; border-radius: 8px; border: 1px solid var(--sh-gray-200); margin-bottom: 10px;" data-sh-swatch-color="<%= item.hex %>"></div>
               <div class="sh-h4"><%= item.name %></div>
               <div class="sh-caption"><code class="sh-code"><%= item.hex %></code> • <code class="sh-code"><%= item.token %></code></div>
             </div>
@@ -44,13 +41,13 @@
 
         <div class="sh-card" style="background: var(--sh-gray-50);">
           <div class="sh-stack-sm">
-            <div class="sh-display">Display (32–40px Bold) — Học tập thông minh hơn</div>
-            <div class="sh-h1">H1 (28px Bold) — Nền tảng học tập trực tuyến</div>
-            <div class="sh-h2">H2 (22px Semibold) — Thư viện tri thức và cộng tác</div>
-            <div class="sh-h3">H3 (18px Semibold) — Trợ lý StudyHub AI</div>
+            <div class="sh-display" data-sh-i18n-static>Display (32–40px Bold) — Học tập thông minh hơn</div>
+            <div class="sh-h1" data-sh-i18n-static>H1 (28px Bold) — Nền tảng học tập trực tuyến</div>
+            <div class="sh-h2" data-sh-i18n-static>H2 (22px Semibold) — Thư viện tri thức và cộng tác</div>
+            <div class="sh-h3" data-sh-i18n-static>H3 (18px Semibold) — Trợ lý StudyHub AI</div>
             <div class="sh-h4 sh-font-en">H4 (16px Semibold, Inter) — Hybrid Modern Interactive EdTech</div>
-            <p class="sh-body" style="margin: 0;">Body (14–16px): Nội dung tiếng Việt ưu tiên Be Vietnam Pro, dễ đọc trên mọi màn hình.</p>
-            <span class="sh-caption">Caption (12px): Ghi chú hệ thống, thời gian và nhãn phụ.</span>
+            <p class="sh-body" style="margin: 0;" data-sh-i18n-static>Body (14–16px): Nội dung tiếng Việt ưu tiên Be Vietnam Pro, dễ đọc trên mọi màn hình.</p>
+            <span class="sh-caption" data-sh-i18n-static>Caption (12px): Ghi chú hệ thống, thời gian và nhãn phụ.</span>
           </div>
         </div>
       </section>
@@ -89,7 +86,7 @@
               <span class="sh-input-icon"><%- icon('user', { size: 16 }) %></span>
               <input id="ds-input-default" type="text" class="sh-input sh-input--has-icon" placeholder="Nhập họ tên người học" data-sh-i18n-placeholder="Nhập họ tên người học" />
             </div>
-            <span class="sh-hint">Ví dụ: Nguyễn Minh Anh</span>
+            <span class="sh-hint" data-sh-i18n-static>Ví dụ: Nguyễn Minh Anh</span>
           </div>
 
           <div class="sh-field is-error">
@@ -120,21 +117,21 @@
 
           <div class="sh-stack">
             <div class="sh-field">
-              <label for="ds-input-disabled" class="sh-label">Trường bị khóa (Disabled)</label>
+              <label for="ds-input-disabled" class="sh-label" data-sh-i18n-static>Trường bị khóa (Disabled)</label>
               <input id="ds-input-disabled" type="text" class="sh-input" value="Không thể chỉnh sửa" disabled />
             </div>
             <div class="sh-row">
               <label class="sh-choice">
                 <input type="checkbox" checked />
-                <span>Nhận thông báo khóa học</span>
+                <span data-sh-i18n-static>Nhận thông báo khóa học</span>
               </label>
               <label class="sh-choice">
                 <input type="radio" name="ds-tier" value="free" checked />
-                <span>Gói Free</span>
+                <span data-sh-i18n-static>Gói Free</span>
               </label>
               <label class="sh-choice">
                 <input type="radio" name="ds-tier" value="premium" />
-                <span>Gói Premium</span>
+                <span data-sh-i18n-static>Gói Premium</span>
               </label>
             </div>
           </div>
@@ -145,18 +142,18 @@
       <section id="overlays" class="sh-card sh-stack">
         <h2 class="sh-h2">4. Modals, Dropdowns, Toasts &amp; Tooltips</h2>
         <div class="sh-row">
-          <button type="button" class="sh-btn sh-btn--primary" data-sh-modal-open="sh-demo-modal">
+          <button type="button" class="sh-btn sh-btn--primary" data-sh-modal-open="sh-demo-modal" data-sh-i18n-static>
             Mở Modal xác nhận
           </button>
 
           <div class="sh-dropdown" data-sh-dropdown>
             <button type="button" class="sh-btn sh-btn--outline" data-sh-dropdown-trigger aria-expanded="false">
-              <span>Menu hành động</span>
+              <span data-sh-i18n-static>Menu hành động</span>
               <%- icon('chevron-down', { size: 16 }) %>
             </button>
             <div class="sh-dropdown-menu" role="menu">
-              <button type="button" class="sh-dropdown-item" role="menuitem"><%- icon('book-open', { size: 16 }) %> Xem chi tiết</button>
-              <button type="button" class="sh-dropdown-item" role="menuitem"><%- icon('settings', { size: 16 }) %> Thiết lập</button>
+              <button type="button" class="sh-dropdown-item" role="menuitem"><%- icon('book-open', { size: 16 }) %> <span data-sh-i18n-static>Xem chi tiết</span></button>
+              <button type="button" class="sh-dropdown-item" role="menuitem"><%- icon('settings', { size: 16 }) %> <span data-sh-i18n-static>Thiết lập</span></button>
             </div>
           </div>
 
@@ -167,6 +164,7 @@
             data-sh-toast-type="success"
             data-sh-toast-title="Thành công"
             data-sh-toast-message="Đã lưu cấu hình thành phần giao diện."
+            data-sh-i18n-static
           >
             Kích hoạt Toast Success
           </button>
@@ -178,6 +176,7 @@
             data-sh-toast-type="warning"
             data-sh-toast-title="Cảnh báo"
             data-sh-toast-message="Bạn cần hoàn tất xác nhận trước khi tiếp tục."
+            data-sh-i18n-static
           >
             Kích hoạt Toast Warning
           </button>
@@ -186,7 +185,7 @@
             <button type="button" class="sh-btn sh-btn--ghost" aria-describedby="ds-tooltip-help">
               <%- icon('info', { size: 16 }) %> Hover / Focus Tooltip
             </button>
-            <span id="ds-tooltip-help" role="tooltip" class="sh-tooltip">
+            <span id="ds-tooltip-help" role="tooltip" class="sh-tooltip" data-sh-i18n-static>
               Hỗ trợ cả chuột và bàn phím (Focus)
             </span>
           </span>
@@ -195,25 +194,25 @@
         <div class="sh-grid-2">
           <div class="sh-alert sh-alert--info" role="status">
             <%- icon('info', { size: 18 }) %>
-            <div><strong>Thông tin:</strong> Mọi khóa học trên StudyHub đều miễn phí.</div>
+            <div><strong data-sh-i18n-static>Thông tin:</strong> <span data-sh-i18n-static>Mọi khóa học trên StudyHub đều miễn phí.</span></div>
           </div>
           <div class="sh-alert sh-alert--danger" role="alert">
             <%- icon('alert-triangle', { size: 18 }) %>
-            <div><strong data-sh-i18n-static><span>Cảnh báo lỗi:</span></strong> Không thể kết nối dịch vụ khi chưa cấu hình API key.</div>
+            <div><strong data-sh-i18n-static><span>Cảnh báo lỗi:</span></strong> <span data-sh-i18n-static>Không thể kết nối dịch vụ khi chưa cấu hình API key.</span></div>
           </div>
         </div>
       </section>
 
       <!-- 5. Navigation, Tabs, Table, Stats & Progress -->
       <section id="navigation" class="sh-card sh-stack-lg">
-        <h2 class="sh-h2">5. Tabs, Thống kê (UI Preview), Tiến độ &amp; Bảng dữ liệu</h2>
+        <h2 class="sh-h2" data-sh-i18n-static>5. Tabs, Thống kê (UI Preview), Tiến độ &amp; Bảng dữ liệu</h2>
 
         <div>
-          <div class="sh-tabs" role="tablist" data-sh-tabs aria-label="Phân loại thành phần">
-            <button type="button" class="sh-tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">
+          <div class="sh-tabs" role="tablist" data-sh-tabs aria-label="Phân loại thành phần" data-sh-i18n-aria="Phân loại thành phần">
+            <button type="button" class="sh-tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-sh-i18n-static>
               Tổng quan (UI Preview)
             </button>
-            <button type="button" class="sh-tab" role="tab" id="tab-table" aria-controls="panel-table" aria-selected="false">
+            <button type="button" class="sh-tab" role="tab" id="tab-table" aria-controls="panel-table" aria-selected="false" data-sh-i18n-static>
               Bảng dữ liệu Responsive
             </button>
             <button type="button" class="sh-tab" role="tab" id="tab-states" aria-controls="panel-states" aria-selected="false">
@@ -225,11 +224,11 @@
             <div class="sh-grid-3">
               <article class="sh-card sh-card--interactive sh-stat-card">
                 <span class="sh-stat-icon"><%- icon('book-open', { size: 20 }) %></span>
-                <div class="sh-stat-value">Mẫu UI</div>
-                <div class="sh-stat-label">Khóa học đang theo dõi (dữ liệu mẫu)</div>
+                <div class="sh-stat-value" data-sh-i18n-static>Mẫu UI</div>
+                <div class="sh-stat-label" data-sh-i18n-static>Khóa học đang theo dõi (dữ liệu mẫu)</div>
                 <div class="sh-progress">
                   <div class="sh-progress-header"><span data-sh-i18n-static><span>Tiến độ mẫu</span></span><span>65%</span></div>
-                  <div class="sh-progress-track" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ học tập mẫu">
+                  <div class="sh-progress-track" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ học tập mẫu" data-sh-i18n-aria="Tiến độ học tập mẫu">
                     <div class="sh-progress-fill" style="width: 65%;"></div>
                   </div>
                 </div>
@@ -237,11 +236,11 @@
 
               <article class="sh-card sh-card--interactive sh-stat-card">
                 <span class="sh-stat-icon"><%- icon('graduation-cap', { size: 20 }) %></span>
-                <div class="sh-stat-value">Mẫu UI</div>
-                <div class="sh-stat-label">Bài học hoàn thành (dữ liệu mẫu)</div>
+                <div class="sh-stat-value" data-sh-i18n-static>Mẫu UI</div>
+                <div class="sh-stat-label" data-sh-i18n-static>Bài học hoàn thành (dữ liệu mẫu)</div>
                 <div class="sh-progress">
                   <div class="sh-progress-header"><span data-sh-i18n-static><span>Hoàn thành</span></span><span>100%</span></div>
-                  <div class="sh-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Bài học hoàn thành mẫu">
+                  <div class="sh-progress-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="Bài học hoàn thành mẫu" data-sh-i18n-aria="Bài học hoàn thành mẫu">
                     <div class="sh-progress-fill sh-progress-fill--success" style="width: 100%;"></div>
                   </div>
                 </div>
@@ -252,8 +251,8 @@
                 <div class="sh-stat-value"><span data-sh-i18n-key="copy.not-configured-203d84a2">Chưa cấu hình</span></div>
                 <div class="sh-stat-label"><span data-sh-i18n-key="copy.ai-limits-appear-when-real-data-is-a-39fd2b62">Hạn mức AI hiển thị khi có dữ liệu thực</span></div>
                 <div class="sh-progress">
-                  <div class="sh-progress-header"><span data-sh-i18n-static><span>Trạng thái</span></span><span>Giai đoạn 7</span></div>
-                  <div class="sh-progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Hạn mức AI">
+                  <div class="sh-progress-header"><span data-sh-i18n-static><span>Trạng thái</span></span><span data-sh-i18n-static>Giai đoạn 7</span></div>
+                  <div class="sh-progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Hạn mức AI" data-sh-i18n-aria="Hạn mức AI">
                     <div class="sh-progress-fill sh-progress-fill--accent" style="width: 0%;"></div>
                   </div>
                 </div>
@@ -274,16 +273,16 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <td data-label="Tài liệu mẫu">Tổng quan Cấu trúc dữ liệu</td>
+                    <td data-label="Tài liệu mẫu" data-sh-i18n-static>Tổng quan Cấu trúc dữ liệu</td>
                     <td data-label="Định dạng"><span class="sh-badge sh-badge--info">PDF</span></td>
                     <td data-label="Quyền truy cập" data-sh-i18n-static><span>Riêng tư</span></td>
                     <td data-label="Trạng thái"><span class="sh-badge sh-badge--success" data-sh-i18n-static><span>Sẵn sàng</span></span></td>
                   </tr>
                   <tr>
-                    <td data-label="Tài liệu mẫu">Slide Bài giảng Tuần 1</td>
+                    <td data-label="Tài liệu mẫu" data-sh-i18n-static>Slide Bài giảng Tuần 1</td>
                     <td data-label="Định dạng"><span class="sh-badge sh-badge--warning">PPTX</span></td>
                     <td data-label="Quyền truy cập" data-sh-i18n-static><span>Nhóm học tập</span></td>
-                    <td data-label="Trạng thái"><span class="sh-badge sh-badge--primary">Mẫu UI</span></td>
+                    <td data-label="Trạng thái"><span class="sh-badge sh-badge--primary" data-sh-i18n-static>Mẫu UI</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -316,12 +315,12 @@
         <div class="sh-row-between">
           <div>
             <h2 class="sh-h2">6. Portal Layout Shell (248px / 72px Sidebar • 64px Topbar • Right Panel)</h2>
-            <p class="sh-caption" style="margin: 4px 0 0;">Bố cục khung sườn cho Learner, Lecturer và Admin Portal.</p>
+            <p class="sh-caption" style="margin: 4px 0 0;" data-sh-i18n-static>Bố cục khung sườn cho Learner, Lecturer và Admin Portal.</p>
           </div>
         </div>
 
         <div class="sh-portal-shell" id="ds-portal-shell">
-          <aside class="sh-portal-sidebar" aria-label="Portal Sidebar mẫu">
+          <aside class="sh-portal-sidebar" aria-label="Portal Sidebar mẫu" data-sh-i18n-aria="Portal Sidebar mẫu">
             <div class="sh-stack-sm">
               <div class="sh-row" style="padding: 4px 8px;">
                 <span class="sh-brand-mark" style="width: 30px; height: 30px; font-size: 14px;" aria-hidden="true">S</span>
@@ -344,7 +343,7 @@
               <span class="sh-avatar sh-avatar--sm" aria-hidden="true">LN</span>
               <div class="sh-sidebar-label">
                 <div style="font-size: 13px; font-weight: 600;">Learner Preview</div>
-                <div class="sh-caption">Gói Free</div>
+                <div class="sh-caption" data-sh-i18n-static>Gói Free</div>
               </div>
             </div>
           </aside>
@@ -356,10 +355,10 @@
                 class="sh-btn sh-btn--outline sh-btn--sm"
                 data-sh-sidebar-toggle
                 aria-expanded="true"
-                aria-label="Thu gọn hoặc mở rộng sidebar"
+                aria-label="Thu gọn hoặc mở rộng sidebar" data-sh-i18n-aria="Thu gọn hoặc mở rộng sidebar"
               >
                 <%- icon('panel-left', { size: 16 }) %>
-                <span>Thu gọn Sidebar</span>
+                <span data-sh-i18n-static>Thu gọn Sidebar</span>
               </button>
               <div class="sh-row">
                 <span class="sh-badge sh-badge--neutral"><%- icon('bell', { size: 14 }) %> <span data-sh-i18n-key="copy.notifications-622e1e6b">Thông báo</span></span>
@@ -369,13 +368,11 @@
             <div class="sh-portal-workspace sh-portal-workspace--with-panel">
               <div class="sh-portal-content sh-stack">
                 <div class="sh-h3"><span data-sh-i18n-key="copy.main-workspace-012fe7a3">Khu vực làm việc chính</span></div>
-                <p class="sh-body-sm" style="margin: 0;">
-                  Sidebar tự co giãn từ 248px xuống 72px trên Tablet/Desktop và ẩn thành menu điều hướng trên Mobile.
-                </p>
+                <p class="sh-body-sm" style="margin: 0;" data-sh-i18n-static>Sidebar tự co giãn từ 248px xuống 72px trên Tablet/Desktop và ẩn thành menu điều hướng trên Mobile.</p>
               </div>
-              <aside class="sh-portal-right sh-stack-sm" aria-label="Right Panel mẫu">
+              <aside class="sh-portal-right sh-stack-sm" aria-label="Right Panel mẫu" data-sh-i18n-aria="Right Panel mẫu">
                 <div class="sh-h4">Context / Right Panel</div>
-                <p class="sh-caption" style="margin: 0;">Hiển thị ngữ cảnh bài học hoặc nguồn tài liệu AI (300–360px trên Desktop).</p>
+                <p class="sh-caption" style="margin: 0;" data-sh-i18n-static>Hiển thị ngữ cảnh bài học hoặc nguồn tài liệu AI (300–360px trên Desktop).</p>
               </aside>
             </div>
           </div>
@@ -388,10 +385,10 @@
           <h2 class="sh-h2">7. Upload &amp; Learning Components</h2>
 
           <div class="sh-upload" data-sh-upload>
-            <div class="sh-upload-dropzone" data-sh-upload-dropzone tabindex="0" role="button" aria-label="Chọn hoặc kéo thả tài liệu PDF, Word, PowerPoint">
+            <div class="sh-upload-dropzone" data-sh-upload-dropzone tabindex="0" role="button" aria-label="Chọn hoặc kéo thả tài liệu PDF, Word, PowerPoint" data-sh-i18n-aria="Chọn hoặc kéo thả tài liệu PDF, Word, PowerPoint">
               <span class="sh-stat-icon"><%- icon('upload-cloud', { size: 20 }) %></span>
               <strong data-sh-i18n-static><span>Chọn hoặc kéo thả tài liệu</span></strong>
-              <span class="sh-caption">Hỗ trợ PDF, DOC, DOCX, PPT, PPTX (tối đa 10MB)</span>
+              <span class="sh-caption" data-sh-i18n-static>Hỗ trợ PDF, DOC, DOCX, PPT, PPTX (tối đa 10MB)</span>
               <input type="file" class="sr-only" accept=".pdf,.doc,.docx,.ppt,.pptx" />
             </div>
             <div class="sh-error-text" data-sh-upload-error hidden style="margin-top: 8px;"></div>
@@ -406,16 +403,16 @@
               aria-expanded="true"
               aria-controls="ds-acc-module-1"
             >
-              <span>Chương 1: Giới thiệu cấu trúc bài học (UI Preview)</span>
+              <span data-sh-i18n-static>Chương 1: Giới thiệu cấu trúc bài học (UI Preview)</span>
               <%- icon('chevron-down', { size: 16 }) %>
             </button>
             <div id="ds-acc-module-1" class="sh-accordion-body sh-stack-sm">
               <div class="sh-lesson-row">
-                <span class="sh-row"><%- icon('video', { size: 16 }) %> Bài 1.1: Video giới thiệu</span>
+                <span class="sh-row"><%- icon('video', { size: 16 }) %> <span data-sh-i18n-static>Bài 1.1: Video giới thiệu</span></span>
                 <span class="sh-badge sh-badge--primary">Video</span>
               </div>
               <div class="sh-lesson-row">
-                <span class="sh-row"><%- icon('file-text', { size: 16 }) %> Tài liệu đọc thêm</span>
+                <span class="sh-row"><%- icon('file-text', { size: 16 }) %> <span data-sh-i18n-static>Tài liệu đọc thêm</span></span>
                 <span class="sh-badge sh-badge--info">PDF</span>
               </div>
             </div>
@@ -425,7 +422,7 @@
         <article id="ai" class="sh-card sh-stack">
           <h2 class="sh-h2">8. StudyHub AI Components (UI Preview)</h2>
           <div class="sh-ai-chat">
-            <div class="sh-ai-msg sh-ai-msg--user">
+            <div class="sh-ai-msg sh-ai-msg--user notranslate" translate="no">
               Tóm tắt nội dung chính của tài liệu chương 1 giúp mình nhé.
             </div>
             <div class="sh-ai-msg sh-ai-msg--assistant sh-stack-sm">
@@ -433,18 +430,18 @@
                 <span class="sh-badge sh-badge--accent"><%- icon('sparkles', { size: 12 }) %> AI Assistant Preview</span>
                 <span class="sh-caption" data-sh-i18n-static><span>Chưa kết nối API</span></span>
               </div>
-              <p style="margin: 0;">Đây là khung hiển thị hội thoại mẫu. Module AI thực tế sẽ được tích hợp ở Giai đoạn 7 khi API provider được cấu hình.</p>
+              <p style="margin: 0;" data-sh-i18n-static>Đây là khung hiển thị hội thoại mẫu. Module AI thực tế sẽ được tích hợp ở Giai đoạn 7 khi API provider được cấu hình.</p>
             </div>
           </div>
 
           <div class="sh-ai-composer">
             <label for="ds-ai-input" class="sr-only" data-sh-i18n-static><span>Nhập câu hỏi cho StudyHub AI</span></label>
-            <textarea id="ds-ai-input" class="sh-textarea" style="min-height: 64px;" placeholder="Nhập câu hỏi học tập hoặc đính kèm tài liệu..."></textarea>
+            <textarea id="ds-ai-input" class="sh-textarea" style="min-height: 64px;" placeholder="Nhập câu hỏi học tập hoặc đính kèm tài liệu..." data-sh-i18n-placeholder="Nhập câu hỏi học tập hoặc đính kèm tài liệu..."></textarea>
             <div class="sh-row-between">
-              <span class="sh-caption">AI có thể đưa ra thông tin cần kiểm chứng lại.</span>
+              <span class="sh-caption" data-sh-i18n-static>AI có thể đưa ra thông tin cần kiểm chứng lại.</span>
               <button type="button" class="sh-btn sh-btn--primary sh-btn--sm" disabled>
                 <%- icon('send', { size: 14 }) %>
-                <span>Gửi (Preview)</span>
+                <span data-sh-i18n-static>Gửi (Preview)</span>
               </button>
             </div>
           </div>
@@ -457,15 +454,13 @@
   <div id="sh-demo-modal" class="sh-modal-backdrop" aria-hidden="true">
     <div class="sh-modal" role="dialog" aria-modal="true" aria-labelledby="sh-demo-modal-title">
       <div class="sh-modal-header">
-        <h3 id="sh-demo-modal-title" class="sh-h3">Xác nhận thành phần Modal</h3>
-        <button type="button" class="sh-btn sh-btn--ghost sh-btn--sm" data-sh-modal-close="sh-demo-modal" aria-label="Đóng hộp thoại">
+        <h3 id="sh-demo-modal-title" class="sh-h3" data-sh-i18n-static>Xác nhận thành phần Modal</h3>
+        <button type="button" class="sh-btn sh-btn--ghost sh-btn--sm" data-sh-modal-close="sh-demo-modal" aria-label="Đóng hộp thoại" data-sh-i18n-aria="Đóng hộp thoại">
           <%- icon('x', { size: 18 }) %>
         </button>
       </div>
       <div class="sh-modal-body">
-        <p class="sh-body" style="margin: 0;">
-          Modal hỗ trợ đóng bằng nút đóng, click nền ngoài hoặc phím <code class="sh-code">Escape</code>, và trả focus về nút mở ban đầu.
-        </p>
+        <p class="sh-body" style="margin: 0;" data-sh-i18n-static>Modal hỗ trợ đóng bằng nút đóng, click nền ngoài hoặc phím Escape, và trả focus về nút mở ban đầu.</p>
       </div>
       <div class="sh-modal-footer">
         <button type="button" class="sh-btn sh-btn--outline" data-sh-modal-close="sh-demo-modal" data-sh-i18n-static><span>Hủy</span></button>
