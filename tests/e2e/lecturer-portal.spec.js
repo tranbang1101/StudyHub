@@ -4,7 +4,9 @@ const bcrypt = require('bcryptjs');
 const { test, expect } = require('@playwright/test');
 const { getAccessibilityIssues } = require('./accessibility-helper');
 
-const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.resolve(__dirname, '../../data/studyhub.e2e.db');
 const testPassword = 'studyhub-lecturer-e2e-password';
 
 function createAccount(roleCode, label) {
@@ -14,8 +16,8 @@ function createAccount(roleCode, label) {
     const tierId = db.prepare("SELECT id FROM subscription_tiers WHERE code = 'free'").get().id;
     const email = `${label}-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
     const result = db.prepare(`
-      INSERT INTO users (email, password_hash, full_name, role_id, subscription_tier_id)
-      VALUES (?, ?, ?, ?, ?)
+      INSERT INTO users (email, password_hash, full_name, role_id, subscription_tier_id, email_verified_at)
+      VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
     `).run(email, bcrypt.hashSync(testPassword, 4), `${label} E2E`, roleId, tierId);
     db.prepare('INSERT INTO user_profiles (user_id) VALUES (?)').run(result.lastInsertRowid);
     return { id: Number(result.lastInsertRowid), email };
@@ -60,6 +62,7 @@ test.describe('Phase 5 Lecturer Portal', () => {
     const learner = createAccount('learner', 'learner');
     await login(page, lecturer.email);
     await page.goto('/lecturer');
+    await page.locator('[data-sh-language="en"]:visible').first().click();
     await expect(page.getByRole('heading', { name: 'My courses' })).toBeVisible();
     await page.getByRole('link', { name: 'Create a course' }).first().click();
     await page.locator('input[name="title"]').fill(`Course ${Date.now()}`);
@@ -106,6 +109,7 @@ test.describe('Phase 5 Lecturer Portal', () => {
     const learnerPage = await learnerContext.newPage();
     await login(learnerPage, learner.email);
     await learnerPage.goto(`/portal/courses/${courseSlug}`);
+    await learnerPage.locator('[data-sh-language="en"]:visible').first().click();
     await expect(learnerPage.getByRole('link', { name: 'Open resource' })).toHaveAttribute('href', 'https://resources.example.test/session-worksheet.pdf');
     await learnerPage.getByRole('link', { name: 'Plan a study session' }).click();
     await expect(learnerPage.getByRole('link', { name: 'Open lesson video' })).toHaveAttribute('href', 'https://video.example.test/lesson');
@@ -118,7 +122,9 @@ test.describe('Phase 5 Lecturer Portal', () => {
     await expect(page).toHaveURL(/\/login\?next=/);
     const learner = createAccount('learner', 'learner');
     await login(page, learner.email);
-    const denied = await page.goto('/lecturer');
+    await page.goto('/auth/portal?next=%2Fportal');
+    await expect(page).toHaveURL('http://studyhub.app.local:3102/portal');
+    const denied = await page.goto('http://studyhub.app.local:3102/lecturer');
     expect(denied.status()).toBe(403);
   });
 });

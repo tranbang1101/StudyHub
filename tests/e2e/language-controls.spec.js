@@ -3,7 +3,9 @@ const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 const { test, expect } = require('@playwright/test');
 
-const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.resolve(__dirname, '../../data/studyhub.e2e.db');
 const password = 'studyhub-language-controls-secure-pass';
 let createdIds = [];
 
@@ -18,7 +20,7 @@ function createAccount(role, name) {
     const roleId = db.prepare('SELECT id FROM roles WHERE code=?').get(role).id;
     const tierId = db.prepare("SELECT id FROM subscription_tiers WHERE code='free'").get().id;
     const email = `language-${role}-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
-    const id = Number(db.prepare('INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id) VALUES(?,?,?,?,?)')
+    const id = Number(db.prepare('INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id,email_verified_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)')
       .run(email, bcrypt.hashSync(password, 4), name, roleId, tierId).lastInsertRowid);
     db.prepare('INSERT INTO user_profiles(user_id) VALUES(?)').run(id);
     account = { email, id };

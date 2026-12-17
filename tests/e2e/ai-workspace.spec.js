@@ -2,24 +2,21 @@ const path = require('node:path');
 const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 const { test, expect } = require('@playwright/test');
+const { loginTestLearner } = require('./helpers/auth');
 
 const mockEnabled = process.env.AI_E2E_MOCK === '1';
-const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.resolve(__dirname, '../../data/studyhub.e2e.db');
 
-async function createLearner(page) {
-  await page.goto('/register');
-  await page.locator('#register-full-name').fill('AI Workspace Learner');
-  await page.locator('#register-email').fill(`ai-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`);
-  await page.locator('#register-password').fill('studyhub-ai-secure-pass');
-  await page.locator('#register-confirm-password').fill('studyhub-ai-secure-pass');
-  await page.locator('form[action="/register"] button[type="submit"]').click();
-  await expect(page).toHaveURL(/\/$/);
+async function createLearner(page, request) {
+  await loginTestLearner(page, request, { fullName: 'AI Workspace Learner' });
 }
 
 test.describe('StudyHub AI Workspace', () => {
-  test('shows configuration guidance and keeps chat disabled when the provider is not configured', async ({ page }) => {
+  test('shows configuration guidance and keeps chat disabled when the provider is not configured', async ({ page, request }) => {
     test.skip(mockEnabled, 'The full E2E runner supplies a test-only AI provider.');
-    await createLearner(page);
+    await createLearner(page, request);
     await page.goto('/ai/workspace');
     await expect(page.getByRole('heading', { name: /không gian ai/i })).toBeVisible();
     await expect(page.locator('[data-ai-workspace]')).toContainText(/\.env/);
@@ -29,9 +26,9 @@ test.describe('StudyHub AI Workspace', () => {
     await expect(page.locator('[data-ai-composer] button[type="submit"]')).toBeDisabled();
   });
 
-  test('sends, persists and retries a real backend response without duplicating the prompt', async ({ page }) => {
+  test('sends, persists and retries a real backend response without duplicating the prompt', async ({ page, request }) => {
     test.skip(!mockEnabled, 'Requires test-runner.js and its isolated mock AI provider.');
-    await createLearner(page);
+    await createLearner(page, request);
     const translationRequests = [];
     page.on('request', (request) => {
       if (/gtranslate|translate\.google/i.test(request.url())) translationRequests.push(request.url());
@@ -77,9 +74,9 @@ test.describe('StudyHub AI Workspace', () => {
     await expect(page.locator('[data-ai-message-list] [data-message-id]')).toHaveCount(4);
   });
 
-  test('keeps connection testing admin-only and never returns secrets', async ({ page, browser }) => {
+  test('keeps connection testing admin-only and never returns secrets', async ({ page, browser, request }) => {
     test.skip(!mockEnabled, 'Requires test-runner.js and its isolated mock AI provider.');
-    await createLearner(page);
+    await createLearner(page, request);
     const learnerStatus = await page.evaluate(async () => {
       const csrf = document.querySelector('input[name="_csrf"]')?.value;
       const response = await fetch('/ai/workspace/connection-test', { method: 'POST', body: new URLSearchParams({ _csrf: csrf }) });
@@ -93,8 +90,8 @@ test.describe('StudyHub AI Workspace', () => {
       const roleId = db.prepare("SELECT id FROM roles WHERE code='admin'").get().id;
       const tierId = db.prepare("SELECT id FROM subscription_tiers WHERE code='free'").get().id;
       adminEmail = `ai-admin-${Date.now()}@example.test`;
-      db.prepare(`INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id)
-        VALUES(?,?,?, ?, ?)`)
+      db.prepare(`INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id,email_verified_at)
+        VALUES(?,?,?, ?, ?, CURRENT_TIMESTAMP)`)
         .run(adminEmail, bcrypt.hashSync('studyhub-ai-admin-pass', 4), 'AI Test Admin', roleId, tierId);
     } finally { db.close(); }
 

@@ -1,5 +1,12 @@
 /* Phase 2 public website pages */
-.sh-public-page { background: var(--sh-white); }
+.sh-public-page {
+  --sh-navy: var(--sh-text-primary);
+  --sh-teal: var(--sh-info-text);
+  --sh-teal-soft: var(--sh-info-soft);
+  --sh-amber: var(--sh-warning-text);
+  --sh-amber-soft: var(--sh-warning-soft);
+  background: var(--sh-white);
+}
 .sh-text-primary { color: var(--sh-primary); }
 .sh-public-hero { position: relative; overflow: hidden; padding-block: clamp(64px, 8vw, 112px); background: linear-gradient(180deg, #f6f8ff 0%, #fff 100%); }
 .sh-public-hero-grid { display: grid; align-items: center; gap: 48px; }
@@ -89,6 +96,14 @@
 .sh-inner-hero { padding-block: clamp(66px,9vw,115px); background: linear-gradient(180deg,#f4f7ff,#fff); }.sh-inner-hero-content { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }.sh-inner-hero-content h1 { font-size: clamp(39px,5.4vw,66px); }.sh-inner-hero-content .sh-public-lead { max-width: 700px; }.sh-ai-page-hero { background: radial-gradient(ellipse at 82% 35%,#efedff 0%,#f8f9ff 32%,#fff 74%); }
 .sh-about-intro { display: grid; gap: 35px; }.sh-about-intro .sh-stack { max-width: 700px; }.sh-about-intro p { margin: 0; line-height: 1.8; }.sh-principle-grid article { padding: 24px; border: 1px solid var(--sh-gray-200); border-radius: 14px; background: white; }.sh-principle-grid .sh-feature-icon { margin-bottom: 17px; }.sh-principle-grid h3 { margin-bottom: 8px; }.sh-principle-grid p { margin: 0; line-height: 1.65; }
 .sh-about-ecosystem { display: grid; grid-template-columns: 1fr; gap: 10px; }.sh-about-ecosystem a { display: flex; align-items: center; gap: 14px; padding: 15px; border: 1px solid var(--sh-gray-200); border-radius: 12px; color: var(--sh-gray-500); background: white; text-decoration: none; }.sh-about-ecosystem a:hover { border-color: #a9bee8; background: #f9fbff; }.sh-about-ecosystem .sh-feature-icon { width: 42px; height: 42px; margin: 0; }.sh-about-ecosystem a > span:nth-child(2) { flex: 1; }.sh-about-ecosystem b,.sh-about-ecosystem small { display: block; }.sh-about-ecosystem b { color: var(--sh-navy); font-size: 13px; }.sh-about-ecosystem small { margin-top: 4px; color: var(--sh-gray-500); font-size: 11px; }
+
+.sh-public-page :is(.sh-home-hero-grid, .sh-course-discovery-layout, .sh-detail-layout, .sh-profile-content, .sh-lecturer-results) > * {
+  min-width: 0;
+}
+
+.sh-public-page :is(.sh-detail-heading h1, .sh-detail-heading .sh-public-lead, .sh-profile-identity h1, .sh-profile-headline, .sh-lecturer-card h2, .sh-lecturer-headline, .sh-lecturer-bio, .sh-course-card h3, .sh-related-lecturer b) {
+  overflow-wrap: anywhere;
+}
 .sh-timeline { display: grid; gap: 15px; }.sh-timeline article { position: relative; padding: 22px 22px 22px 28px; border: 1px solid var(--sh-gray-200); border-radius: 13px; background: white; }.sh-timeline article::before { position: absolute; top: 23px; bottom: 23px; left: 0; width: 3px; border-radius: 0 3px 3px 0; background: #91a7df; content: ''; }.sh-timeline article.is-current::before { background: #6558d3; }.sh-timeline article > span,.sh-timeline article b { display: block; }.sh-timeline article > span { margin-bottom: 8px; color: var(--sh-primary); font-size: 9px; font-weight: 700; letter-spacing: .1em; }.sh-timeline article b { color: var(--sh-navy); font-size: 14px; }.sh-timeline article p { margin: 7px 0 0; color: var(--sh-gray-600); font-size: 12px; line-height: 1.6; }
 .sh-ai-preview--large { padding: 28px; }.sh-ai-preview--large .sh-ai-card { max-width: 480px; }.sh-ai-preview--large .sh-ai-bubble,.sh-ai-preview--large .sh-ai-reply p { font-size: 12px; }.sh-ai-preview--large .sh-ai-context b { font-size: 11px; }.sh-ai-use-grid article { min-height: 190px; }.sh-ai-principles { display: grid; gap: 35px; }.sh-ai-principle-list { display: grid; gap: 15px; }.sh-ai-principle-list p { display: flex; gap: 12px; margin: 0; padding: 16px; border: 1px solid var(--sh-gray-200); border-radius: 12px; }.sh-ai-principle-list svg { flex: 0 0 auto; color: #21835e; }.sh-ai-principle-list b,.sh-ai-principle-list small { display: block; }.sh-ai-principle-list b { color: var(--sh-navy); font-size: 12px; }.sh-ai-principle-list small { margin-top: 5px; color: var(--sh-gray-600); font-size: 11px; line-height: 1.6; }.sh-ai-plans { display: grid; align-items: center; gap: 30px; }.sh-ai-plans > div:first-child { max-width: 500px; }.sh-ai-plans h2 { margin: 10px 0; }.sh-ai-plans p { line-height: 1.7; }.sh-ai-plan-note { padding: 23px; border: 1px solid var(--sh-gray-200); border-radius: 14px; background: #fff; }.sh-ai-plan-note .sh-feature-icon { margin-bottom: 14px; }.sh-ai-plan-note > b { display: block; color: var(--sh-navy); font-size: 14px; }.sh-ai-plan-note > p { margin: 8px 0 13px; }
 @media (min-width: 640px) { .sh-ecosystem-grid,.sh-principle-grid,.sh-ai-use-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.sh-audience-grid,.sh-pricing-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }.sh-pricing-note { grid-column: 1/-1; }.sh-about-ecosystem { grid-template-columns: repeat(2,minmax(0,1fr)); }.sh-steps-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }.sh-timeline { grid-template-columns: repeat(3,minmax(0,1fr)); }.sh-timeline article::before { top: 0; right: 20px; bottom: auto; left: 20px; width: auto; height: 3px; border-radius: 0 0 3px 3px; }.sh-timeline article { padding-top: 29px; }.sh-commitment { grid-template-columns: auto 1fr; }.sh-commitment > a { grid-column: 2; } }

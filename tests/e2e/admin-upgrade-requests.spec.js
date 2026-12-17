@@ -3,7 +3,9 @@ const Database = require('better-sqlite3');
 const bcrypt = require('bcryptjs');
 const { test, expect } = require('@playwright/test');
 
-const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.resolve(__dirname, '../../data/studyhub.e2e.db');
 const password = 'studyhub-upgrade-admin-test-password';
 let createdIds = [];
 function withDb(callback) { const db = new Database(dbPath); try { callback(db); } finally { db.close(); } }
@@ -14,7 +16,7 @@ function makeAccount(role, name) {
     const tierId = db.prepare("SELECT id FROM subscription_tiers WHERE code='free'").get().id;
     const label = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     email = `upgrade-${label}-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
-    id = Number(db.prepare('INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id) VALUES(?,?,?,?,?)')
+    id = Number(db.prepare('INSERT INTO users(email,password_hash,full_name,role_id,subscription_tier_id,email_verified_at) VALUES(?,?,?,?,?,CURRENT_TIMESTAMP)')
       .run(email, bcrypt.hashSync(password, 4), name, roleId, tierId).lastInsertRowid);
     db.prepare('INSERT INTO user_profiles(user_id) VALUES(?)').run(id);
   });
@@ -110,7 +112,7 @@ test.describe('Admin lecturer upgrade approvals', () => {
     await adminContext.close();
   });
 
-  test('lets Admin create a one-time invite link and the invited person set a Lecturer password', async ({ page }) => {
+  test('keeps Lecturer invitation acceptance paused while account registration is disabled', async ({ page }) => {
     const admin = makeAccount('admin', 'Direct Invite Admin');
     const inviteEmail = `trusted-${Date.now()}@example.test`;
     await login(page, admin.email);
@@ -130,17 +132,12 @@ test.describe('Admin lecturer upgrade approvals', () => {
     const invitedContext = await page.context().browser().newContext();
     const invitedPage = await invitedContext.newPage();
     await invitedPage.goto(inviteUrl);
-    await expect(invitedPage.getByRole('heading', { name: 'Tạo tài khoản giảng viên' })).toBeVisible();
-    await invitedPage.locator('#invite-password').fill('trusted-lecturer-password');
-    await invitedPage.locator('#invite-confirm-password').fill('trusted-lecturer-password');
-    await invitedPage.getByRole('button', { name: 'Chấp nhận lời mời' }).click();
-    await expect(invitedPage).toHaveURL(/\/lecturer$/);
-    await expect(invitedPage.getByRole('heading', { name: /Trusted Guest Lecturer/ })).toBeVisible();
+    await expect(invitedPage.getByRole('heading', { name: 'Chưa thể tạo tài khoản mới' })).toBeVisible();
     withDb((db) => {
-      const account = db.prepare('SELECT u.id,r.code AS role_code,i.accepted_at FROM users u JOIN roles r ON r.id=u.role_id JOIN lecturer_invitations i ON i.accepted_user_id=u.id WHERE u.email=?').get(inviteEmail);
-      expect(account.role_code).toBe('lecturer');
-      expect(account.accepted_at).not.toBeNull();
-      createdIds.push(account.id);
+      const invitation = db.prepare('SELECT accepted_at,accepted_user_id FROM lecturer_invitations WHERE email=?').get(inviteEmail);
+      expect(invitation.accepted_at).toBeNull();
+      expect(invitation.accepted_user_id).toBeNull();
+      expect(db.prepare('SELECT 1 FROM users WHERE email=?').get(inviteEmail)).toBeUndefined();
     });
     await invitedContext.close();
   });
@@ -168,13 +165,17 @@ test.describe('Admin lecturer upgrade approvals', () => {
     await expect(page).toHaveURL(/\/login\?next=/);
     const learner = makeAccount('learner', 'Blocked Learner');
     await login(page, learner.email);
-    const denied = await page.goto('/admin/lecturer-requests');
+    await page.goto('/auth/portal?next=%2Fportal');
+    await expect(page).toHaveURL('http://studyhub.app.local:3102/portal');
+    const denied = await page.goto('http://studyhub.app.local:3102/admin/lecturer-requests');
     expect(denied.status()).toBe(403);
     const lecturer = makeAccount('lecturer', 'Blocked Lecturer');
     const lecturerContext = await page.context().browser().newContext();
     const lecturerPage = await lecturerContext.newPage();
     await login(lecturerPage, lecturer.email);
-    const lecturerDenied = await lecturerPage.goto('/admin/lecturer-requests');
+    await lecturerPage.goto('/auth/portal?next=%2Flecturer');
+    await expect(lecturerPage).toHaveURL('http://studyhub.app.local:3102/lecturer');
+    const lecturerDenied = await lecturerPage.goto('http://studyhub.app.local:3102/admin/lecturer-requests');
     expect(lecturerDenied.status()).toBe(403);
     await lecturerContext.close();
   });

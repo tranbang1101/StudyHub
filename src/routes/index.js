@@ -15,6 +15,9 @@ const router = express.Router();
 
 router.get('/', publicWebsiteController.renderHome);
 router.get('/about', publicWebsiteController.renderAbout);
+router.get('/contact', (req, res) => publicWebsiteController.renderInformationPage(req, res, 'contact'));
+router.get('/privacy-policy', (req, res) => publicWebsiteController.renderInformationPage(req, res, 'privacy'));
+router.get('/terms-of-service', (req, res) => publicWebsiteController.renderInformationPage(req, res, 'terms'));
 router.get('/courses', courseDiscoveryController.renderDiscovery);
 router.get('/courses/:slug/lessons/:lessonId/preview', publicPagesController.renderPreview);
 router.get('/courses/:slug', publicPagesController.renderCourse);
@@ -29,6 +32,18 @@ router.get('/lecturer-invitations/:token', authController.showLecturerInvitation
 router.post('/lecturer-invitations/:token', verifyCsrfToken, authController.acceptLecturerInvitation);
 router.get('/login', authController.showLogin);
 router.post('/login', verifyCsrfToken, authController.asyncLogin);
+router.get('/forgot-password', authController.showForgotPassword);
+router.post('/forgot-password', verifyCsrfToken, authController.requestPasswordReset);
+router.get('/reset-password', authController.showResetPassword);
+router.post('/reset-password', verifyCsrfToken, authController.updateResetPassword);
+router.get('/verify-email/pending', authController.showVerificationPending);
+router.post('/verify-email/resend', verifyCsrfToken, authController.resendVerificationEmail);
+router.get('/verify-email/confirm', authController.showEmailVerification);
+router.post('/verify-email/confirm', verifyCsrfToken, authController.confirmEmailVerification);
+router.get('/auth/google', authController.startGoogleOAuth);
+router.get('/auth/google/callback', authController.completeGoogleOAuth);
+router.get('/auth/google/complete', authController.showGoogleSignupCompletion);
+router.post('/auth/google/complete', verifyCsrfToken, authController.completeGoogleSignup);
 router.get('/auth/portal', requireAuth, authController.openPortal);
 router.post('/auth/consume', authController.consumePortalHandoff);
 router.post('/logout', verifyCsrfToken, requireAuth, authController.logout);
@@ -37,6 +52,20 @@ router.post('/profile', verifyCsrfToken, requireAuth, authController.updateProfi
 router.get('/design-system', designSystemController.renderDesignSystem);
 router.get('/health', healthController.getHealth);
 router.get('/api/health', healthController.getHealth);
+router.post('/__test/users', authController.createTestUser);
+router.get('/__test/mailbox', (req, res) => {
+  if (!req.app.locals.config.isTest) return res.sendStatus(404);
+  res.set('Cache-Control', 'no-store');
+  return res.json({ messages: req.app.locals.authEmailService.getOutbox() });
+});
+router.get('/dev/mailbox', (req, res) => {
+  const { config } = req.app.locals;
+  const remoteAddress = req.socket.remoteAddress || '';
+  const isLoopback = remoteAddress === '127.0.0.1' || remoteAddress === '::1' || remoteAddress.startsWith('::ffff:127.');
+  if (config.nodeEnv !== 'development' || config.smtpHost || !isLoopback) return res.sendStatus(404);
+  res.set('Cache-Control', 'no-store');
+  return res.json({ messages: req.app.locals.authEmailService.getOutbox() });
+});
 router.use('/portal', learnerRoutes);
 router.use('/lecturer', lecturerRoutes);
 router.use('/admin', adminRoutes);

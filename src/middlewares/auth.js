@@ -1,6 +1,64 @@
 const crypto = require('crypto');
 const { getCurrentUser } = require('../services/authService');
-const { createSessionFamily, isSessionFamilyActive } = require('../services/authSessionService');
+const authSessions = require('../services/authSessionService');
+const accountService = require('../services/authAccountService');
+
+const REMEMBER_COOKIE = 'studyhub.remember';
+
+function readCookie(req, name) {
+  const header = req.headers.cookie || '';
+  for (const part of header.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator < 0 || part.slice(0, separator).trim() !== name) continue;
+    try {
+      return decodeURIComponent(part.slice(separator + 1).trim());
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function clearRememberCookie(res, config) {
+  res.clearCookie(REMEMBER_COOKIE, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: config.secureCookies,
+    path: '/'
+  });
+}
+
+function setRememberCookie(res, config, token, expiresAt) {
+  res.cookie(REMEMBER_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: config.secureCookies,
+    path: '/',
+    expires: new Date(expiresAt)
+  });
+}
+
+function restoreRememberedSession(db, config) {
+  return (req, res, next) => {
+    if (req.session.userId) return next();
+    const token = readCookie(req, REMEMBER_COOKIE);
+    if (!token) return next();
+    const remembered = accountService.getRememberedAccount(db, token);
+    if (!remembered) {
+      clearRememberCookie(res, config);
+      return next();
+    }
+
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.userId = remembered.userId;
+      req.session.authFamilyId = remembered.familyId;
+      req.session.csrfToken = crypto.randomBytes(32).toString('hex');
+      setRememberCookie(res, config, token, remembered.expiresAt);
+      req.session.save((saveError) => (saveError ? next(saveError) : next()));
+    });
+  };
+}
 
 function loadCurrentUser(db) {
   return (req, res, next) => {
@@ -9,14 +67,14 @@ function loadCurrentUser(db) {
 
     if (req.session.userId) {
       const user = getCurrentUser(db, req.session.userId);
-      if (!user || user.status !== 'active') {
+      if (!user || user.status !== 'active' || !user.email_verified_at) {
         delete req.session.userId;
         delete req.session.authFamilyId;
-      } else if (req.session.authFamilyId && !isSessionFamilyActive(db, req.session.authFamilyId, user.id)) {
+      } else if (req.session.authFamilyId && !authSessions.isSessionFamilyActive(db, req.session.authFamilyId, user.id)) {
         delete req.session.userId;
         delete req.session.authFamilyId;
       } else {
-        if (!req.session.authFamilyId) req.session.authFamilyId = createSessionFamily(db, user.id);
+        if (!req.session.authFamilyId) req.session.authFamilyId = authSessions.createSessionFamily(db, user.id);
         req.currentUser = user;
         res.locals.currentUser = user;
       }
@@ -90,4 +148,14 @@ function getLoginUrl(req) {
   return `/login?next=${encodeURIComponent(req.originalUrl || '/')}`;
 }
 
-module.exports = { loadCurrentUser, verifyCsrfToken, requireAuth, requireRole };
+module.exports = {
+  REMEMBER_COOKIE,
+  readCookie,
+  clearRememberCookie,
+  setRememberCookie,
+  restoreRememberedSession,
+  loadCurrentUser,
+  verifyCsrfToken,
+  requireAuth,
+  requireRole
+};

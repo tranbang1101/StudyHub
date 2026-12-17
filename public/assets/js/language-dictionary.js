@@ -33,6 +33,11 @@
     'Các câu hỏi thường gặp về StudyHub': 'Frequently asked questions about StudyHub',
     'Câu trả lời thực tế phụ thuộc vào cấu hình AI và ngữ cảnh được phép truy cập.': 'Actual answers depend on AI configuration and the context the service is allowed to access.',
     'Chưa có tài khoản?': 'New to StudyHub?',
+    'Liên hệ': 'Contact',
+    'Liên hệ — StudyHub': 'Contact — StudyHub',
+    'Chính sách quyền riêng tư — StudyHub': 'Privacy policy — StudyHub',
+    'Điều khoản dịch vụ': 'Terms of service',
+    'Điều khoản dịch vụ — StudyHub': 'Terms of service — StudyHub',
     'Chính sách quyền riêng tư': 'Privacy policy',
     'Cuộc trò chuyện mới': 'New conversation',
     'Hội thoại chỉ thuộc tài khoản của bạn.': 'Your conversations are private to your account.',
@@ -1195,6 +1200,80 @@
     , 'Đóng hộp thoại': 'Close dialog'
     , 'Ảnh minh họa về học tập': 'Learning collaboration illustration'
     , 'Định hướng của StudyHub': 'StudyHub principles'
+    , 'Đăng ký đang tạm hoãn cho đến khi StudyHub công bố Điều khoản dịch vụ và Chính sách quyền riêng tư.': 'Registration is paused until StudyHub publishes its Terms of Service and Privacy Policy.'
+    , 'Đăng ký đang tạm hoãn cho đến khi Điều khoản dịch vụ và Chính sách quyền riêng tư được công bố.': 'Registration is paused until the Terms of Service and Privacy Policy are published.'
+    , 'StudyHub đang tạm hoãn tạo tài khoản mới cho đến khi Điều khoản dịch vụ và Chính sách quyền riêng tư được công bố.': 'StudyHub has paused new account creation until the Terms of Service and Privacy Policy are published.'
+    , 'StudyHub không yêu cầu bạn xác nhận đồng ý với nội dung pháp lý chưa được công bố.': 'StudyHub will not ask you to agree to legal content that has not been published.'
+    , 'Đăng ký tạm hoãn': 'Registration paused'
+    , 'Chưa thể tạo tài khoản mới': 'New accounts are not available yet'
+    , 'Đăng nhập tài khoản hiện có': 'Sign in to an existing account'
+    , 'Kiểm tra thông tin đăng ký': 'Validate registration details'
+    , 'Đang kiểm tra…': 'Checking…'
+    , 'Đang tạo tài khoản…': 'Creating account…'
+    , 'Ghi nhớ đăng nhập trên thiết bị này': 'Remember me on this device'
+    , 'Quên mật khẩu?': 'Forgot password?'
+    , 'Hoặc tiếp tục với': 'Or continue with'
+    , 'Google chưa được cấu hình': 'Google is not configured'
+    , 'Đăng nhập Google chưa được cấu hình': 'Google sign-in is not configured'
+    , 'Đăng nhập Google chưa được cấu hình.': 'Google sign-in is not configured.'
+    , 'Hiển thị mật khẩu': 'Show password'
+    , 'Ẩn mật khẩu': 'Hide password'
+    , 'Hiển thị': 'Show'
+    , 'Ẩn': 'Hide'
+    , 'Khôi phục tài khoản': 'Account recovery'
+    , 'Nhập email tài khoản. Nếu email tồn tại, StudyHub sẽ gửi hướng dẫn đặt lại mật khẩu.': 'Enter your account email. If an account exists, StudyHub will send password reset instructions.'
+    , 'Nếu địa chỉ này có tài khoản, hướng dẫn đặt lại mật khẩu sẽ được gửi.': 'If an account exists for this address, password reset instructions will be sent.'
+    , 'Gửi hướng dẫn': 'Send instructions'
+    , 'Bảo mật tài khoản': 'Account security'
+    , 'Chọn mật khẩu mới từ 12 đến 72 ký tự.': 'Choose a new password between 12 and 72 characters.'
+    , 'Liên kết đặt lại không hợp lệ, đã hết hạn hoặc đã được sử dụng.': 'This reset link is invalid, expired, or has already been used.'
+    , 'Yêu cầu liên kết mới': 'Request a new link'
+    , 'Vui lòng kiểm tra các lỗi bên dưới.': 'Please review the errors below.'
+    , 'Mật khẩu mới': 'New password'
+    , 'Lưu mật khẩu mới': 'Save new password'
+    , 'Xác minh email': 'Verify email'
+    , 'Kiểm tra email của bạn': 'Check your email'
+    , 'Nếu tài khoản cần xác minh, hướng dẫn sẽ được gửi đến địa chỉ email đã cung cấp.': 'If the account needs verification, instructions will be sent to the provided email address.'
+    , 'Không gửi được email lúc này. Bạn có thể thử gửi lại sau.': 'The email could not be sent right now. You can try again later.'
+    , 'Nếu tài khoản cần xác minh, hãy mở liên kết trong email StudyHub để kích hoạt đăng nhập.': 'If the account needs verification, open the link in your StudyHub email to enable sign-in.'
+    , 'Địa chỉ email:': 'Email address:'
+    , 'Gửi lại email xác minh': 'Resend verification email'
+    , 'Yêu cầu gửi lại email': 'Request another email'
+    , 'Xác minh địa chỉ email': 'Verify your email address'
+    , 'Liên kết xác minh không hợp lệ, đã hết hạn hoặc đã được sử dụng.': 'This verification link is invalid, expired, or has already been used.'
+    , 'Xác nhận địa chỉ email để hoàn tất kích hoạt tài khoản.': 'Confirm your email address to finish activating your account.'
+    , 'Tôi đã đọc và đồng ý với': 'I have read and agree to the'
+    , 'Điều khoản dịch vụ': 'Terms of Service'
+    , 'Chính sách quyền riêng tư': 'Privacy Policy'
+    , 'và': 'and'
+    , 'Vui lòng xác nhận đã đọc và đồng ý với Điều khoản dịch vụ và Chính sách quyền riêng tư.': 'Confirm that you have read and agree to the Terms of Service and Privacy Policy.'
+    , 'Email của bạn chưa được xác minh. Hãy mở trang gửi lại email xác minh.': 'Your email is not verified. Open the verification resend page.'
+    , 'Email đã được xác minh. Bạn có thể đăng nhập.': 'Your email has been verified. You can sign in.'
+    , 'Mật khẩu đã được đặt lại. Hãy đăng nhập bằng mật khẩu mới.': 'Your password has been reset. Sign in with the new password.'
+    , 'Bạn đã hủy đăng nhập Google.': 'You cancelled Google sign-in.'
+    , 'Tài khoản Google chưa có trên StudyHub và đăng ký tài khoản mới đang tạm hoãn.': 'This Google account is not linked to StudyHub, and new registrations are paused.'
+    , 'Không thể xác minh tài khoản Google. Hãy thử lại hoặc đăng nhập bằng email.': 'Google sign-in could not verify your account. Try again or sign in with email.'
+    , 'Email hoặc mật khẩu chưa chính xác.': 'Email or password is incorrect.'
+    , 'Email này đã được sử dụng.': 'This email is already in use.'
+    , 'Chưa nhận được email xác minh?': 'Did not receive the verification email?'
+    , 'Gửi lại email': 'Resend email'
+    , 'Quay lại đăng nhập': 'Back to sign in'
+    , 'Xác minh email — StudyHub': 'Verify email — StudyHub'
+    , 'Quên mật khẩu — StudyHub': 'Forgot password — StudyHub'
+    , 'Đặt lại mật khẩu — StudyHub': 'Reset password — StudyHub'
+    , 'Liên kết đăng nhập Google chưa hợp lệ.': 'The Google sign-in link is invalid.'
+    , 'Tạo tài khoản Learner để bắt đầu hành trình học tập.': 'Create a Learner account to begin your learning journey.'
+    , 'Tài khoản mới được tạo với vai trò Learner và gói Free.': 'New accounts use the Learner role and Free plan.'
+    , 'Vui lòng nhập địa chỉ email hợp lệ.': 'Enter a valid email address.'
+    , 'Mật khẩu cần có từ 12 đến 72 ký tự.': 'Password must be 12 to 72 characters.'
+    , 'Mật khẩu xác nhận chưa khớp.': 'Password confirmation does not match.'
+    , 'Họ tên cần có từ 2 đến 100 ký tự.': 'Name must be between 2 and 100 characters.'
+    , 'Đăng ký đang tạm hoãn cho đến khi Điều khoản dịch vụ và Chính sách quyền riêng tư được công bố.': 'Registration is paused until the Terms of Service and Privacy Policy are published.'
+    , 'Google đã xác minh email': 'Google verified this email'
+    , 'Hoàn tất tài khoản StudyHub': 'Complete your StudyHub account'
+    , 'Tài khoản mới sẽ dùng vai trò Learner và gói Free. Hồ sơ Google hiện có sẽ không bị thay đổi.': 'New accounts use the Learner role and Free plan. Your existing Google profile will not be changed.'
+    , 'Hoàn tất tạo tài khoản': 'Complete account setup'
+    , 'Hoàn tất tài khoản Google — StudyHub': 'Complete Google account — StudyHub'
   });
   window.studyHubStaticKeyTranslations = Object.freeze({
   "static.cf3316d66bd1": {
@@ -2756,6 +2835,90 @@
   "static.460306ff0f74": {
     "vi": "HỌC TẬP",
     "en": "LEARNING"
+  },
+  "public.info.section": {
+    "vi": "Thông tin",
+    "en": "Information"
+  },
+  "public.info.pendingLabel": {
+    "vi": "Thông tin cần xác nhận",
+    "en": "Information awaiting confirmation"
+  },
+  "public.info.contact.heading": {
+    "vi": "Liên hệ",
+    "en": "Contact"
+  },
+  "public.info.contact.intro": {
+    "vi": "Trang thông tin liên hệ của StudyHub.",
+    "en": "StudyHub contact information."
+  },
+  "public.info.contact.noticeHeading": {
+    "vi": "Thông tin liên hệ chưa được công bố",
+    "en": "Contact details have not been published"
+  },
+  "public.info.contact.noticeBody": {
+    "vi": "Thông tin liên hệ chính thức chưa được cung cấp để hiển thị. Cần xác nhận địa chỉ email hoặc kênh hỗ trợ trước khi bổ sung.",
+    "en": "Verified contact information has not been provided for display. An email address or support channel must be confirmed before one is added."
+  },
+  "public.info.privacy.heading": {
+    "vi": "Chính sách quyền riêng tư",
+    "en": "Privacy policy"
+  },
+  "public.info.privacy.intro": {
+    "vi": "Thông tin về quyền riêng tư của StudyHub.",
+    "en": "Privacy information for StudyHub."
+  },
+  "public.info.privacy.noticeHeading": {
+    "vi": "Chính sách chưa được công bố",
+    "en": "Privacy policy has not been published"
+  },
+  "public.info.privacy.noticeBody": {
+    "vi": "Chưa có nội dung chính thức được phê duyệt để trình bày như chính sách quyền riêng tư. Cần chủ sở hữu xác nhận văn bản và ngày hiệu lực.",
+    "en": "No approved text is available to present as a privacy policy. The owner must confirm the policy text and effective date."
+  },
+  "public.info.terms.heading": {
+    "vi": "Điều khoản dịch vụ",
+    "en": "Terms of service"
+  },
+  "public.info.terms.intro": {
+    "vi": "Thông tin về điều khoản sử dụng StudyHub.",
+    "en": "Information about using StudyHub."
+  },
+  "public.info.terms.noticeHeading": {
+    "vi": "Điều khoản chưa được công bố",
+    "en": "Terms have not been published"
+  },
+  "public.info.terms.noticeBody": {
+    "vi": "Chưa có nội dung điều khoản chính thức được phê duyệt để công bố. Cần chủ sở hữu xác nhận văn bản trước khi trình bày các điều kiện sử dụng.",
+    "en": "No approved terms are available for publication. The owner must confirm the text before any conditions of use are presented."
+  },
+  "public.plans.label": {
+    "vi": "GÓI TÀI KHOẢN",
+    "en": "ACCOUNT PLANS"
+  },
+  "public.plans.title": {
+    "vi": "Thông tin gói tài khoản đang được xác nhận",
+    "en": "Account plan information is pending confirmation"
+  },
+  "public.plans.noticeHeading": {
+    "vi": "Quyền lợi và giá chưa được công bố",
+    "en": "Plan benefits and pricing have not been published"
+  },
+  "public.plans.noticeBody": {
+    "vi": "Quyền lợi, giá, hạn mức AI và chu kỳ đặt lại của các gói Free/Premium chưa được xác nhận để hiển thị công khai.",
+    "en": "Benefits, pricing, AI limits and reset periods for Free/Premium plans have not been confirmed for public display."
+  },
+  "public.plans.aiStatus": {
+    "vi": "Quyền truy cập AI, hạn mức và giá theo từng gói chưa được xác nhận để công bố.",
+    "en": "AI access, limits and pricing by plan have not been confirmed for publication."
+  },
+  "public.plans.disclosure": {
+    "vi": "Giá và hạn mức AI chưa được xác nhận; nội dung minh họa không đại diện cho số liệu vận hành.",
+    "en": "Pricing and AI limits are unconfirmed; interface illustrations do not represent operational statistics."
+  },
+  "public.ai.illustrationDisclaimer": {
+    "vi": "Thông tin trải nghiệm và hạn mức chưa được xác nhận để công bố.",
+    "en": "Experience details and limits have not been confirmed for publication."
   }
 });
 })();

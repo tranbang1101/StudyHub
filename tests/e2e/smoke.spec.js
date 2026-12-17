@@ -12,7 +12,8 @@ test.describe('Phase 2 Public Website Verification', () => {
     await expect(page).toHaveTitle(/StudyHub/);
     await expect(page.locator('#home-title')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Điều bạn có thể muốn biết' })).toBeVisible();
-    await expect(page.getByText('StudyHub chưa công bố giá Premium')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Thông tin gói tài khoản đang được xác nhận' })).toBeVisible();
+    await expect(page.getByText('Quyền lợi, giá, hạn mức AI và chu kỳ đặt lại của các gói Free/Premium chưa được xác nhận để hiển thị công khai.')).toBeVisible();
     await expect(page.locator('main > section')).toHaveCount(14);
 
     const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -28,16 +29,18 @@ test.describe('Phase 2 Public Website Verification', () => {
     await expect(page).toHaveURL(/\/ai$/);
     await expect(page.locator('body')).toHaveClass(/sh-ai-intro-refresh/);
     await expect(page.getByRole('heading', { level: 1, name: /Một trợ lý để/ })).toBeVisible();
-    await expect(page.getByText('Số lượt sử dụng, chu kỳ đặt lại và giá gói Premium chưa được xác nhận.')).toBeVisible();
+    await expect(page.getByText('Quyền truy cập AI, hạn mức và giá theo từng gói chưa được xác nhận để công bố.')).toBeVisible();
   });
 
   test('StudyHub AI introduction links into the Portal workspace', async ({ page }) => {
     await page.goto('/ai');
-    await expect(page.locator('.sh-final-cta a').first()).toHaveAttribute('href', '/ai/workspace');
+    const portalWorkspaceUrl = new URL(await page.locator('.sh-final-cta a').first().getAttribute('href'));
+    expect(portalWorkspaceUrl.origin).toBe('http://studyhub.app.local:3102');
+    expect(portalWorkspaceUrl.pathname).toBe('/ai/workspace');
   });
 
   test('all public pages avoid horizontal overflow at each configured viewport', async ({ page }) => {
-    for (const route of ['/', '/about', '/ai', '/lecturers']) {
+    for (const route of ['/', '/about', '/ai', '/contact', '/privacy-policy', '/terms-of-service', '/lecturers']) {
       await page.goto(route);
       const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       expect(hasHorizontalOverflow, `${route} should fit the viewport`).toBe(false);
@@ -45,7 +48,7 @@ test.describe('Phase 2 Public Website Verification', () => {
   });
 
   test('public navigation and controls have accessible names and images define alt text', async ({ page }) => {
-    const routes = ['/', '/about', '/courses', '/ai', '/lecturers'];
+    const routes = ['/', '/about', '/courses', '/ai', '/contact', '/privacy-policy', '/terms-of-service', '/lecturers'];
     for (const route of routes) {
       await page.goto(route);
       const issues = await getAccessibilityIssues(page);

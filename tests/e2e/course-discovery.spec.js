@@ -2,7 +2,9 @@ const path = require('path');
 const Database = require('better-sqlite3');
 const { test, expect } = require('@playwright/test');
 
-const dbPath = path.resolve(__dirname, '../../data/studyhub.e2e.db');
+const dbPath = process.env.DB_PATH
+  ? path.resolve(process.env.DB_PATH)
+  : path.resolve(__dirname, '../../data/studyhub.e2e.db');
 
 function cleanupPaginationCourses() {
   const db = new Database(dbPath);

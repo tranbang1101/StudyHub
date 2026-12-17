@@ -62,6 +62,41 @@ test.describe('Phase 1 Design Foundation Verification', () => {
     await expect(page.locator('#ds-acc-module-1')).toBeHidden();
   });
 
+  test('keeps showcase panels, controls, and page regions in their intended containers', async ({ page }) => {
+    await page.goto('/design-system');
+
+    const structure = await page.evaluate(() => {
+      const form = document.querySelector('#forms form');
+      const tablePanel = document.querySelector('#panel-table');
+      const statesPanel = document.querySelector('#panel-states');
+      const main = document.querySelector('main');
+      const modal = document.querySelector('#sh-demo-modal');
+      return {
+        formContainsOnlyItsOwnSection: !form.contains(document.querySelector('#overlays'))
+          && !form.contains(document.querySelector('#navigation')),
+        tabPanelsAreSiblings: tablePanel.parentElement === statesPanel.parentElement,
+        composerIsInMain: main.contains(document.querySelector('.sh-ai-composer')),
+        portalAndLearningSectionsAreSiblings: !document.querySelector('#portal-shell').contains(document.querySelector('#upload-ai')),
+        footerIsOutsideModal: !modal.contains(document.querySelector('footer'))
+      };
+    });
+
+    expect(structure).toEqual({
+      formContainsOnlyItsOwnSection: true,
+      tabPanelsAreSiblings: true,
+      composerIsInMain: true,
+      portalAndLearningSectionsAreSiblings: true,
+      footerIsOutsideModal: true
+    });
+
+    await page.getByRole('tab', { name: 'Empty & Loading States' }).click();
+    await expect(page.locator('#panel-states')).toBeVisible();
+    await page.getByRole('button', { name: 'Menu hành động' }).click();
+    await expect(page.locator('#overlays .sh-dropdown-menu')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Menu hành động' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('footer')).toBeVisible();
+  });
+
   test('navigation adapts cleanly across desktop, tablet, and mobile viewports', async ({ page }, testInfo) => {
     await page.goto('/design-system');
     const isMobile = testInfo.project.name === 'mobile-chromium';

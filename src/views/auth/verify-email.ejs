@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><%- include('../partials/head', { title }) %></head>
+<body class="sh-public-page sh-auth-page">
+  <%- include('../partials/header-public') %>
+  <main id="main-content" class="sh-auth-main">
+    <section class="sh-auth-card" aria-labelledby="verify-email-title">
+      <span class="sh-badge sh-badge--primary" data-sh-i18n-static><span>Bảo mật tài khoản</span></span>
+      <h1 id="verify-email-title" class="sh-h1" data-sh-i18n-static><span>Xác minh địa chỉ email</span></h1>
+      <% if (invalidToken) { %>
+        <div class="sh-alert sh-alert--danger" role="alert" data-sh-i18n-static><span>Liên kết xác minh không hợp lệ, đã hết hạn hoặc đã được sử dụng.</span></div>
+        <a href="/verify-email/pending" class="sh-btn sh-btn--primary" data-sh-i18n-static><span>Yêu cầu gửi lại email</span></a>
+      <% } else { %>
+        <p class="sh-body-sm" data-sh-i18n-static><span>Xác nhận địa chỉ email để hoàn tất kích hoạt tài khoản.</span></p>
+        <form action="/verify-email/confirm" method="post" class="sh-auth-form" data-auth-form>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" /><input type="hidden" name="token" value="<%= token %>" />
+          <button type="submit" class="sh-btn sh-btn--primary sh-btn--lg" data-auth-submit data-sh-i18n-static><span>Xác minh email</span></button>
+        </form>
+      <% } %>
+    </section>
+  </main>
+  <%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+  <script src="/assets/js/auth.js" defer></script>
+</body>
+</html>

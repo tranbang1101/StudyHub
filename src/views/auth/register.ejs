@@ -9,7 +9,12 @@
       <span class="sh-badge sh-badge--primary" data-sh-i18n-static><span>Bắt đầu miễn phí</span></span>
       <h1 id="register-title" class="sh-h1" data-sh-i18n-static><span>Tạo tài khoản StudyHub</span></h1>
       <p class="sh-body-sm" data-sh-i18n-static><span>Tạo tài khoản Learner để bắt đầu hành trình học tập.</span></p>
-      <form action="/register" method="post" class="sh-auth-form">
+      <% if (!registrationEnabled) { %>
+        <div class="sh-alert sh-alert--warning" role="status" data-sh-i18n-static><%= notice || 'Đăng ký đang tạm hoãn cho đến khi StudyHub công bố Điều khoản dịch vụ và Chính sách quyền riêng tư.' %></div>
+      <% } else if (notice) { %>
+        <div class="sh-alert sh-alert--warning" role="status" data-sh-i18n-static><%= notice %></div>
+      <% } %>
+      <form action="/register" method="post" class="sh-auth-form" data-auth-form>
         <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
         <input type="hidden" name="next" value="<%= values.next || '/' %>" />
         <div class="sh-field <%= errors.fullName ? 'is-error' : '' %>">
@@ -24,21 +29,28 @@
         </div>
         <div class="sh-field <%= errors.password ? 'is-error' : '' %>">
           <label class="sh-label" for="register-password" data-sh-i18n-static><span>Mật khẩu</span></label>
-          <input class="sh-input" id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="register-password-hint register-password-error" />
+          <div class="sh-password-control"><input class="sh-input" id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="register-password-hint<%= errors.password ? ' register-password-error' : '' %>" /><button class="sh-password-toggle" type="button" data-auth-password-toggle aria-label="Hiển thị mật khẩu" data-sh-i18n-aria="Hiển thị mật khẩu"><span data-sh-i18n-static>Hiển thị</span></button></div>
           <span class="sh-hint" id="register-password-hint" data-sh-i18n-key="copy.12-to-72-characters-6392ca80">Từ 12 đến 72 ký tự.</span>
           <% if (errors.password) { %><span class="sh-error-text" id="register-password-error" data-sh-i18n-static><%= errors.password %></span><% } %>
         </div>
         <div class="sh-field <%= errors.confirmPassword ? 'is-error' : '' %>">
           <label class="sh-label" for="register-confirm-password" data-sh-i18n-static><span>Nhập lại mật khẩu</span></label>
-          <input class="sh-input" id="register-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="register-confirm-error" />
+          <div class="sh-password-control"><input class="sh-input" id="register-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="<%= errors.confirmPassword ? 'register-confirm-error' : 'register-password-hint' %>" /><button class="sh-password-toggle" type="button" data-auth-password-toggle aria-label="Hiển thị mật khẩu" data-sh-i18n-aria="Hiển thị mật khẩu"><span data-sh-i18n-static>Hiển thị</span></button></div>
           <% if (errors.confirmPassword) { %><span class="sh-error-text" id="register-confirm-error" data-sh-i18n-static><%= errors.confirmPassword %></span><% } %>
         </div>
+        <% if (registrationEnabled) { %>
+          <div class="sh-field <%= errors.termsAccepted ? 'is-error' : '' %>">
+            <label class="sh-inline-check"><input type="checkbox" name="termsAccepted" value="on" required <%= values.termsAccepted ? 'checked' : '' %> /><span><span data-sh-i18n-static>Tôi đã đọc và đồng ý với</span> <a href="/terms-of-service" data-sh-i18n-static>Điều khoản dịch vụ</a> <span data-sh-i18n-static>và</span> <a href="/privacy-policy" data-sh-i18n-static>Chính sách quyền riêng tư</a>.</span></label>
+            <% if (errors.termsAccepted) { %><span class="sh-error-text" id="register-terms-error" data-sh-i18n-static><%= errors.termsAccepted %></span><% } %>
+          </div>
+        <% } %>
         <p class="sh-auth-note" data-sh-i18n-static><span>Tài khoản mới được tạo với vai trò Learner và gói Free.</span></p>
-        <button type="submit" class="sh-btn sh-btn--primary sh-btn--lg" data-sh-i18n-static><span>Tạo tài khoản</span></button>
+        <button type="submit" class="sh-btn sh-btn--primary sh-btn--lg" data-auth-submit data-loading-label="<%= registrationEnabled ? 'Đang tạo tài khoản…' : 'Đang kiểm tra…' %>" data-sh-i18n-static><span><%= registrationEnabled ? 'Tạo tài khoản' : 'Kiểm tra thông tin đăng ký' %></span></button>
       </form>
       <p class="sh-auth-switch"><span data-sh-i18n-key="copy.already-have-an-account-592adfc9">Đã có tài khoản?</span> <a href="/login" data-sh-i18n-static><span>Đăng nhập</span></a></p>
     </section>
   </main>
   <%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+  <script src="/assets/js/auth.js" defer></script>
 </body>
 </html>

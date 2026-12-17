@@ -3,6 +3,7 @@ import http from 'node:http';
 import { createApp } from '../../src/app';
 import { initializeDatabase } from '../../src/database/migrator';
 import { loadConfig } from '../../src/config/env';
+import { createLearnerAccount } from '../../src/services/authService';
 
 describe('Separate Website and Portal host foundation', () => {
   let app;
@@ -49,6 +50,10 @@ describe('Separate Website and Portal host foundation', () => {
             headers: { get: (name) => {
               const value = response.headers[name.toLowerCase()];
               return Array.isArray(value) ? value[0] : value || null;
+            },
+            getSetCookie: () => {
+              const value = response.headers['set-cookie'];
+              return Array.isArray(value) ? value : value ? [value] : [];
             } },
             text: async () => body
           });
@@ -81,26 +86,31 @@ describe('Separate Website and Portal host foundation', () => {
 
   it('creates a one-use Portal session from Website authentication and revokes both host sessions on logout', async () => {
     const email = `portal-${Date.now()}@example.test`;
-    const registerPage = await call('/register?next=http%3A%2F%2Fstudyhub.app.local%2Fportal', 'studyhub.local');
-    expect(registerPage.status).toBe(200);
-    const registerHtml = await registerPage.text();
-    const csrfToken = registerHtml.match(/name="_csrf" value="([^"]+)"/)[1];
-    const initialCookie = registerPage.headers.get('set-cookie').split(';')[0];
+    createLearnerAccount(db, {
+      email,
+      fullName: 'Portal Learner',
+      password: 'a-secure-passphrase',
+      emailVerified: true
+    });
+    const loginPage = await call('/login?next=http%3A%2F%2Fstudyhub.app.local%2Fportal', 'studyhub.local');
+    expect(loginPage.status).toBe(200);
+    const loginHtml = await loginPage.text();
+    const csrfToken = loginHtml.match(/name="_csrf" value="([^"]+)"/)[1];
+    const initialCookie = loginPage.headers.get('set-cookie').split(';')[0];
 
-    const registration = await call('/register', 'studyhub.local', {
+    const login = await call('/login', 'studyhub.local', {
       method: 'POST',
       headers: { cookie: initialCookie, 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
-        _csrf: csrfToken, email, fullName: 'Portal Learner',
-        password: 'a-secure-passphrase', confirmPassword: 'a-secure-passphrase',
+        _csrf: csrfToken, email, password: 'a-secure-passphrase',
         next: 'http://studyhub.app.local/portal'
       })
     });
-    expect(registration.status, await registration.text()).toBe(200);
-    const handoffHtml = await registration.text();
+    expect(login.status, await login.text()).toBe(200);
+    const handoffHtml = await login.text();
     expect(handoffHtml).toContain('http://studyhub.app.local/auth/consume');
     const handoffToken = handoffHtml.match(/name="handoffToken" value="([^"]+)"/)[1];
-    const publicCookie = registration.headers.get('set-cookie').split(';')[0];
+    const publicCookie = login.headers.getSetCookie().find((value) => value.startsWith('studyhub.sid=')).split(';')[0];
 
     const consumed = await call('/auth/consume', 'studyhub.app.local', {
       method: 'POST',

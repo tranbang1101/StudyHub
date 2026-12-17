@@ -8,8 +8,9 @@ const { initializeDatabase } = require('./database/migrator');
 const indexRoutes = require('./routes/index');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');
 const { renderIcon } = require('./utils/icons');
-const { loadCurrentUser } = require('./middlewares/auth');
+const { loadCurrentUser, restoreRememberedSession } = require('./middlewares/auth');
 const { hostRouting } = require('./middlewares/hostRouting');
+const { createAuthEmailService } = require('./services/authEmailService');
 
 /**
  * Create and configure the Express application without binding to a network port.
@@ -30,6 +31,7 @@ function createApp(options = {}) {
   app.locals.db = dbInit.db;
   app.locals.icon = renderIcon;
   app.locals.sessionStore = new SqliteSessionStore({ db: app.locals.db });
+  app.locals.authEmailService = createAuthEmailService(config);
 
   app.disable('x-powered-by');
   // Trust only the actual local reverse proxy; never enable forwarded-header trust globally.
@@ -71,6 +73,7 @@ function createApp(options = {}) {
     })
   );
 
+  app.use(restoreRememberedSession(app.locals.db, config));
   app.use(loadCurrentUser(app.locals.db));
   app.use(hostRouting);
 

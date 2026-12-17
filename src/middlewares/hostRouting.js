@@ -51,7 +51,11 @@ function hostRouting(req, res, next) {
     return res.redirect(target);
   }
 
-  if (pathname === '/login' || pathname === '/register') {
+  const authPagePrefixes = ['/login', '/register', '/forgot-password', '/reset-password', '/verify-email', '/auth/google'];
+  if (authPagePrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
+    if (pathname !== '/login' && pathname !== '/register') {
+      return res.redirect(`${config.publicAppUrl}${originalUrl}`);
+    }
     if (req.currentUser) return res.redirect(portalPathForRole(req.currentUser.role_code) || '/');
     const nextPath = typeof req.query.next === 'string' && /^\/(?:portal|lecturer|admin)(?:\/|$)/.test(req.query.next) ? req.query.next : '/portal';
     const target = new URL(nextPath, config.portalAppUrl).toString();

@@ -1,23 +1,18 @@
 const { test, expect } = require('@playwright/test');
 const { getAccessibilityIssues } = require('./accessibility-helper');
+const { loginTestLearner } = require('./helpers/auth');
 
 async function expectNoHorizontalOverflow(page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 }
 
-async function createLearner(page) {
-  await page.goto('/register');
-  await page.getByLabel('Họ và tên').fill('Portal Learner');
-  await page.getByLabel('Email').fill(`portal-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`);
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('studyhub-portal-secure-pass');
-  await page.getByLabel('Nhập lại mật khẩu').fill('studyhub-portal-secure-pass');
-  await page.getByRole('button', { name: 'Tạo tài khoản' }).last().click();
-  await expect(page).toHaveURL(/\/$/);
+async function createLearner(page, request) {
+  await loginTestLearner(page, request, { fullName: 'Portal Learner' });
 }
 
 test.describe('Phase 4 Learner Portal', () => {
-  test('enrolls, completes a lesson, saves a resource, joins a group and reads notifications', async ({ page }) => {
-    await createLearner(page);
+  test('enrolls, completes a lesson, saves a resource, joins a group and reads notifications', async ({ page, request }) => {
+    await createLearner(page, request);
     await page.goto('/portal');
     await expect(page.getByRole('heading', { name: /Chào Portal/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Hành trình của bạn bắt đầu từ đây' })).toBeVisible();
@@ -72,8 +67,8 @@ test.describe('Phase 4 Learner Portal', () => {
     await expect(page).toHaveURL(/\/login\?next=/);
   });
 
-  test('keeps the redesigned learner dashboard within every target viewport', async ({ page }) => {
-    await createLearner(page);
+  test('keeps the redesigned learner dashboard within every target viewport', async ({ page, request }) => {
+    await createLearner(page, request);
     await page.goto('/portal');
     await expect(page.locator('.sh-dashboard-welcome')).toBeVisible();
     const activeNav = page.locator('.sh-portal-nav a[aria-current="page"]');
@@ -86,8 +81,8 @@ test.describe('Phase 4 Learner Portal', () => {
     await expectNoHorizontalOverflow(page);
   });
 
-  test('keeps learner portal screens within the target viewport', async ({ page }) => {
-    await createLearner(page);
+  test('keeps learner portal screens within the target viewport', async ({ page, request }) => {
+    await createLearner(page, request);
     for (const route of ['/portal', '/portal/courses', '/portal/courses/hoc-tap-chu-dong', '/portal/courses/hoc-tap-chu-dong/assessment', '/portal/library', '/portal/groups', '/portal/notifications']) {
       await page.goto(route);
       await expect(page.locator('main')).toBeVisible();
@@ -98,8 +93,8 @@ test.describe('Phase 4 Learner Portal', () => {
     }
   });
 
-  test('shows sourced course content and linked materials in the catalog', async ({ page }) => {
-    await createLearner(page);
+  test('shows sourced course content and linked materials in the catalog', async ({ page, request }) => {
+    await createLearner(page, request);
     await page.goto('/portal/courses');
     await expect(page.getByText('Nội dung minh họa').first()).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Khóa học đang mở' })).toBeVisible();

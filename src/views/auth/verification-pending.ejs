@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><%- include('../partials/head', { title }) %></head>
+<body class="sh-public-page sh-auth-page">
+  <%- include('../partials/header-public') %>
+  <main id="main-content" class="sh-auth-main">
+    <section class="sh-auth-card" aria-labelledby="verification-pending-title">
+      <a href="/" class="sh-auth-back" data-sh-i18n-static><span>← Về trang chủ</span></a>
+      <span class="sh-badge sh-badge--primary" data-sh-i18n-static><span>Xác minh email</span></span>
+      <h1 id="verification-pending-title" class="sh-h1" data-sh-i18n-static><span>Kiểm tra email của bạn</span></h1>
+      <% if (submitted) { %>
+        <div class="sh-alert sh-alert--success" role="status" data-sh-i18n-static><span>Nếu tài khoản cần xác minh, hướng dẫn sẽ được gửi đến địa chỉ email đã cung cấp.</span></div>
+      <% } else if (deliveryError) { %>
+        <div class="sh-alert sh-alert--warning" role="status" data-sh-i18n-static><span>Không gửi được email lúc này. Bạn có thể thử gửi lại sau.</span></div>
+      <% } else { %>
+        <p class="sh-body-sm" data-sh-i18n-static><span>Nếu tài khoản cần xác minh, hãy mở liên kết trong email StudyHub để kích hoạt đăng nhập.</span></p>
+      <% } %>
+      <% if (email) { %><p class="sh-auth-note"><span data-sh-i18n-static>Địa chỉ email:</span> <strong><%= email %></strong></p><% } %>
+      <form action="/verify-email/resend" method="post" class="sh-auth-form" data-auth-form>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="sh-field"><label class="sh-label" for="verify-resend-email">Email</label><input class="sh-input" id="verify-resend-email" name="email" type="email" autocomplete="email" maxlength="254" required value="<%= email || '' %>" /></div>
+        <button type="submit" class="sh-btn sh-btn--primary sh-btn--lg" data-auth-submit data-sh-i18n-static><span>Gửi lại email xác minh</span></button>
+      </form>
+      <p class="sh-auth-switch"><a href="/login" data-sh-i18n-static><span>Đăng nhập</span></a></p>
+    </section>
+  </main>
+  <%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+  <script src="/assets/js/auth.js" defer></script>
+</body>
+</html>

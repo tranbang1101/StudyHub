@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><%- include('../partials/head', { title }) %></head>
+<body class="sh-public-page sh-auth-page">
+  <%- include('../partials/header-public') %>
+  <main id="main-content" class="sh-auth-main">
+    <section class="sh-auth-card" aria-labelledby="registration-paused-title">
+      <a href="/" class="sh-auth-back" data-sh-i18n-static><span>← Về trang chủ</span></a>
+      <span class="sh-badge sh-badge--warning" data-sh-i18n-static><span>Đăng ký tạm hoãn</span></span>
+      <h1 id="registration-paused-title" class="sh-h1" data-sh-i18n-static><span>Chưa thể tạo tài khoản mới</span></h1>
+      <p class="sh-body-sm" data-sh-i18n-static><span><%= message %></span></p>
+      <p class="sh-auth-note" data-sh-i18n-static><span>StudyHub không yêu cầu bạn xác nhận đồng ý với nội dung pháp lý chưa được công bố.</span></p>
+      <a href="/login" class="sh-btn sh-btn--primary sh-btn--lg" data-sh-i18n-static><span>Đăng nhập tài khoản hiện có</span></a>
+    </section>
+  </main>
+  <%- include('../partials/footer-public') %><%- include('../partials/toast-region') %>
+</body>
+</html>

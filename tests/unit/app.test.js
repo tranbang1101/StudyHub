@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { createApp } from '../../src/app';
 import { loadConfig } from '../../src/config/env';
 import { initializeDatabase } from '../../src/database/migrator';
+import { createLearnerAccount } from '../../src/services/authService';
 
 describe('Express Application Public Website', () => {
   let server;
@@ -34,14 +35,19 @@ describe('Express Application Public Website', () => {
     expect(html).toContain('StudyHub');
     expect(html).toContain('Kết nối tri thức, kiến tạo hành trình học tập.');
     expect((html.match(/<section\b/g) || []).length).toBe(14);
-    expect(html).toContain('Giá đang được cập nhật');
-    expect(html).toContain('StudyHub chưa công bố giá Premium');
+    expect(html).toContain('Quyền lợi và giá chưa được công bố');
+    expect(html).toContain('Quyền lợi, giá, hạn mức AI và chu kỳ đặt lại');
+    expect(html).not.toContain('hạn mức AI cao hơn');
+    expect(html).not.toContain('Giá đang được cập nhật');
     expect(html).not.toMatch(/\d+\s*(?:đ|₫|lượt AI)/i);
   });
 
   it.each([
     ['/about', 'Về StudyHub'],
-    ['/ai', 'StudyHub AI']
+    ['/ai', 'StudyHub AI'],
+    ['/contact', 'Thông tin liên hệ chưa được công bố'],
+    ['/privacy-policy', 'Chính sách chưa được công bố'],
+    ['/terms-of-service', 'Điều khoản chưa được công bố']
   ])('renders the public page %s', async (path, expectedText) => {
     const res = await fetch(`${baseUrl}${path}`);
     const html = await res.text();
@@ -90,14 +96,20 @@ describe('Express Application Public Website', () => {
     }
   });
 
-  it('registers a Learner, edits a profile, signs out, and prevents CSRF-free changes', async () => {
+  it('authenticates an existing Learner, edits a profile, signs out, and prevents CSRF-free changes', async () => {
     const email = `learner-${Date.now()}@example.test`;
-    const registerPage = await fetch(`${baseUrl}/register`);
-    const registerHtml = await registerPage.text();
-    const csrfToken = registerHtml.match(/name="_csrf" value="([^"]+)"/)[1];
-    let cookie = registerPage.headers.get('set-cookie').split(';')[0];
+    createLearnerAccount(db, {
+      email,
+      fullName: 'Learner Test',
+      password: 'a-secure-passphrase',
+      emailVerified: true
+    });
+    const loginPage = await fetch(`${baseUrl}/login`);
+    const loginHtml = await loginPage.text();
+    const csrfToken = loginHtml.match(/name="_csrf" value="([^"]+)"/)[1];
+    let cookie = loginPage.headers.get('set-cookie').split(';')[0];
 
-    const noCsrf = await fetch(`${baseUrl}/register`, {
+    const noCsrf = await fetch(`${baseUrl}/login`, {
       method: 'POST',
       headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ email, fullName: 'Learner Test', password: 'a-secure-passphrase', confirmPassword: 'a-secure-passphrase' }),
@@ -105,21 +117,19 @@ describe('Express Application Public Website', () => {
     });
     expect(noCsrf.status).toBe(403);
 
-    const registration = await fetch(`${baseUrl}/register`, {
+    const login = await fetch(`${baseUrl}/login`, {
       method: 'POST',
       headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         _csrf: csrfToken,
         email,
-        fullName: 'Learner Test',
-        password: 'a-secure-passphrase',
-        confirmPassword: 'a-secure-passphrase'
+        password: 'a-secure-passphrase'
       }),
       redirect: 'manual'
     });
-    expect(registration.status).toBe(302);
-    expect(registration.headers.get('location')).toBe('/');
-    cookie = registration.headers.get('set-cookie').split(';')[0];
+    expect(login.status).toBe(302);
+    expect(login.headers.get('location')).toBe('/');
+    cookie = login.headers.getSetCookie().find((value) => value.startsWith('studyhub.sid=')).split(';')[0];
 
     const profilePage = await fetch(`${baseUrl}/profile`, { headers: { cookie } });
     const profileHtml = await profilePage.text();
@@ -153,10 +163,13 @@ describe('Express Application Public Website', () => {
     expect(afterLogout.headers.get('location')).toMatch(/^\/login\?/);
   });
 
-  it('does not allow a user-controlled role during public registration', async () => {
+  it('keeps public registration paused and ignores role injection without creating an account', async () => {
     const email = `role-test-${Date.now()}@example.test`;
     const registerPage = await fetch(`${baseUrl}/register`);
     const html = await registerPage.text();
+    expect(registerPage.status).toBe(200);
+    expect(html).toContain('Đăng ký đang tạm hoãn');
+    expect(html).not.toContain('name="termsAccepted"');
     const token = html.match(/name="_csrf" value="([^"]+)"/)[1];
     const cookie = registerPage.headers.get('set-cookie').split(';')[0];
     const result = await fetch(`${baseUrl}/register`, {
@@ -165,9 +178,8 @@ describe('Express Application Public Website', () => {
       body: new URLSearchParams({ _csrf: token, email, fullName: 'No Admin', password: 'a-secure-passphrase', confirmPassword: 'a-secure-passphrase', role: 'admin' }),
       redirect: 'manual'
     });
-    expect(result.status).toBe(302);
-    const user = db.prepare(`SELECT r.code AS role FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = ?`).get(email);
-    expect(user.role).toBe('learner');
+    expect(result.status).toBe(503);
+    expect(db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)).toBeUndefined();
   });
 
   it('returns 404 JSON for unknown /api routes and 404 HTML for unknown pages', async () => {
