@@ -4,27 +4,49 @@
 
 :root {
   /* Brand Colors */
-  --sh-primary: #336bcc;
-  --sh-primary-hover: #2959b0;
-  --sh-primary-active: #204892;
-  --sh-primary-soft: #ebf2fc;
+  --sh-blue: #3978f6;
+  --sh-purple: #7956e8;
+  --sh-cyan: #20c4d8;
+  --sh-green: #26b98a;
+  --sh-orange: #ff9f43;
+  --sh-coral: #ff718b;
+  --sh-yellow: #ffd166;
 
-  --sh-accent: #6558d3;
-  --sh-accent-hover: #5346bc;
-  --sh-accent-soft: #efebfd;
+  --sh-primary: var(--sh-blue);
+  --sh-primary-hover: #2867df;
+  --sh-primary-active: #2056bd;
+  --sh-primary-soft: #edf4ff;
+  --sh-primary-disabled: #a7c1fb;
+  --sh-focus-ring: rgba(57, 120, 246, 0.28);
+
+  --sh-accent: var(--sh-purple);
+  --sh-accent-hover: #6847d4;
+  --sh-accent-active: #5735bd;
+  --sh-accent-soft: #f1edff;
+  --sh-accent-disabled: #c9bef7;
+
+  --sh-blue-soft: #edf4ff;
+  --sh-purple-soft: #f1edff;
+  --sh-cyan-soft: #e7fafd;
+  --sh-green-soft: #e9f9f3;
+  --sh-orange-soft: #fff3e6;
+  --sh-coral-soft: #fff0f3;
+  --sh-yellow-soft: #fff8dd;
 
   /* StudyHub redesign prototype accents */
   --sh-teal: #0f766e;
   --sh-teal-soft: #e6f5f2;
   --sh-amber: #b45309;
   --sh-amber-soft: #fff3df;
-  --sh-coral: #cf5538;
-  --sh-coral-soft: #fff0eb;
+  --sh-coral-legacy: #cf5538;
   --sh-canvas-warm: #fbf8f1;
   --sh-ink: #132746;
   --sh-line-strong: #d7dfeb;
 
   --sh-bg: #f5f7fb;
+  --sh-page-bg: var(--sh-bg);
+  --sh-card-bg: #ffffff;
+  --sh-section-bg: #f8fafc;
   --sh-navy: #172b4d;
   --sh-white: #ffffff;
 
@@ -36,26 +58,34 @@
   --sh-gray-500: #64748b;
   --sh-gray-700: #334155;
   --sh-gray-900: #0f172a;
+  --sh-text-primary: var(--sh-ink);
+  --sh-text-secondary: var(--sh-gray-700);
+  --sh-text-muted: var(--sh-gray-500);
+  --sh-text-inverse: #ffffff;
+  --sh-divider: var(--sh-gray-200);
 
   /* Semantic Status Colors */
-  --sh-success: #16a34a;
-  --sh-success-text: #15803d;
-  --sh-success-soft: #dcfce7;
+  --sh-success: var(--sh-green);
+  --sh-success-text: #137f60;
+  --sh-success-soft: var(--sh-green-soft);
 
-  --sh-warning: #d97706;
-  --sh-warning-text: #b45309;
-  --sh-warning-soft: #fef3c7;
+  --sh-warning: var(--sh-orange);
+  --sh-warning-text: #9a5b16;
+  --sh-warning-soft: var(--sh-orange-soft);
 
-  --sh-danger: #dc2626;
-  --sh-danger-text: #b91c1c;
-  --sh-danger-soft: #fee2e2;
+  --sh-danger: #dc4d65;
+  --sh-danger-text: #b83249;
+  --sh-danger-soft: var(--sh-coral-soft);
 
-  --sh-info: #2563eb;
-  --sh-info-text: #1d4ed8;
-  --sh-info-soft: #dbeafe;
+  --sh-info: var(--sh-cyan);
+  --sh-info-text: #087b8a;
+  --sh-info-soft: var(--sh-cyan-soft);
 
   /* Selective Accent Gradient */
-  --sh-gradient-brand: linear-gradient(135deg, #336bcc 0%, #6558d3 100%);
+  --sh-gradient-brand: linear-gradient(135deg, var(--sh-primary) 0%, var(--sh-accent) 100%);
+  --sh-gradient-sky: linear-gradient(135deg, var(--sh-blue) 0%, var(--sh-cyan) 100%);
+  --sh-gradient-success: linear-gradient(135deg, var(--sh-green) 0%, var(--sh-cyan) 100%);
+  --sh-gradient-sunset: linear-gradient(135deg, var(--sh-orange) 0%, var(--sh-coral) 100%);
 
   /* Typography */
   --sh-font-sans: "Be Vietnam Pro", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -71,6 +101,14 @@
   --sh-text-body: 0.9375rem;  /* 15px */
   --sh-text-body-sm: 0.875rem;/* 14px */
   --sh-text-caption: 0.75rem; /* 12px */
+  --sh-leading-tight: 1.2;
+  --sh-leading-heading: 1.35;
+  --sh-leading-body: 1.6;
+
+  --sh-font-weight-normal: 400;
+  --sh-font-weight-medium: 500;
+  --sh-font-weight-semibold: 600;
+  --sh-font-weight-bold: 700;
 
   /* 4px Spacing Scale */
   --sh-space-1: 4px;

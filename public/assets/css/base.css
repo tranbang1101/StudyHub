@@ -20,8 +20,8 @@ body {
   font-family: var(--sh-font-sans);
   font-size: var(--sh-text-body);
   line-height: 1.6;
-  color: var(--sh-gray-900);
-  background-color: var(--sh-bg);
+  color: var(--sh-text-primary);
+  background-color: var(--sh-page-bg);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -240,6 +240,23 @@ h4 {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--sh-space-5);
+}
+
+.sh-grid > *,
+.sh-grid-2 > *,
+.sh-grid-3 > *,
+.sh-grid-4 > * {
+  min-width: 0;
+}
+
+.sh-field,
+.sh-input-wrap,
+.sh-card,
+.sh-section,
+.sh-stack,
+.sh-stack-sm,
+.sh-stack-lg {
+  min-width: 0;
 }
 
 /* Tablet: 768px - 1023px */

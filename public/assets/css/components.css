@@ -1153,9 +1153,153 @@
   0% {
     background-position: 200% 0;
   }
-
   100% {
     background-position: -200% 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. Vibrant Education foundation additions
+   -------------------------------------------------------------------------- */
+.sh-card,
+.sh-modal,
+.sh-alert,
+.sh-toast,
+.sh-table-wrap,
+.sh-state-box {
+  background-color: var(--sh-card-bg);
+}
+
+.sh-btn:focus-visible,
+.sh-input:focus-visible,
+.sh-select:focus-visible,
+.sh-textarea:focus-visible,
+.sh-tab:focus-visible,
+.sh-choice input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid var(--sh-focus-ring);
+  outline-offset: 2px;
+}
+
+.sh-btn--primary:disabled,
+.sh-btn--primary.is-disabled {
+  background-color: var(--sh-primary-disabled);
+}
+
+.sh-btn--accent:disabled,
+.sh-btn--accent.is-disabled {
+  background: var(--sh-accent-disabled);
+}
+
+.sh-badge--cyan {
+  background-color: var(--sh-cyan-soft);
+  color: var(--sh-info-text);
+}
+
+.sh-badge--purple {
+  background-color: var(--sh-purple-soft);
+  color: var(--sh-accent-hover);
+}
+
+.sh-badge--orange {
+  background-color: var(--sh-orange-soft);
+  color: var(--sh-warning-text);
+}
+
+.sh-badge--coral {
+  background-color: var(--sh-coral-soft);
+  color: var(--sh-danger-text);
+}
+
+.sh-badge--yellow {
+  background-color: var(--sh-yellow-soft);
+  color: #845c00;
+}
+
+.sh-alert--info {
+  background-color: var(--sh-info-soft);
+  border-color: #abeaf2;
+  color: var(--sh-info-text);
+}
+
+.sh-alert--success {
+  background-color: var(--sh-success-soft);
+  border-color: #b7ead7;
+  color: var(--sh-success-text);
+}
+
+.sh-alert--warning {
+  background-color: var(--sh-warning-soft);
+  border-color: #ffd6a5;
+  color: var(--sh-warning-text);
+}
+
+.sh-alert--danger {
+  background-color: var(--sh-danger-soft);
+  border-color: #ffc7d1;
+  color: var(--sh-danger-text);
+}
+
+.sh-empty-state,
+.sh-state-box {
+  min-height: 220px;
+  justify-content: center;
+}
+
+.sh-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sh-space-3);
+  padding: var(--sh-space-8) var(--sh-space-6);
+  border: 1px dashed var(--sh-divider);
+  border-radius: var(--sh-radius-lg);
+  background: var(--sh-card-bg);
+  text-align: center;
+}
+
+.sh-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sh-space-2);
+  color: var(--sh-text-secondary);
+}
+
+.sh-loading::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--sh-primary-soft);
+  border-top-color: var(--sh-primary);
+  border-radius: var(--sh-radius-full);
+  animation: sh-spin 0.7s linear infinite;
+}
+
+.sh-table th[scope="col"],
+.sh-table th[scope="row"] {
+  background-color: var(--sh-section-bg);
+  color: var(--sh-text-secondary);
+}
+
+.sh-divider {
+  border: 0;
+  border-top: 1px solid var(--sh-divider);
+}
+
+@media (max-width: 767px) {
+  .sh-modal {
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+
+  .sh-modal-footer {
+    position: sticky;
+    bottom: 0;
+  }
+
+  .sh-toast-region {
+    right: var(--sh-space-4);
+    bottom: var(--sh-space-4);
   }
 }
 
