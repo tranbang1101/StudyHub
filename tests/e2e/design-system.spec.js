@@ -27,6 +27,25 @@ test.describe('Phase 1 Design Foundation Verification', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('renders every brand swatch with its listed color and no template CSS', async ({ page }) => {
+    await page.goto('/design-system');
+
+    const swatches = page.locator('#tokens .sh-token-swatch');
+    await expect(swatches).toHaveCount(8);
+    const colorsMatch = await swatches.evaluateAll((elements) => elements.every((element) => {
+      if (element.hasAttribute('style')) return false;
+      const listedHex = element.parentElement.querySelector('.sh-caption code').textContent.trim();
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = listedHex;
+      document.body.append(probe);
+      const listedColor = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return getComputedStyle(element).backgroundColor === listedColor;
+    }));
+
+    expect(colorsMatch).toBe(true);
+  });
+
   test('interactive components work: modal, toast, tabs, accordion, and upload validation', async ({ page }) => {
     await page.goto('/design-system');
 

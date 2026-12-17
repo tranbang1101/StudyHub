@@ -38,9 +38,7 @@
           <div class="sh-grid-4">
             <% colorTokens.forEach(function(item) { %>
               <div class="sh-card" style="padding: 12px;">
-                <div
-                  style="height: 56px; border-radius: 8px; background: <%= item.hex %>; border: 1px solid var(--sh-gray-200); margin-bottom: 10px;">
-                </div>
+                <div class="sh-token-swatch" data-token="<%= item.token %>"></div>
                 <div class="sh-h4">
                   <%= item.name %>
                 </div>

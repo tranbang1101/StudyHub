@@ -214,3 +214,13 @@
 @media (max-width: 380px) { .sh-discovery-card,.sh-discovery-card--list { grid-template-columns: 96px minmax(0,1fr); }.sh-course-search .sh-btn--primary { padding-inline: 12px; }.sh-discovery-card-body { padding: 10px; }.sh-course-page-numbers a:nth-of-type(n+5) { display: none; } }
 @media (min-width: 768px) { .sh-course-filter-sheet { display: none; } }
 @media (prefers-reduced-motion: reduce) { .sh-discovery-card,.sh-course-filter-sheet[open],.sh-course-spinner { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+.sh-token-swatch { height: 56px; margin-bottom: 10px; border: 1px solid var(--sh-gray-200); border-radius: 8px; }
+.sh-token-swatch[data-token="--sh-primary"] { background-color: #336bcc; }
+.sh-token-swatch[data-token="--sh-accent"] { background-color: #6558d3; }
+.sh-token-swatch[data-token="--sh-navy"] { background-color: #172b4d; }
+.sh-token-swatch[data-token="--sh-bg"] { background-color: #f5f7fb; }
+.sh-token-swatch[data-token="--sh-success"] { background-color: #16a34a; }
+.sh-token-swatch[data-token="--sh-warning"] { background-color: #d97706; }
+.sh-token-swatch[data-token="--sh-danger"] { background-color: #dc2626; }
+.sh-token-swatch[data-token="--sh-info"] { background-color: #2563eb; }
