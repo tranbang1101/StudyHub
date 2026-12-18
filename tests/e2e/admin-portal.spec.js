@@ -54,6 +54,9 @@ test.describe('Phase 6 Admin Portal', () => {
     await login(page, admin.email);
     for (const route of ['/admin', '/admin/users', '/admin/lecturer-requests', '/admin/courses', '/admin/settings', '/admin/audit']) {
       await page.goto(route);
+      if (route === '/admin') {
+        await expect(page).toHaveURL('http://studyhub.app.local:3102/admin');
+      }
       await expect(page.locator('main')).toBeVisible();
       const overflow = await page.evaluate(() => ({
         viewport: window.innerWidth,
@@ -117,6 +120,9 @@ test.describe('Phase 6 Admin Portal', () => {
     const anonymous = await page.goto('/admin');
     expect(anonymous.status()).toBe(200);
     await expect(page).toHaveURL(/\/login\?next=/);
+    const unauthenticatedPortal = await page.goto('http://studyhub.app.local:3102/admin');
+    expect(unauthenticatedPortal.status()).toBe(200);
+    await expect(page).toHaveURL(/http:\/\/studyhub\.local:3102\/login\?next=/);
     const learner = createAccount('learner', 'learner');
     await login(page, learner.email);
     await page.goto('/auth/portal?next=%2Fportal');

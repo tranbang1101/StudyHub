@@ -77,6 +77,8 @@ test.describe('StudyHub AI Workspace', () => {
   test('keeps connection testing admin-only and never returns secrets', async ({ page, browser, request }) => {
     test.skip(!mockEnabled, 'Requires test-runner.js and its isolated mock AI provider.');
     await createLearner(page, request);
+    await page.goto('/ai/workspace');
+    await expect(page).toHaveURL('http://studyhub.app.local:3102/ai/workspace');
     const learnerStatus = await page.evaluate(async () => {
       const csrf = document.querySelector('input[name="_csrf"]')?.value;
       const response = await fetch('/ai/workspace/connection-test', { method: 'POST', body: new URLSearchParams({ _csrf: csrf }) });
@@ -97,12 +99,13 @@ test.describe('StudyHub AI Workspace', () => {
 
     const adminContext = await browser.newContext();
     const adminPage = await adminContext.newPage();
-    await adminPage.goto('/login');
+    await adminPage.goto('http://studyhub.local:3102/login');
     await adminPage.locator('#login-email').fill(adminEmail);
     await adminPage.locator('#login-password').fill('studyhub-ai-admin-pass');
     await adminPage.locator('form[action="/login"] button[type="submit"]').click();
     await expect(adminPage).toHaveURL(/\/$/);
-    await adminPage.goto('/ai/workspace');
+    await adminPage.goto('http://studyhub.app.local:3102/ai/workspace');
+    await expect(adminPage).toHaveURL('http://studyhub.app.local:3102/ai/workspace');
     await adminPage.locator('[data-ai-connection-test] button[type="submit"]').click();
     await expect(adminPage.locator('[data-ai-feedback]')).toContainText(/kết nối thành công/i);
     const payload = await adminPage.evaluate(async () => (await fetch('/ai/workspace/status')).json());

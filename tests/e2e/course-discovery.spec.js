@@ -44,7 +44,7 @@ test.describe('WEB-03 Course Discovery', () => {
   test.beforeEach(() => cleanupPaginationCourses());
   test.afterEach(() => cleanupPaginationCourses());
 
-  test('renders database courses and fits each viewport without invented course metrics', async ({ page }, testInfo) => {
+  test('renders database courses and fits each viewport without invented course metrics', async ({ page }) => {
     await page.goto('/courses');
     await expect(page).toHaveTitle(/Khám phá khóa học/);
     await expect(page.getByRole('heading', { name: 'Khám phá khóa học' })).toBeVisible();
@@ -56,7 +56,7 @@ test.describe('WEB-03 Course Discovery', () => {
 
     const hasOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(hasOverflow).toBe(false);
-    if (testInfo.project.name === 'mobile-chromium') {
+    if ((await page.viewportSize()).width < 768) {
       await expect(page.getByRole('button', { name: /Bộ lọc/ })).toBeVisible();
       await expect(page.locator('.sh-course-filter-sidebar')).toBeHidden();
       await page.getByRole('button', { name: /Bộ lọc/ }).click();

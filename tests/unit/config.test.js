@@ -37,7 +37,12 @@ describe('Environment Configuration', () => {
     const config = loadConfig({ NODE_ENV: 'development', TRUST_PROXY: 'loopback', COOKIE_SECURE: 'true' });
     expect(config.trustProxy).toBe(true);
     expect(config.secureCookies).toBe(true);
-    expect(loadConfig({ NODE_ENV: 'production', SESSION_SECRET: 'x'.repeat(32) }).secureCookies).toBe(true);
+    expect(loadConfig({
+      NODE_ENV: 'production',
+      SESSION_SECRET: 'x'.repeat(32),
+      PUBLIC_APP_URL: 'https://website.example.test',
+      PORTAL_APP_URL: 'https://portal.example.test'
+    }).secureCookies).toBe(true);
   });
 
   it('loads distinct Website and Portal origins without hardcoding their deployment hostnames', () => {
