@@ -11,6 +11,8 @@ const { renderIcon } = require('./utils/icons');
 const { loadCurrentUser, restoreRememberedSession } = require('./middlewares/auth');
 const { hostRouting } = require('./middlewares/hostRouting');
 const { createAuthEmailService } = require('./services/authEmailService');
+const { createAuthRateLimiter } = require('./services/authRateLimiter');
+const crypto = require('crypto');
 
 /**
  * Create and configure the Express application without binding to a network port.
@@ -32,17 +34,38 @@ function createApp(options = {}) {
   app.locals.icon = renderIcon;
   app.locals.sessionStore = new SqliteSessionStore({ db: app.locals.db });
   app.locals.authEmailService = createAuthEmailService(config);
+  app.locals.authRateLimiter = createAuthRateLimiter(config.sessionSecret, Date.now, { testMode: config.isTest });
 
   app.disable('x-powered-by');
   // Trust only the actual local reverse proxy; never enable forwarded-header trust globally.
   app.set('trust proxy', config.trustProxy ? 'loopback' : false);
   app.use((req, res, next) => {
+    const nonce = crypto.randomBytes(18).toString('base64');
+    const publicOrigin = new URL(config.publicAppUrl).origin;
+    const portalOrigin = new URL(config.portalAppUrl).origin;
+    res.locals.cspNonce = nonce;
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Content-Security-Policy': [
+        "default-src 'self'",
+        `script-src 'self' 'nonce-${nonce}'`,
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' https: data: blob:",
+        "font-src 'self' https: data:",
+        "media-src 'self' https:",
+        "connect-src 'self'",
+        `form-action 'self' ${publicOrigin} ${portalOrigin}`,
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "object-src 'none'"
+      ].join('; ')
     });
+    if (config.isProduction && req.secure) {
+      res.set('Strict-Transport-Security', 'max-age=31536000');
+    }
     next();
   });
   app.set('view engine', 'ejs');

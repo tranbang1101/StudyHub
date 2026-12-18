@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import http from 'node:http';
 import { createApp } from '../../src/app';
@@ -111,6 +112,30 @@ describe('Separate Website and Portal host foundation', () => {
     expect(handoffHtml).toContain('http://studyhub.app.local/auth/consume');
     const handoffToken = handoffHtml.match(/name="handoffToken" value="([^"]+)"/)[1];
     const publicCookie = login.headers.getSetCookie().find((value) => value.startsWith('studyhub.sid=')).split(';')[0];
+    expect(publicCookie).not.toBe(initialCookie);
+    expect(login.headers.get('location')).toBeNull();
+    expect(handoffHtml).not.toContain('?handoffToken=');
+    const csp = login.headers.get('content-security-policy');
+    const nonce = csp.match(/'nonce-([^']+)'/)?.[1];
+    expect(nonce).toBeTruthy();
+    expect(handoffHtml).toContain(`<script nonce="${nonce}">`);
+    const storedCode = db.prepare('SELECT * FROM auth_handoff_tokens').get();
+    expect(storedCode.token_hash).toBe(crypto.createHash('sha256').update(handoffToken).digest('hex'));
+    expect(storedCode.audience).toBe('http://studyhub.app.local');
+    expect(storedCode.client_id).toBe('studyhub-portal');
+
+    const wrongOrigin = await call('/auth/consume', 'studyhub.app.local', {
+      method: 'POST',
+      headers: { origin: 'http://attacker.local', 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ handoffToken })
+    });
+    expect(wrongOrigin.status).toBe(403);
+    const wrongPort = await call('/auth/consume', 'studyhub.app.local:4444', {
+      method: 'POST',
+      headers: { origin: 'http://studyhub.local', 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ handoffToken })
+    });
+    expect(wrongPort.status).toBe(403);
 
     const consumed = await call('/auth/consume', 'studyhub.app.local', {
       method: 'POST',
@@ -119,7 +144,11 @@ describe('Separate Website and Portal host foundation', () => {
     });
     expect(consumed.status).toBe(303);
     expect(consumed.headers.get('location')).toBe('/portal');
-    const portalCookie = consumed.headers.get('set-cookie').split(';')[0];
+    const portalSetCookie = consumed.headers.getSetCookie().find((value) => value.startsWith('studyhub.sid='));
+    const portalCookie = portalSetCookie.split(';')[0];
+    expect(portalSetCookie).not.toContain('Domain=');
+    expect(portalSetCookie).toContain('HttpOnly');
+    expect(portalSetCookie).toContain('SameSite=Lax');
 
     const portalPage = await call('/portal', 'studyhub.app.local', { headers: { cookie: portalCookie } });
     expect(portalPage.status).toBe(200);
@@ -144,6 +173,9 @@ describe('Separate Website and Portal host foundation', () => {
     const websiteAfterLogout = await call('/', 'studyhub.local', { headers: { cookie: publicCookie } });
     expect(websiteAfterLogout.status).toBe(200);
     expect(await websiteAfterLogout.text()).not.toContain('Portal Learner');
+    const portalAfterLogout = await call('/portal', 'studyhub.app.local', { headers: { cookie: portalCookie } });
+    expect(portalAfterLogout.status).toBe(302);
+    expect(portalAfterLogout.headers.get('location')).toContain('/login?next=');
   });
 
   it('does not mint a Portal ticket for a role-incompatible or untrusted destination', async () => {

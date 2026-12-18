@@ -1,19 +1,23 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import http from 'node:http';
 import { createApp } from '../../src/app';
 import { loadConfig } from '../../src/config/env';
 import { initializeDatabase } from '../../src/database/migrator';
 import { createLearnerAccount } from '../../src/services/authService';
+import { createAuthRateLimiter } from '../../src/services/authRateLimiter';
 
 describe('Express Application Public Website', () => {
   let server;
   let baseUrl;
   let db;
+  let app;
+  let config;
 
   beforeAll(async () => {
     const init = initializeDatabase(':memory:');
     db = init.db;
-    const config = loadConfig({ NODE_ENV: 'test', DB_PATH: ':memory:', SESSION_SECRET: 'unit-test-secret', TRUST_PROXY: 'false', COOKIE_SECURE: 'false' });
-    const app = createApp({ config, db });
+    config = loadConfig({ NODE_ENV: 'test', DB_PATH: ':memory:', SESSION_SECRET: 'unit-test-secret', TRUST_PROXY: 'false', COOKIE_SECURE: 'false' });
+    app = createApp({ config, db });
     await new Promise((resolve) => {
       server = app.listen(0, '127.0.0.1', () => {
         const address = server.address();
@@ -70,6 +74,18 @@ describe('Express Application Public Website', () => {
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
     expect(res.headers.get('x-frame-options')).toBe('DENY');
     expect(res.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    const policy = res.headers.get('content-security-policy');
+    expect(policy).toContain("default-src 'self'");
+    expect(policy).toContain("script-src 'self' 'nonce-");
+    expect(policy).toContain("style-src 'self' 'unsafe-inline'");
+    expect(policy).toContain("form-action 'self'");
+    expect(policy).toContain("object-src 'none'");
+    expect(policy).not.toContain("'unsafe-eval'");
+    expect(policy).not.toMatch(/script-src[^;]*'unsafe-inline'/);
+    const nonce = policy.match(/'nonce-([^']+)'/)?.[1];
+    expect(nonce).toBeTruthy();
+    const next = await fetch(`${baseUrl}/`);
+    expect(next.headers.get('content-security-policy')).not.toContain(`'nonce-${nonce}'`);
   });
 
   it('sets Secure, HttpOnly and SameSite=Lax on the session cookie only behind the configured HTTPS proxy', async () => {
@@ -93,6 +109,49 @@ describe('Express Application Public Website', () => {
     } finally {
       await new Promise((resolve) => secureServer.close(resolve));
       secureApp.locals.sessionStore.close();
+    }
+  });
+
+  it('sets HSTS only for HTTPS production requests and rejects unknown production hosts', async () => {
+    const config = loadConfig({
+      NODE_ENV: 'production',
+      DB_PATH: ':memory:',
+      SESSION_SECRET: 'p'.repeat(32),
+      PUBLIC_APP_URL: 'https://studyhub.example.test',
+      PORTAL_APP_URL: 'https://portal.studyhub.example.test',
+      TRUST_PROXY: 'loopback'
+    });
+    const productionApp = createApp({ config, db });
+    const productionServer = await new Promise((resolve) => {
+      const instance = productionApp.listen(0, '127.0.0.1', () => resolve(instance));
+    });
+    const request = (host, forwardedProto) => new Promise((resolve, reject) => {
+      const headers = { host };
+      if (forwardedProto) headers['x-forwarded-proto'] = forwardedProto;
+      const response = http.get({
+        hostname: '127.0.0.1',
+        port: productionServer.address().port,
+        path: '/health',
+        headers
+      }, (res) => {
+        res.resume();
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers }));
+      });
+      response.on('error', reject);
+    });
+
+    try {
+      const secure = await request('studyhub.example.test', 'https');
+      expect(secure.status).toBe(200);
+      expect(secure.headers['strict-transport-security']).toBe('max-age=31536000');
+      const insecure = await request('studyhub.example.test');
+      expect(insecure.status).toBe(200);
+      expect(insecure.headers['strict-transport-security']).toBeUndefined();
+      const untrustedHost = await request('attacker.example', 'https');
+      expect(untrustedHost.status).toBe(421);
+    } finally {
+      await new Promise((resolve) => productionServer.close(resolve));
+      productionApp.locals.sessionStore.close();
     }
   });
 
@@ -138,10 +197,41 @@ describe('Express Application Public Website', () => {
     expect(profileHtml).toContain('Gói Free');
     const profileCsrf = profileHtml.match(/name="_csrf" value="([^"]+)"/)[1];
 
+    const unauthenticatedJson = await fetch(`${baseUrl}/ai/workspace/conversations`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ title: 'No session' }),
+      redirect: 'manual'
+    });
+    expect(unauthenticatedJson.status).toBe(401);
+    expect((await unauthenticatedJson.json()).status).toBe('error');
+    const forbiddenJson = await fetch(`${baseUrl}/ai/workspace/connection-test`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json', 'x-csrf-token': profileCsrf },
+      body: JSON.stringify({}),
+      redirect: 'manual'
+    });
+    expect(forbiddenJson.status).toBe(403);
+    expect((await forbiddenJson.json()).status).toBe('error');
+
+    const missingHeader = await fetch(`${baseUrl}/profile`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ fullName: 'Must Not Change', bio: '' }),
+      redirect: 'manual'
+    });
+    expect(missingHeader.status).toBe(403);
+    const wrongHeader = await fetch(`${baseUrl}/profile`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json', 'x-csrf-token': 'wrong-token' },
+      body: JSON.stringify({ fullName: 'Must Not Change', bio: '' }),
+      redirect: 'manual'
+    });
+    expect(wrongHeader.status).toBe(403);
     const update = await fetch(`${baseUrl}/profile`, {
       method: 'POST',
-      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ _csrf: profileCsrf, fullName: 'Updated Learner', bio: 'A short profile.' }),
+      headers: { cookie, 'content-type': 'application/json', 'x-csrf-token': profileCsrf },
+      body: JSON.stringify({ fullName: 'Updated Learner', bio: 'A short profile.' }),
       redirect: 'manual'
     });
     expect(update.status).toBe(302);
@@ -161,6 +251,66 @@ describe('Express Application Public Website', () => {
     const afterLogout = await fetch(`${baseUrl}/profile`, { headers: { cookie }, redirect: 'manual' });
     expect(afterLogout.status).toBe(302);
     expect(afterLogout.headers.get('location')).toMatch(/^\/login\?/);
+  });
+
+  it('requires CSRF on test-only account fixtures and ignores attempted role elevation', async () => {
+    const loginPage = await fetch(`${baseUrl}/login`);
+    const html = await loginPage.text();
+    const csrfToken = html.match(/name="_csrf" value="([^"]+)"/)[1];
+    const cookie = loginPage.headers.get('set-cookie').split(';')[0];
+    const email = `fixture-role-${Date.now()}@example.test`;
+    const data = {
+      fullName: 'Fixture Role Guard',
+      email,
+      password: 'a-secure-passphrase',
+      confirmPassword: 'a-secure-passphrase',
+      emailVerified: true,
+      role: 'admin'
+    };
+
+    const denied = await fetch(`${baseUrl}/__test/users`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify(data),
+      redirect: 'manual'
+    });
+    expect(denied.status).toBe(403);
+
+    const created = await fetch(`${baseUrl}/__test/users`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json', 'x-csrf-token': csrfToken },
+      body: JSON.stringify(data),
+      redirect: 'manual'
+    });
+    expect(created.status).toBe(201);
+    const user = db.prepare(`
+      SELECT r.code AS role_code FROM users u JOIN roles r ON r.id = u.role_id WHERE u.email = ?
+    `).get(email);
+    expect(user.role_code).toBe('learner');
+  });
+
+  it('rate-limits password-reset requests without disclosing account existence', async () => {
+    app.locals.authRateLimiter = createAuthRateLimiter(config.sessionSecret);
+    const forgotPage = await fetch(`${baseUrl}/forgot-password`);
+    const html = await forgotPage.text();
+    const csrfToken = html.match(/name="_csrf" value="([^"]+)"/)[1];
+    const cookie = forgotPage.headers.get('set-cookie').split(';')[0];
+    const makeRequest = () => fetch(`${baseUrl}/forgot-password`, {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ _csrf: csrfToken, email: `unknown-${Date.now()}@example.test` }),
+      redirect: 'manual'
+    });
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await makeRequest();
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('Nếu địa chỉ này có tài khoản');
+    }
+    const limited = await makeRequest();
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(limited.headers.get('cache-control')).toBe('no-store');
   });
 
   it('keeps public registration paused and ignores role injection without creating an account', async () => {

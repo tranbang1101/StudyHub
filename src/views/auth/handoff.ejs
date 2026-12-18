@@ -3,7 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title><%= title %></title>
   <link rel="stylesheet" href="/assets/css/fonts.css">
   <link rel="stylesheet" href="/assets/css/tokens.css">
@@ -21,6 +20,6 @@
       <button class="sh-btn sh-btn--primary" type="submit" data-sh-i18n-static><span>Tiếp tục đến Portal</span></button>
     </form>
   </main>
-  <script>document.getElementById('portal-handoff').requestSubmit();</script>
+  <script nonce="<%= cspNonce %>">document.getElementById('portal-handoff').requestSubmit();</script>
 </body>
 </html>

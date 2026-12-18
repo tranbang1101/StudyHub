@@ -342,14 +342,27 @@ function openPortal(req, res) {
 function consumePortalHandoff(req, res, next) {
   const config = req.app.locals.config;
   const expectedOrigin = new URL(config.publicAppUrl).origin;
-  if (req.get('origin') !== expectedOrigin) {
+  const expectedAudience = new URL(config.portalAppUrl).origin;
+  const portalHostname = new URL(config.portalAppUrl).hostname.toLowerCase();
+  let requestOrigin = '';
+  try {
+    requestOrigin = new URL(`${req.protocol}://${req.get('host')}`).origin;
+  } catch {
+    requestOrigin = '';
+  }
+  if ((req.hostname || '').toLowerCase() !== portalHostname
+    || requestOrigin !== expectedAudience
+    || req.get('origin') !== expectedOrigin) {
     return res.status(403).render('error', {
       title: '403 — Xác thực không hợp lệ', statusCode: 403,
       heading: 'Không thể chuyển phiên đăng nhập', message: 'Vui lòng quay lại Website và thử mở Portal lại.'
     });
   }
 
-  const result = authSessions.consumeHandoffToken(req.app.locals.db, req.body.handoffToken);
+  const result = authSessions.consumeHandoffToken(req.app.locals.db, req.body.handoffToken, {
+    audience: expectedAudience,
+    clientId: authSessions.PORTAL_CLIENT_ID
+  });
   if (!result) return res.status(403).render('error', {
     title: '403 — Liên kết đăng nhập đã hết hạn', statusCode: 403,
     heading: 'Liên kết đăng nhập đã hết hạn', message: 'Vui lòng quay lại Website và mở Portal lại.'
@@ -365,7 +378,9 @@ function issuePortalHandoff(req, res, targetPath) {
   const token = authSessions.createHandoffToken(req.app.locals.db, {
     userId: req.session.userId,
     familyId: req.session.authFamilyId,
-    targetPath
+    targetPath,
+    audience: new URL(config.portalAppUrl).origin,
+    clientId: authSessions.PORTAL_CLIENT_ID
   });
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   return res.render('auth/handoff', {

@@ -89,32 +89,39 @@ function loadCurrentUser(db) {
 }
 
 function verifyCsrfToken(req, res, next) {
-  const submitted = req.body && req.body._csrf;
+  const bodyToken = req.body && req.body._csrf;
+  const headerToken = req.get('X-CSRF-Token');
+  if (typeof bodyToken === 'string' && typeof headerToken === 'string' && bodyToken !== headerToken) {
+    return renderCsrfFailure(res);
+  }
+  const submitted = typeof headerToken === 'string' ? headerToken : bodyToken;
   const expected = req.session && req.session.csrfToken;
   if (typeof submitted !== 'string' || typeof expected !== 'string') {
-    return res.status(403).render('error', {
-      title: '403 — Yêu cầu không hợp lệ',
-      statusCode: 403,
-      heading: 'Yêu cầu không hợp lệ',
-      message: 'Vui lòng tải lại trang và thử lại.'
-    });
+    return renderCsrfFailure(res);
   }
 
   const submittedBuffer = Buffer.from(submitted);
   const expectedBuffer = Buffer.from(expected);
   if (submittedBuffer.length !== expectedBuffer.length || !crypto.timingSafeEqual(submittedBuffer, expectedBuffer)) {
-    return res.status(403).render('error', {
-      title: '403 — Yêu cầu không hợp lệ',
-      statusCode: 403,
-      heading: 'Yêu cầu không hợp lệ',
-      message: 'Vui lòng tải lại trang và thử lại.'
-    });
+    return renderCsrfFailure(res);
   }
   return next();
 }
 
+function renderCsrfFailure(res) {
+  return res.status(403).render('error', {
+    title: '403 — Yêu cầu không hợp lệ',
+    statusCode: 403,
+    heading: 'Yêu cầu không hợp lệ',
+    message: 'Vui lòng tải lại trang và thử lại.'
+  });
+}
+
 function requireAuth(req, res, next) {
   if (!req.currentUser) {
+    if (expectsJson(req)) {
+      return res.status(401).json({ status: 'error', message: 'Authentication required.' });
+    }
     return res.redirect(getLoginUrl(req));
   }
   return next();
@@ -123,9 +130,15 @@ function requireAuth(req, res, next) {
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.currentUser) {
+      if (expectsJson(req)) {
+        return res.status(401).json({ status: 'error', message: 'Authentication required.' });
+      }
       return res.redirect(getLoginUrl(req));
     }
     if (!allowedRoles.includes(req.currentUser.role_code)) {
+      if (expectsJson(req)) {
+        return res.status(403).json({ status: 'error', message: 'Forbidden.' });
+      }
       return res.status(403).render('error', {
         title: '403 — Không đủ quyền truy cập',
         statusCode: 403,
@@ -135,6 +148,21 @@ function requireRole(...allowedRoles) {
     }
     return next();
   };
+}
+
+function expectsJson(req) {
+  const path = typeof req.path === 'string' ? req.path : '';
+  const contentType = typeof req.is === 'function' && req.is('application/json');
+  const accept = typeof req.get === 'function'
+    ? req.get('accept')
+    : req.headers?.accept;
+  const requestedWith = typeof req.get === 'function'
+    ? req.get('x-requested-with')
+    : req.headers?.['x-requested-with'];
+  return path.startsWith('/api/')
+    || Boolean(contentType)
+    || (typeof accept === 'string' && accept.toLowerCase().includes('application/json'))
+    || requestedWith === 'XMLHttpRequest';
 }
 
 function getLoginUrl(req) {

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { createTestLearner, uniqueEmail, loginTestLearner } = require('./helpers/auth');
+const { createTestLearner, getCsrfToken, uniqueEmail } = require('./helpers/auth');
 
 async function getLatestEmail(request, subject) {
   const response = await request.get('/__test/mailbox');
@@ -25,8 +25,10 @@ test.describe('Phase 3 account lifecycle', () => {
     await page.locator('form[action="/register"] button[type="submit"]').click();
     await expect(page.locator('.sh-auth-main .sh-alert[role="status"]')).toContainText('công bố');
 
+    const csrfToken = await getCsrfToken(request);
     const fixture = await request.post('/__test/users', {
       data: {
+        _csrf: csrfToken,
         fullName: 'Paused Registration',
         email,
         password: 'studyhub-valid-registration-password',
